@@ -28,7 +28,7 @@ const keys={KeyC:()=>{ view.third=!view.third; },KeyV:()=>{ view.side=view.side=
 addEventListener('keydown',e=>{ if (e.ctrlKey || e.metaKey || e.altKey || !playing || e.repeat){ return; } if (e.code in codes){ e.preventDefault(); record.act('press',codes[e.code]); return; } keys[e.code]?.(); });
 addEventListener('keyup',e=>{ if (e.code in codes){ record.act('release',codes[e.code]); } });
 addEventListener('blur',drop);
-const hud=()=>{ b.limbs.forEach((l,i)=>{ pads[i].dataset.s=l.press!==null?'aim':l.state; }); $('note').textContent=performance.now()<till?note:''; };
+const hud=()=>{ b.limbs.forEach((l,i)=>{ pads[i].dataset.s=l.press!==null?'aim':l.state; pads[i].dataset.grab=l.grab; }); $('note').textContent=performance.now()<till?note:''; };
 const size=()=>view.resize(innerWidth,innerHeight); addEventListener('resize',size);
 const loop=now=>{ requestAnimationFrame(loop); const passed=Math.min(0.05,(now-last)/1000||0); last=now; if (playing){ left+=passed*slow; while (left>=1/rate){ record.step(); left-=1/rate; } hud(); } view.frame(b,passed); };
 document.body.classList.add('aside'); view.enter(world); size(); $('loading').remove(); $('menu').hidden=false; requestAnimationFrame(loop);
