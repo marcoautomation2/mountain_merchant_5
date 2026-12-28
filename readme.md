@@ -1,6 +1,6 @@
 # Mountain merchant 5
 
-One body on the ground: physics, and leg muscles that work only while a foot holds the ground.
+One body on the ground: physics, leg muscles that keep the body up, and a back that follows the eyes.
 
 Play: https://marcoautomation2.github.io/mountain_merchant_5/
 
@@ -30,7 +30,8 @@ You need a desktop browser, a keyboard and a mouse.
 
 A hand or foot that does not hold the ground when the button goes down: the target goes out at `tune.sweep` metres per second, at most the length of the limb. The movement starts at the release.
 A hand that holds the ground: contract, the hand goes to the shoulder, then extend, toward the point the eyes look at.
-The target of a foot is on the ground, at the longest distance a step can reach with the hip at `tune.stoop` metres.
+When the eyes look at a point nearer to the hip than `tune.far[0]` metres, the target of a foot is on the ground, at most as far as a step can reach with the hip at `tune.stoop` metres.
+When that point is farther than `tune.far[1]` metres, the target is on the line from the hip to that point, at the length of the leg. Between the two distances the target goes smoothly from the first to the second.
 The foot turns to the direction of the eyes at the release, and its sole to the slope of the ground.
 A foot first goes to a point above the middle of the way, on the side of the hip: the knee goes up. Then the foot goes to the target.
 The elbow or knee turns to the angle that fits the distance of the target.
@@ -43,24 +44,27 @@ The pull has a largest force. A muscle only turns a joint, so the body gets the 
 Each movement of a hand or of a free foot gets at most `tune.energy` joules.
 Closing the hand and turning the palm give some more.
 
-## Legs that hold
+## Legs
 
-The foot holds the ground: the muscles of the leg keep the distance from hip to ankle.
-The key makes the distance shorter, down to `tune.low` metres, then longer, up to `tune.tall` metres.
+The muscles of a leg keep the distance from hip to ankle, except while the foot moves to a target.
+Their strength depends on the height of the lower shoulder: zero below `tune.high[0]` metres from the ground, full above `tune.high[1]`. A leg that folds or extends because of its key has full strength.
+The key of a foot that holds makes the distance shorter, down to `tune.low` metres, then longer, up to `tune.tall` metres.
 A load larger than `tune.push` newtons changes the distance, and the leg keeps the new one.
-The legs move the pelvis so that the centre of the weight goes above the middle of the feet that hold, and they keep the pelvis upright.
+The legs push so that the centre of the weight goes above the middle of the feet, and they keep the pelvis upright.
+While a key is held to aim a foot, the weight goes above the other foot.
+The push is one force for the whole body. `tune.steady` says how strongly it corrects the point where the body would come to rest. The point on the ground where this force acts stays inside the soles, `tune.sole`, and between the feet. The feet share the force by their distance from that point.
+What this can not correct, a foot that holds corrects with the grip of its sole.
 This stops when the weight is more than `tune.over` metres away from the feet: he is falling, or lying.
-The legs that hold share the weight of the body, so the length of a leg does not shrink under the weight.
+The legs share the weight of the body, so the length of a leg does not shrink under the weight.
 A foot does this only as much as its sole is flat on the ground.
 The leg that stands bends as much as the moving foot needs to reach its target.
-The hips turn to the direction of the feet that hold and of the moving foot.
-With no foot that holds, all of this is off.
+The hips turn to the direction of the feet and of the moving foot.
 
 ## Back and neck
 
 Six joints in the back and two in the neck. Each one turns a little.
 The direction of the eyes, seen from the hips, is shared between the joints: `tune.turn` for each joint of the back, for the neck and for the head.
-Each joint is a spring to its share: `tune.spine` in the back while a foot holds, `tune.slack` in the back otherwise, `tune.neck` in the neck.
+Each joint is a spring to its share: `tune.spine` in the back, at most `tune.strain` newton metres, and `tune.neck` in the neck.
 The ankle has a weak spring, `tune.tone`, to its middle position.
 
 ## Grab
