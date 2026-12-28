@@ -27,8 +27,9 @@ Each limb is 'open', 'grab' or 'close'.
 A tap on a limb in grab or close makes it open. A tap on an open limb makes it grab when there is ground near the palm or the sole, else close.
 The 'load' of a grab is the force on it, without the part that pushes against the ground. When the load is more than `tune.most` times the weight of the body, the grab becomes close.
 A foot grabs only with the sole, on ground less steep than `tune.steep` (the cosine of about 40 degrees).
-Grabs hold: they resist the opening of a contact and close a gap at most at `tune.snug` metres per second. Their strength is `tune.hold` newtons for a hand and `tune.glue` for a foot.
-The strongest pull of an arm, `tune.arm`, and of a leg, `tune.tow`, is less than the load that ends a grab: a limb can not break its own grab.
+Grabs hold: they resist the opening of a contact. Their strength is `tune.hold` newtons for a hand and `tune.glue` for a foot.
+A grab closes a gap at most at `tune.snug` metres per second: a hand with the strength of its fingers, a sole with at most `tune.tug` newtons.
+The strongest pull of an arm, `tune.arm`, and of a leg, `tune.tow`, is less than the load that ends a grab. For a leg this holds also for the sideways part of a push.
 
 Press on an open limb: the green mark moves along the aim line, `tune.sweep` metres per second for a hand, `tune.stride` for a foot. The movement starts at the release.
 The aim line is the line of sight moved to the side: by `size.shoulderSide` for an arm, by `size.hipSide` for a leg.
@@ -47,7 +48,9 @@ A leg in close folds hip and knee, the knee toward its side of the chest.
 `want` is the direction asked by the mouse, from the hips. The neck takes the first part, up to `tune.easy` of its reach, then the back. The joints share it, and each one has a largest force.
 When the head can not go where `want` asks, that part of the mouse movement is lost.
 The camera is always the head.
-With a look more than `tune.crouch` radians down or up, the belly muscles bend or open the hips with at most `tune.abs` newton metres.
+With a look more than `tune.crouch` radians down or up, the belly muscles bend or open the hips to an angle that grows with the look: `tune.crunch`.
+Their strength is what the leg can bear: at most `tune.abs` newton metres when the foot holds, at most `tune.carry` times the weight of the leg when the foot is free. So a look never lifts a free leg.
+Deep in the bend, the hip resists as a stretched muscle: `tune.rump` newton metres per radian after `tune.loose`.
 
 ## Body modes
 
