@@ -8,9 +8,9 @@ You need a desktop browser, a keyboard and a mouse.
 
 - `A` and `D`: left foot and right foot.
 - Left and right mouse button: left arm and right arm.
-- Hold, look at the place to reach, release. The mark starts `tune.back` metres behind the hand or foot and goes forward.
+- Hold: the limb contracts, then extends to where you look. Release at any time to stop.
 - A click on a hand shorter than `tune.click` seconds: grab, or let go.
-- To crawl: move a hand forward, click to grab, move the same hand back, click to let go.
+- To crawl: hold until the arm is extended, click to grab, hold until the arm is contracted, click to let go.
 - `V` side view, `C` view from behind, `T` slow motion, `R` start again, `G` fall from a T pose, `P` copy the state.
 
 ## What is in it
@@ -22,21 +22,23 @@ You need a desktop browser, a keyboard and a mouse.
 
 ## What a key does
 
-The muscles of the joints from the hips to that hand or foot move it by the asked distance, measured from the hips. So a hand that grabs moves the body.
-The movement is over when these muscles give less than `tune.idle` watts. Then the limb is limp and gravity moves it.
-The pull has a largest force. A muscle only turns a joint, so the body gets the reaction.
+Contract: the elbow or knee folds, and the hand goes to the shoulder, or the foot to a point in front of the hip.
+Extend: the hand or foot goes from the shoulder or hip toward the point the eyes look at, at most the length of the limb.
+A part is over when the hand or foot gets less than `tune.gain` metres nearer in `tune.rest` seconds.
+After both parts, or when the key is released, the limb is limp and gravity moves it.
+The pull has a largest force. A muscle only turns a joint, so the body gets the reaction. So a hand that grabs moves the body.
 Each key gives at most `tune.energy` joules.
-Closing the hand and turning the palm give a few joules more.
+Closing the hand and turning the palm give some more.
 
 ## Grab
 
 The wrist turns the palm to the nearest ground within `tune.close` metres.
-Each touching point of the palm side pulls toward the ground. All the points of one hand share `tune.hold` newtons.
+Each point of the palm side nearer than `tune.fingers` metres pulls toward the ground. All the points of one hand share `tune.hold` newtons.
 The hand slides or comes off when the load is larger.
 
 ## What is not in it
 
-No posture, balance, relaxed pose, score, search, timer, and no movement of the head to follow the eyes.
+No posture, balance, relaxed pose, score, search, and no movement of the head to follow the eyes.
 
 ## Files
 

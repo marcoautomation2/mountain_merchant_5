@@ -4,7 +4,7 @@ import {Body} from './body.js';
 import {View} from './view.js';
 const $=id=>document.getElementById(id),canvas=$('scene'),view=new View(canvas),world=makeField(),codes={KeyA:2,KeyD:3},buttons={0:0,2:1},pads=['padq','pade','pada','padd'].map($);
 let place=world.places[0],playing=false,slow=1,note='',till=0,locked=false,refused=!canvas.requestPointerLock,last=0,left=0,finger=null;
-const b=new Body(world.soup,place.p,place.yaw),record=new Record(b),say=t=>{ note=t; till=performance.now()+3000; };
+const b=new Body(world.soup,place.p,place.yaw,place.down),record=new Record(b),say=t=>{ note=t; till=performance.now()+3000; };
 const capture=()=>{ canvas.requestPointerLock?.()?.catch?.(()=>{ refused=true; }); };
 const play=()=>{ playing=true; document.body.classList.add('playing'); canvas.focus(); capture(); };
 const drop=()=>b.limbs.forEach(l=>record.act('cancel',l.i));
@@ -28,7 +28,7 @@ const keys={KeyC:()=>{ view.third=!view.third; },KeyV:()=>{ view.side=view.side=
 addEventListener('keydown',e=>{ if (e.ctrlKey || e.metaKey || e.altKey || !playing || e.repeat){ return; } if (e.code in codes){ e.preventDefault(); record.act('press',codes[e.code]); return; } keys[e.code]?.(); });
 addEventListener('keyup',e=>{ if (e.code in codes){ record.act('release',codes[e.code]); } });
 addEventListener('blur',drop);
-const hud=()=>{ b.limbs.forEach((l,i)=>{ pads[i].dataset.s=l.press!==null?'aim':l.state; pads[i].dataset.grab=l.grab; }); $('note').textContent=performance.now()<till?note:''; };
+const hud=()=>{ b.limbs.forEach((l,i)=>{ pads[i].dataset.s=l.press!==null&&l.state==='loose'?'aim':l.state; pads[i].dataset.grab=l.grab; }); $('note').textContent=performance.now()<till?note:''; };
 const size=()=>view.resize(innerWidth,innerHeight); addEventListener('resize',size);
 const loop=now=>{ requestAnimationFrame(loop); const passed=Math.min(0.05,(now-last)/1000||0); last=now; if (playing){ left+=passed*slow; while (left>=1/rate){ record.step(); left-=1/rate; } hud(); } view.frame(b,passed); };
 document.body.classList.add('aside'); view.enter(world); size(); $('loading').remove(); $('menu').hidden=false; requestAnimationFrame(loop);

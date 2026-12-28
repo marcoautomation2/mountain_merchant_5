@@ -8,5 +8,5 @@ export const makeField=()=>{
     soup.tri(p(x,z),p(x,z+1),p(x+1,z),'dirt',c); soup.tri(p(x+1,z),p(x,z+1),p(x+1,z+1),'dirt',c);
   } }
   const at=(name,x,z,yaw,down)=>({name,p:[x,height(x,z),z],yaw,down});
-  return {soup:soup.build(),places:[at('Belly up',0.13,0.21,0),at('Belly down',0.13,0.21,0,true),at('10 degrees, belly up',0.13,-8.8,0),at('10 degrees, belly down',0.13,-8.8,0,true),at('25 degrees, belly up',8.8,0.21,-Math.PI/2),at('25 degrees, belly down',8.8,0.21,-Math.PI/2,true),at('25 degrees, sideways',8.8,0.21,0,true)]};
+  return {soup:soup.build(),places:[at('Belly down',0.13,0.21,0,true),at('Belly up',0.13,0.21,0),at('10 degrees, belly up',0.13,-8.8,0),at('10 degrees, belly down',0.13,-8.8,0,true),at('25 degrees, belly up',8.8,0.21,-Math.PI/2),at('25 degrees, belly down',8.8,0.21,-Math.PI/2,true),at('25 degrees, sideways',8.8,0.21,0,true)]};
 };
