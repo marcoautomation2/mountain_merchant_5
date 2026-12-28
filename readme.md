@@ -18,6 +18,8 @@ You need a desktop browser, a keyboard and a mouse.
 
 - Bones, joints with limits, two tendons in each thigh, weight.
 - The hip turns the thigh inward at most 10 degrees: with the knees together, the feet can not go far apart.
+- The leg muscles fold the knee to 120 degrees at most: the heel stays about 30 cm from the butt.
+  Past 120 degrees the calf presses on the thigh and pushes back: only the weight of the body folds the knee more.
 - Friction: more on palms and shoes, less on cloth.
 - Each joint loses energy when it turns.
 - Solids that can not pass through each other. The time goes from touch to touch.
