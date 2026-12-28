@@ -53,7 +53,7 @@ Deep in the bend, the hip resists as a stretched muscle: `tune.rump` newton metr
 
 ## Loose and tight
 
-A limb is tight while it grabs, while it is closed and while its button is down. Else it is loose.
+A limb is tight while it grabs and while its button is down. A closed leg is tight too. Else the limb is loose.
 Loose: the arm relaxes shoulder first, then elbow; the leg knee first, then hip: `tune.ease`.
 Tight: a leg that grabs carries the weight, and its hip follows the look. Every other tight limb keeps its position.
 The back is limp when both legs are loose and, for `tune.idle` seconds, there is no mouse movement, no button is down and no limb moves.

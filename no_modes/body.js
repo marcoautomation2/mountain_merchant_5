@@ -28,7 +28,7 @@ export class Body{
   turn(x,y){ const is=this.bent(),v=quat.log(quat.mul(this.want,quat.back(is))),n=len(v); if (this.still>tune.wait && n>tune.lead){ this.want=quat.unit(quat.mul(quat.exp(...mul(v,tune.lead/n)),is)); this.best=tune.lead; } this.want=quat.unit(quat.mul(this.want,quat.exp(y,x,0))); this.looked=this.t; this.best+=Math.hypot(x,y); this.within(); }
   bent(){ return quat.mul(quat.back(this.tree.world[0]),this.view); }
   within(){ const v=quat.log(this.want),n=len(v),most=reach(v)*0.97; if (n>most){ this.want=quat.exp(...mul(v,most/n)); } }
-  tight(l){ return l.kind!=='open'||l.press!==null||l.waits; }
+  tight(l){ return l.kind==='grab'||!l.hand&&l.kind==='close'||l.press!==null||l.waits; }
   forward(){ return -quat.log(this.want)[0]<tune.crouch; }
   tip(l){ return this.tree.at(l.end,l.hand?[0,-size.palm,0]:[0,-size.ankle,-0.05]); }
   sense(){ const m=this.tree.centre(); this.c=m.c; this.v=m.v; for (const l of this.limbs){ l.at=this.tip(l); } }
