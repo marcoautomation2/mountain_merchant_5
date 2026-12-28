@@ -49,6 +49,8 @@ Closing the hand and turning the palm give some more.
 The muscles of a leg keep the distance from hip to ankle, except while the foot moves to a target.
 Their strength depends on the height of the lower shoulder: zero below `tune.high[0]` metres from the ground, full above `tune.high[1]`. A leg that folds or extends because of its key has full strength.
 The key of a foot that holds makes the distance shorter, down to `tune.low` metres, then longer, up to `tune.tall` metres.
+The leg starts to get longer when, for `tune.turn` seconds, the hip gets no nearer to the foot and the weight gets no nearer to the point above the feet.
+The hips lean forward by `tune.lean` times the angle of the knees, so in a deep squat the knees are near the chest.
 A load larger than `tune.push` newtons changes the distance, and the leg keeps the new one.
 The legs push so that the centre of the weight goes above the middle of the feet, and they keep the pelvis upright.
 While a key is held to aim a foot, the weight goes above the other foot.
@@ -63,8 +65,11 @@ The hips turn to the direction of the feet and of the moving foot.
 ## Back and neck
 
 Six joints in the back and two in the neck. Each one turns a little.
-The direction of the eyes, seen from the hips, is shared between the joints: `tune.turn` for each joint of the back, for the neck and for the head.
-Each joint is a spring to its share: `tune.spine` in the back, at most `tune.strain` newton metres, and `tune.neck` in the neck.
+The rotation from the hips to the eyes is one rotation. The joints share it, each in proportion to how far it can turn in that direction.
+The head can roll around the direction of the eyes, to the roll that asks the least from the joints.
+The eyes stay within `tune.eyes` radians of the direction of the head. `tune.drag` says how fast they come back.
+Each joint is a spring to its share: `tune.spine` in the back, at most `tune.strain` newton metres, and `tune.neck`, at most `tune.pull`, in the neck. Each joint also carries the weight of the part of the body above it.
+When the legs do not carry the body, the hips hold the legs against the back with `tune.brace` of the force of the back, so the weight of the legs keeps the hips down. `tune.hip` is the stiffness of that hold.
 The ankle has a weak spring, `tune.tone`, to its middle position.
 
 ## Grab
