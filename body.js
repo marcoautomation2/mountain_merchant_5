@@ -27,7 +27,7 @@ export class Body{
   cancel(i){ this.limbs[i].press=null; }
   release(i){ const l=this.limbs[i],g=this.ghost(l); l.press=null; this.order(l,g.p,g.n); }
   order(l,to,n){ Object.assign(l,{state:'hold',to,n,left:tune.energy}); }
-  ghost(l){ if (l.press===null){ return null; } const hit=this.soup.ray(this.eye,this.gaze(),6),d=onPlane(sub(hit?hit.p:mad(this.eye,this.gaze(),3),l.at),up),s=Math.min(len(d),-0.12+tune.sweep*(this.t-l.press)),q=mad(l.at,norm(d),s),g=this.soup.supports(q[0],q[2])[0]; return {p:[q[0],g.y,q[2]],n:g.n}; }
+  ghost(l){ if (l.press===null){ return null; } const hit=this.soup.ray(this.eye,this.gaze(),6),d=sub(hit?hit.p:mad(this.eye,this.gaze(),3),l.at),far=len(d),s=Math.min(far,-0.12+tune.sweep*(this.t-l.press)); return {p:mad(l.at,norm(d),s),n:hit&&s===far?hit.n:up}; }
   look(touch,h){
     const {tree:T,soup}=this,E=T.ends; touch.clear(); const fast=caps.map((c,i)=>{ const f=0.012+T.rush(i)*h*1.3+9.81*h*h; touch.world(soup,i,E,i*6,c.r,f,0); return f; }); touch.fast=fast;
     for (const [a,b] of selfPairs){ touch.both(a,E,a*6,caps[a].r,b,E,b*6,caps[b].r,fast[a]+fast[b],1); }
