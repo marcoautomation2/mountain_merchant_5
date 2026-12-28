@@ -1,5 +1,5 @@
 import {names} from './body.js';
-const limb=['state','press','left','still','best','grab'],f=v=>v.toFixed(2);
+const limb=['state','press','to','left','still','best','grab'],f=v=>v.toFixed(2);
 export const rate=60;
 export const photo=(b,n)=>{ const T=b.tree; return {n,t:b.t,view:b.view,tree:T.save(),V:Array.from(T.V),W:Array.from(T.W),warm:[...b.warm],limbs:b.limbs.map(l=>Object.fromEntries(limb.map(k=>[k,l[k]])))}; };
 export const show=(b,s)=>{ s=JSON.parse(JSON.stringify(s)); const T=b.tree; b.t=s.t; b.view=s.view;  T.load(s.tree); T.V.set(s.V); T.W.set(s.W); b.warm=new Map(s.warm); b.limbs.forEach((l,i)=>Object.assign(l,s.limbs[i])); b.sense(); b.look(b.touch,1/rate); return s.n; };
