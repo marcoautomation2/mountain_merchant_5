@@ -36,7 +36,7 @@ The aim line is the line of sight moved to the side: by `size.shoulderSide` for 
 The mark of a foot starts `tune.behind` metres behind the foot.
 A step on the ground comes down from above: the foot stays higher than the target by `tune.arc` times the distance that is left, at most `tune.lift`. The step ends when the sole touches.
 A foot that carries weight leaves the ground when the balance point is above the other foot, or after `tune.shift` seconds.
-A hand passes over the legs.
+Every movement of an open hand has two parts. First the lift: the elbow goes up and away from the hand, so the arm slides out from where it is, and after `tune.trail` seconds the hand comes up in front of its shoulder. Then the hand goes straight to the target. So a hand arrives over the legs: no code knows where the legs are.
 A limb that ends its movement near the ground settles in the position of a grab, without holding.
 
 Press on a limb in grab or close: the limb contracts, then extends. Release stops it there.
