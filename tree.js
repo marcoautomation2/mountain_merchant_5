@@ -1,8 +1,10 @@
 import {hypot,sin,cos,atan2,acos} from './vec.js';
 export const size={thigh:0.46,shin:0.455,ankle:0.095,hipSide:0.1,shoulderSide:0.185,shoulderUp:0.47,upperArm:0.3,foreArm:0.27,palm:0.085};
 const deg=Math.PI/180,cone=(dir,angle,of=[0,-1,0])=>{ const l=hypot(...dir); return {dir:dir.map(x=>x/l),angle:angle*deg,of}; };
+const bends=(front,back,side)=>[cone([0,0,1],90-front),cone([0,0,-1],90-back),cone([1,0,0],90-side),cone([-1,0,0],90-side)];
+const spine=(rise,mass,caps=[])=>({name:'spine',at:[0,rise,0],mass,com:[0,0.02,0],gyr:0.1,caps,cones:bends(15,9,9),twist:[-0.13,0.13],near:0.06,rest:3});
 const arm=s=>[
-  {name:'upper',parent:2,at:[s*size.shoulderSide,0.18,0],mass:2.6,com:[0,-0.14,0],gyr:0.1,caps:[[[0,-0.03,0],[0,-0.3,0],0.044]],cones:[cone([0,0.25,1],42),cone([-s,0.1,0.75],48),cone([-s,1,0.2],25)],twist:[-1.7,1.7],rest:0.6},
+  {name:'upper',parent:6,at:[s*size.shoulderSide,0.17,0],mass:2.6,com:[0,-0.14,0],gyr:0.1,caps:[[[0,-0.03,0],[0,-0.3,0],0.044]],cones:[cone([0,0.25,1],42),cone([-s,0.1,0.75],48),cone([-s,1,0.2],25)],twist:[-1.7,1.7],rest:0.6},
   {name:'fore',hinge:1,at:[0,-size.upperArm,0],mass:1.5,com:[0,-0.13,0],gyr:0.08,caps:[[[0,0,0],[0,-0.25,0],0.036]],range:[0.06,2.6],rest:0.4},
   {name:'hand',at:[0,-size.foreArm,0],mass:0.6,com:[0,-0.08,0],gyr:0.05,caps:[[[0,-0.045,0],[0,-0.135,0],0.026]],cones:[cone([0,-1,0],60,[0,0,1]),cone([0,-1,0],54,[0,0,-1]),cone([0,-1,0],88,[0,1,0])],twist:[-1.5,1.5],rest:0.5},
 ];
@@ -13,19 +15,20 @@ const leg=s=>[
 ];
 export const links=[
   {name:'pelvis',parent:-1,at:[0,0,0],mass:12,com:[0,0.03,0.02],gyr:0.12,caps:[[[-0.055,0.035,0.02],[0.055,0.035,0.02],0.1]]},
-  {name:'waist',parent:0,at:[0,0.12,0],mass:11,com:[0,0.08,0],gyr:0.12,caps:[[[-0.05,0.07,0.005],[0.05,0.07,0.005],0.105]],cones:[cone([0,0,1],52),cone([0,0,-1],66),cone([1,0,0],64),cone([-1,0,0],64),cone([0,1,0],112)],twist:[-0.45,0.45],rest:3},
-  {name:'chest',parent:1,at:[0,0.17,0],mass:16,com:[0,0.11,0],gyr:0.15,caps:[[[-0.07,0.09,0],[0.07,0.09,0],0.115]],cones:[cone([0,0,1],52),cone([0,0,-1],66),cone([1,0,0],64),cone([-1,0,0],64),cone([0,1,0],112)],twist:[-0.5,0.5],rest:3},
-  {name:'head',parent:2,at:[0,0.25,0],mass:5,com:[0,0.1,-0.02],gyr:0.09,caps:[[[0,0.12,-0.01],[0,0.17,-0.02],0.098],[[-0.012,0.15,-0.075],[0.012,0.15,-0.075],0.064]],cones:[cone([0,0,1],32),cone([0,0,-1],30),cone([1,0,0],52),cone([-1,0,0],52),cone([0,1,0],116)],twist:[-1.3,1.3],rest:1},
+  spine(0.07,2.4),spine(0.05,2.4,[[[-0.05,0.04,0.005],[0.05,0.04,0.005],0.105]]),spine(0.045,2.4),spine(0.045,2.4,[[[-0.055,0.04,0.003],[0.055,0.04,0.003],0.108]]),spine(0.045,2.4),
+  {...spine(0.045,15,[[[-0.07,0.08,0],[0.07,0.08,0],0.115]]),name:'chest',com:[0,0.1,0],gyr:0.15},
+  {name:'neck',at:[0,0.24,0],mass:1,com:[0,0.035,0],gyr:0.05,caps:[],cones:bends(28,28,20),twist:[-0.5,0.5],rest:1},
+  {name:'head',at:[0,0.07,0],mass:4,com:[0,0.03,-0.02],gyr:0.09,caps:[[[0,0.05,-0.01],[0,0.1,-0.02],0.098],[[-0.012,0.08,-0.075],[0.012,0.08,-0.075],0.064]],cones:bends(28,28,18),twist:[-0.75,0.75],rest:1},
   ...arm(-1),...arm(1),...leg(-1),...leg(1),
 ];
-links.forEach((l,i)=>{ l.parent??=i-1; l.more??=[0,0]; l.free=i===0; l.ball=!l.free && !l.hinge && !l.weld; });
+links.forEach((l,i)=>{ l.parent??=i-1; l.more??=[0,0]; l.near??=0.3; l.free=i===0; l.ball=!l.free && !l.hinge && !l.weld; });
 const count=links.length; let nd=0; for (const l of links){ l.dof=nd; l.n=l.free?6:l.ball?3:l.hinge?1:0; nd+=l.n; }
 links.forEach((l,i)=>{ l.line=[]; for (let k=i;k>=0;k=links[k].parent){ for (let d=0;d<links[k].n;d++){ l.line.push(links[k].dof+d); } } l.line=Int32Array.from(l.line).sort(); });
-export const dofs=nd,part=Object.fromEntries(['pelvis','waist','chest','head'].map(n=>[n,links.findIndex(l=>l.name===n)])),limbs=[[4,5,6],[7,8,9],[10,11,12],[13,14,15]];
+export const dofs=nd,part=Object.fromEntries(['pelvis','chest','neck','head'].map(n=>[n,links.findIndex(l=>l.name===n)])),limbs=links.flatMap((l,i)=>l.name==='upper'||l.name==='thigh'?[[i,i+1,i+2]]:[]);
 export const caps=links.flatMap((l,i)=>l.caps.map(([a,b,r],k)=>({link:i,a,b,r,k})));
 const near=(i,j)=>{ const up=k=>links[k].weld?links[k].parent:k; i=up(i); j=up(j); return i===j || links[i].parent===j || links[j].parent===i; };
-const trunk=new Set([0,1,2]),thick=new Set(['upper','thigh']);
-export const selfPairs=caps.flatMap((a,i)=>caps.slice(i+1).map((b,k)=>[i,i+1+k]).filter(([i,j])=>{ const p=caps[i].link,q=caps[j].link; return !near(p,q) && !(trunk.has(p)&&trunk.has(q)) && !(thick.has(links[p].name)&&q===1) && !(thick.has(links[q].name)&&p===1); }));
+const trunk=new Set([0,1,2,3,4,5,6]),thick=new Set(['upper','thigh']);
+export const selfPairs=caps.flatMap((a,i)=>caps.slice(i+1).map((b,k)=>[i,i+1+k]).filter(([i,j])=>{ const p=caps[i].link,q=caps[j].link; return !near(p,q) && !(trunk.has(p)&&trunk.has(q)) && !(thick.has(links[p].name)&&links[q].name==='spine') && !(thick.has(links[q].name)&&links[p].name==='spine'); }));
 export const quat={
   mul:(a,b)=>[a[0]*b[0]-a[1]*b[1]-a[2]*b[2]-a[3]*b[3],a[0]*b[1]+a[1]*b[0]+a[2]*b[3]-a[3]*b[2],a[0]*b[2]-a[1]*b[3]+a[2]*b[0]+a[3]*b[1],a[0]*b[3]+a[1]*b[2]-a[2]*b[1]+a[3]*b[0]],
   back:a=>[a[0],-a[1],-a[2],-a[3]],
