@@ -20,9 +20,10 @@ You need a desktop browser, a keyboard and a mouse.
 
 ## What a key does
 
-The muscles of the joints from the hips to that hand or foot pull it to the mark, until its button is pressed again.
+The muscles of the joints from the hips to that hand or foot move it toward the mark.
+The movement is over when these muscles give less than `tune.idle` watts. Then the limb is limp and gravity moves it.
 The pull has a largest force. A muscle only turns a joint, so the body gets the reaction.
-Each key gives `tune.energy` joules. When they are used, the limb is limp.
+Each key gives at most `tune.energy` joules.
 Nothing else gives energy.
 
 ## What is not in it
