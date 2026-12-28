@@ -38,7 +38,7 @@ export class System{
   worth(){ const {J,d,n,push,give}=this; let w=0; d.fill(0); for (let r=0;r<n;r++){ const p=push[r]; if (p!==0){ w+=give[r]*p*p/2-this.need(r)*p-give[r]*p*p; for (let i=0;i<nd;i++){ d[i]+=J[r*nd+i]*p; } } } for (let i=0;i<nd;i++){ w-=d[i]*d[i]/2; } return w; }
   cones(){ const {n,lead,mu,push,lo,hi,grip}=this; for (let r=0;r<n;r++){ if (lead[r]>=0){ const c=mu[r]*(push[lead[r]]+grip[lead[r]]),p=push[r],q=p>c?c:p<-c?-c:p; hi[r]=c; lo[r]=-c; push[r]=q; this.apply(r,q-p); } } if (this.worth()>0){ for (let r=0;r<n;r++){ this.apply(r,-push[r]); push[r]=0; } } }
   settle(){
-    const {n,push,lo,hi,size}=this; for (let it=0;it<30;it++){
+    const {n,push,lo,hi,size}=this; for (let it=0;it<100;it++){
       this.rounds++; let off=0; for (let r=0;r<n;r++){ if (size[r]<1e-12){ continue; } const p=push[r],q=Math.min(hi[r],Math.max(lo[r],p+this.need(r)/size[r])),s=q-p; if (s!==0){ push[r]=q; this.apply(r,s); off=Math.max(off,s*s*size[r]); } }
       if (off<1e-9){ return; } this.leap();
     }
