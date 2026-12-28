@@ -17,6 +17,7 @@ You need a desktop browser, a keyboard and a mouse.
 ## What is in it
 
 - Bones, joints with limits, two tendons in each thigh, weight.
+- The hip turns the thigh inward at most 10 degrees: with the knees together, the feet can not go far apart.
 - Friction: more on palms and shoes, less on cloth.
 - Each joint loses energy when it turns.
 - Solids that can not pass through each other. The time goes from touch to touch.
@@ -26,6 +27,7 @@ You need a desktop browser, a keyboard and a mouse.
 A hand that does not hold the ground when the button goes down, and a foot: the target goes out at `tune.sweep` metres per second, at most the length of the limb. The movement starts at the release.
 A hand that holds the ground: contract, the hand goes to the shoulder, then extend, toward the point the eyes look at.
 The elbow or knee turns to the angle that fits the distance of the target.
+While a leg folds, the hip muscles also bring the knee forward and out to its side.
 A movement is over when the hand or foot gets less than `tune.gain` metres nearer in `tune.rest` seconds. Then the limb is limp and gravity moves it.
 The pull has a largest force. A muscle only turns a joint, so the body gets the reaction. So a hand that grabs moves the body.
 Each key gives at most `tune.energy` joules.
