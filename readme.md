@@ -1,0 +1,39 @@
+# Mountain merchant 5
+
+Zero rules: one limp body on the ground, and only physics.
+
+Play: https://marcoautomation2.github.io/mountain_merchant_5/
+
+You need a desktop browser, a keyboard and a mouse.
+
+- `A` and `D`: left foot and right foot.
+- Left and right mouse button: left arm and right arm.
+- Hold, look at the place to reach, release.
+- `V` side view, `C` view from behind, `T` slow motion, `R` start again, `G` fall from a T pose, `P` copy the state.
+
+## What is in it
+
+- Bones, joints with limits, two tendons in each thigh, weight.
+- Friction: more on palms and shoes, less on cloth.
+- Each joint loses energy when it turns.
+- Solids that can not pass through each other. The time goes from touch to touch.
+
+## What a key does
+
+The muscles of the joints from the hips to that hand or foot pull it to the mark, until its button is pressed again.
+The pull has a largest force. A muscle only turns a joint, so the body gets the reaction.
+Each key gives `tune.energy` joules. When they are used, the limb is limp.
+Nothing else gives energy.
+
+## What is not in it
+
+No posture, balance, relaxed pose, score, search, timer, grip, and no movement of the head to follow the eyes.
+
+## Files
+
+- `vec.js` vectors, and sine and exponential with the same digits on every machine.
+- `soup.js` triangles of the ground. `field.js` the ground.
+- `tree.js` the jointed body. `contact.js` distances between solids.
+- `system.js` the closest allowed movement.
+- `body.js` pulls, contacts, limits, time from touch to touch.
+- `record.js` copy and replay of the state. `view.js` the drawing. `game.js` input.
