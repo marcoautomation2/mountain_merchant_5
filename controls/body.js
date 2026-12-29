@@ -3,7 +3,7 @@ import {Tree,links,caps,pairs,part,quat,dofs} from './tree.js';
 import {bars as ends} from './bars.js';
 import {Touch} from './contact.js';
 import {System} from './system.js';
-export const tune={ground:0.7,bone:0.2,ball:0.4,hinge:0.15,speed:0.15,zone:0.025,relax:1.2,all:390,near:0.004,margin:0.003,ahead:1.2};
+export const tune={ground:0.7,bone:0.2,ball:0.4,hinge:0.15,speed:0.15,zone:0.025,relax:1.2,all:600,near:0.004,margin:0.003,ahead:1.2};
 const skin=0.002;
 const spot=(j,s,b)=>{ const l=links[j.low]; if (j.kind==='ball'){ return add(l.at,quat.turn(s,b)); } const q=quat.exp(...mul(l.hinge,s)),p=add(l.at,quat.turn(q,b)); return j.kind==='hinge'?p:add(links[j.low-1].at,quat.turn(q,p)); };
 const span=(j,s,b)=>dist(b.a,spot(j,s,b.b));
@@ -50,9 +50,9 @@ export class Body{
   shape(j){ return j.kind==='ball'?this.tree.rel[j.low].slice():this.tree.angle[j.low]; }
   fits(j,s,slack=1e-6){ return j.bars.every(b=>{ const l=span(j,s,b); return l>b.least-slack&&l<b.most+slack; }); }
   turning(p){ return this.muscles.map(m=>{ if (m.one){ return Math.abs(p(m.list[0]))/this.H; } const s=[0,0,0]; for (const q of m.list){ q.own.forEach((d,x)=>{ s[x]+=q.r[x]*p(q); }); } return (m.pair?Math.abs(s[0]+s[1])/2:len(s))/this.H; }); }
-  weaker(all){ const top={}; this.muscles.forEach((m,k)=>{ top[m.group]=Math.max(top[m.group]||0,Math.min(all[k],m.most)); }); const share=Math.min(1,tune.all/Object.values(top).reduce((a,b)=>a+b,0)); let more=false; this.muscles.forEach((m,k)=>{ const x=Math.min(1,m.most*share/Math.max(1e-9,all[k])); if (x<1){ more||=x<0.95; for (const q of m.list){ q.give/=x; } } }); this.torque=all; return more; }
+  weaker(all,most=tune.all){ const top={}; this.muscles.forEach((m,k)=>{ top[m.group]=Math.max(top[m.group]||0,Math.min(all[k],m.most)); }); const share=Math.min(1,most/Object.values(top).reduce((a,b)=>a+b,0)); let more=false; this.muscles.forEach((m,k)=>{ const x=Math.min(1,m.most*share/Math.max(1e-9,all[k])); if (x<1){ more||=x<0.95; for (const q of m.list){ q.give/=x; } } }); this.torque=all; return more; }
   answer(){
-    const {sys,spent}=this,A=sys.A.slice(),b=sys.b.slice(),J=sys.J.slice(0,sys.n*dofs); this.weaker(this.turning(q=>q.want/q.give)); let u,total; for (let i=0;i<4;i++){
+    const {sys,spent}=this,A=sys.A.slice(),b=sys.b.slice(),J=sys.J.slice(0,sys.n*dofs); this.weaker(this.turning(q=>q.want/q.give),Infinity); let u,total; for (let i=0;i<4;i++){
       sys.A.set(A); sys.b.set(b); sys.J.set(J); for (const {id,own,r,want,give} of this.pushes){ const p=want/give-(spent.get(id)??0); own.forEach((d,x)=>{ sys.b[d]+=r[x]*p; for (let y=0;y<=x;y++){ sys.A[d*dofs+own[y]]+=r[x]*r[y]/give; } }); }
       u=sys.solve().slice(); total=q=>(q.want-q.own.reduce((s,d,x)=>s+q.r[x]*u[d],0))/q.give; if (i===3||!this.weaker(this.turning(total))){ break; } this.again=(this.again||0)+1;
     } for (const q of this.pushes){ spent.set(q.id,total(q)); } return u;
@@ -63,7 +63,7 @@ export class Body{
     joints.forEach((j,i)=>{
       const id=100+i*100,l=links[j.low],p=l.parent,W=T.W; if (j.kind==='pair'){ const o=row(id+99,(T.angle[p]-T.angle[j.low])*0.3/this.H,-1e9,1e9,1e-6); sys.J[o+l.dof]=1; sys.J[o+links[p].dof]=-1; }
       const spin=len([0,1,2].map(k=>W[j.low*3+k]-W[j.top*3+k])),all=j.bars.map((b,k)=>{ const x=T.at(j.top,b.a),y=T.at(j.low,b.b),d=sub(y,x),long=len(d); return {b,k,x,y,n:mul(d,1/long),long}; }),put=(o,q,s)=>{ T.linear(sys.J,o,j.low,...q.y,...q.n,s); T.linear(sys.J,o,j.top,...q.x,...q.n,-s); };
-      const own=[]; for (let k=j.top+1;k<=j.low;k++){ const o=links[k]; if (k===j.low||j.kind==='pair'){ for (let d=0;d<o.n;d++){ own.push(o.dof+d); } } } const list=all.map(q=>{ const far=span(j,this.favorite[i],q.b)-q.long,r=new Float64Array(dofs); T.linear(r,0,j.low,...q.y,...q.n,1); T.linear(r,0,j.top,...q.x,...q.n,-1); return {id:id+q.k,own,r:own.map(d=>r[d]),want:clamp(far/tune.zone,-this.speed[i],this.speed[i]),v:this.speed[i]}; }),arm=list.reduce((s,q)=>s+Math.hypot(...q.r),0)/(j.kind==='pair'?Math.SQRT2:1); for (const q of list){ q.give=q.v*arm/(3*this.strength[i]*this.H); } this.pushes.push(...list); this.muscles.push({list,pair:j.kind==='pair',most:this.strength[i],group:/belly|ribs/.test(j.name)?'belly':/neck|head/.test(j.name)?'neck':j.name});
+      const own=[]; for (let k=j.top+1;k<=j.low;k++){ const o=links[k]; if (k===j.low||j.kind==='pair'){ for (let d=0;d<o.n;d++){ own.push(o.dof+d); } } } const go=j.kind==='ball'?quat.turn(T.world[j.top],quat.log(quat.mul(this.favorite[i],quat.back(T.rel[j.low])))):null,list=all.map(q=>{ const r=new Float64Array(dofs); T.linear(r,0,j.low,...q.y,...q.n,1); T.linear(r,0,j.top,...q.x,...q.n,-1); const mine=own.map(d=>r[d]),far=go?dot(mine,go):span(j,this.favorite[i],q.b)-q.long; return {id:id+q.k,own,r:mine,want:far/tune.zone,v:this.speed[i]}; }),fast=Math.max(1,...list.map(q=>Math.abs(q.want)/q.v)),arm=list.reduce((s,q)=>s+Math.hypot(...q.r),0)/(j.kind==='pair'?Math.SQRT2:1); for (const q of list){ q.want/=fast; q.give=q.v*arm/(3*this.strength[i]*this.H); } this.pushes.push(...list); this.muscles.push({list,pair:j.kind==='pair',most:this.strength[i],group:/belly|ribs/.test(j.name)?'belly':/neck|head/.test(j.name)?'neck':j.name});
       for (const q of all){ const soon=0.004+1.2*h*spin*len(q.b.b),low=q.long-q.b.least,high=q.b.most-q.long; if (low<soon){ put(row(id+20+q.k,Math.min(0,-low/h),0,1e9,1e-6),q,1); } if (high<soon){ put(row(id+40+q.k,Math.min(0,-high/h),0,1e9,1e-6),q,-1); } }
     });
   }

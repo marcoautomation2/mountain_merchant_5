@@ -1,10 +1,10 @@
-# Looking and arms
+# Looking, arms and legs
 
 The body of the bones page, belly up, in the world with the obstacles.
 The mouse bends the spine and the neck, then folds the hips.
 The head carries the camera.
 The two mouse buttons are the two arms.
-The legs are relaxed.
+The keys A and D are the two legs.
 
 ## Bars
 
@@ -22,13 +22,14 @@ The strengths come from what a fit man can do:
 - shoulder and elbow 73 Nm: he holds 10 kg with a straight arm;
 - wrist and fingers 16 Nm: he hangs from his hands with a 15 kg backpack;
 - hip and knee 150 Nm: he barely stands up on one leg;
+- ankle 90 Nm, side of the foot 40 Nm, toes 16 Nm;
 - spine 176 Nm and neck 50 Nm: measured values.
 
 The weights of the body are those measured on men: each thigh 14.2 percent of the body, each shin 4.3, each foot 1.4, trunk 43.5, head and neck 6.9.
 Each boot adds 1.5 kg.
 Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC9602786/table/healthcare-10-02054-t005
 
-The whole body together never uses more than 390 Nm: hip, knee and ankle of one leg.
+The whole body together never uses more than 600 Nm: he stands up from a deep squat with a 15 kg backpack.
 The pieces of the belly and of the ribs count once, because one long muscle moves them.
 The pieces of the neck count once too.
 
@@ -66,11 +67,33 @@ So under a strong pull the hand slides slowly and settles.
 Holding the button of an arm in grab or close contracts the arm, then extends the arm.
 The strength of an arm in grab falls when the force on the hand comes near the most the hand can hold.
 The grab opens at 0.75 times the weight of the body, pulling away or sideways.
+The push of the ground on the same hand is subtracted from the pull away.
+
+## Legs
+
+A leg is open, grab or close, like an arm.
+The grip of the sole is four elastic tendons, 4 cm long, starting 3.5 cm further out than those of the palm.
+The foot grabs only ground up to about 40 degrees steep.
+
+'Looking ahead' is a look that needs only the neck.
+While looking ahead, an open foot that touches the ground grabs, and holding the key of a foot in grab opens the foot and aims.
+After a tap opens a foot, the foot does not grab by itself for 1.5 seconds.
+While looking down, holding the key of a leg in grab or close contracts the leg, then extends the leg.
+The contraction ends when the leg makes no progress for 0.4 seconds.
+
+The ankles of the feet in grab keep the center of the weight between those feet.
+When an ankle is at the end of its range, the hips lean the trunk.
+The hips move the weight sideways.
+In a squat the lower leg gets longer and the other one shorter, to keep the weight in the middle.
+A foot on the ground starts a step when the weight is over the other foot, or after 1.2 seconds.
+
+An open leg relaxes 1.5 seconds after its movement: first the knee, then the hip.
 
 ## Files
 
 - `body.js`: the bars and the movement from touch to touch.
 - `person.js`: from the mouse to the favorite angles of the spine and of the arms.
 - `arm.js`: the shape of an arm that puts the hand at a given place.
+- `leg.js`: the shape of a leg that puts the foot at a given place.
 - `bars.js`, `tree.js`: the bones and the shortest and longest length of each bar.
 - `record.js`: the copied state.
