@@ -3,9 +3,10 @@ import {Tree,links,caps,pairs,part,quat,dofs} from './tree.js';
 import {Touch} from './contact.js';
 import {System} from './system.js';
 import {height} from './field.js';
-export const tune={ground:0.7,bone:0.2,ball:0.4,hinge:0.15,pull:300,near:0.004,margin:0.003,ahead:1.2};
+export const tune={ground:0.7,bone:0.2,ball:0.4,hinge:0.15,force:6000,speed:0.15,pull:300,near:0.004,margin:0.003,ahead:1.2};
 const skin=0.002;
 export const tendons=['left ','right '].flatMap((n,i)=>{ const s=i?1:-1,t=part[n+'thigh'],k=part[n+'knee']; return [[[s*0.11,0.05,-0.06],[0,-0.41,-0.05],0.04,0,2.27],[[s*0.06,-0.04,0.05],[0,-0.41,0.04],-0.03,1.4,0]].map(([a,b,arm,hip,knee])=>({a,b,arm,thigh:t,knee:k,most:dist(a,add([s*0.11,0,0],quat.turn(quat.exp(hip,0,0),b)))+arm*knee})); });
+export const pistons=['left ','right '].map(n=>({name:n+'knee',top:part[n+'thigh'],low:part[n+'shin'],a:[0,-0.29,0.04],b:[0,-0.1,0.04],most:0.33,least:0.06}));
 const legs=(x,k)=>Object.fromEntries(['left ','right '].flatMap((n,i)=>x(n,i?1:-1)));
 export const poses={
   Standing:{turn:[0,0,0],joints:legs((n,s)=>[[n+'upper arm',[0,0,s*0.12]]])},
@@ -15,9 +16,9 @@ export const poses={
   Folded:{turn:[0,0,0],joints:legs((n,s)=>[[n+'upper arm',[0.5,0,s*0.35]],[n+'elbow',1.1],[n+'forearm',1.1],[n+'thigh',[1.75,0,s*0.12]],[n+'knee',1.3],[n+'shin',1.3],[n+'fingers',1],[n+'toes',0.4]])},
 };
 export class Body{
-  constructor(soup){ Object.assign(this,{soup,tree:new Tree(),touch:new Touch(),next:new Touch(),warm:new Map(),kept:new Map(),drag:null,pin:null,heavy:true}); this.sys=new System(this.tree); }
+  constructor(soup){ Object.assign(this,{soup,tree:new Tree(),touch:new Touch(),next:new Touch(),warm:new Map(),kept:new Map(),drag:null,pin:null,heavy:true,want:[null,null]}); this.sys=new System(this.tree); }
   pose(name,p,yaw,lift){
-    const T=this.tree,{turn,joints}=poses[name]; T.pos=[p[0],p[1],p[2]]; T.rel=links.map(()=>[1,0,0,0]); T.angle.fill(0.03); T.V.fill(0); T.W.fill(0); this.warm.clear(); this.kept.clear(); this.drag=this.pin=null;
+    const T=this.tree,{turn,joints}=poses[name]; T.pos=[p[0],p[1],p[2]]; T.rel=links.map(()=>[1,0,0,0]); T.angle.fill(0.03); T.V.fill(0); T.W.fill(0); this.warm.clear(); this.kept.clear(); this.drag=this.pin=null; this.want=[null,null];
     T.rel[0]=quat.mul(quat.exp(0,yaw,0),quat.exp(...turn)); for (const [n,v] of Object.entries(joints)){ if (Array.isArray(v)){ T.rel[part[n]]=quat.exp(...v); } else { T.angle[part[n]]=v; } } T.place(); T.pos[1]+=height(p[0],p[2])+2; T.place();
     while (this.near()>lift+0.004){ T.pos[1]-=0.002; T.place(); } this.look(this.touch,1/60);
   }
@@ -45,8 +46,12 @@ export class Body{
   }
   pull(r,c,n){ const {tree:T,sys}=this,o=r*dofs; T.linear(sys.J,o,caps[c.cap].link,c.px,c.py,c.pz,...n,1); if (c.kind){ T.linear(sys.J,o,caps[c.other].link,c.px,c.py,c.pz,...n,-1); } }
   long(t){ const T=this.tree; return dist(T.at(0,t.a),T.at(t.thigh,t.b))+t.arm*(T.angle[t.knee]+T.angle[t.knee+1]); }
+  size(p){ const T=this.tree; return dist(T.at(p.top,p.a),T.at(p.low,p.b)); }
+  grow(h){
+    const {tree:T,sys}=this; pistons.forEach((p,i)=>{ if (this.want[i]===null){ return; } const a=T.at(p.top,p.a),b=T.at(p.low,p.b),n=norm(sub(b,a)),most=tune.force*h,o=sys.add(clamp((this.want[i]-dist(a,b))/h,-tune.speed,tune.speed),-most,most,1e-7)*dofs; T.linear(sys.J,o,p.low,...b,...n,1); T.linear(sys.J,o,p.top,...a,...n,-1); });
+  }
   stops(h){
-    const {tree:T,sys}=this,had=this.kept,now=this.kept=new Map(),add=(key,want,lo,give)=>{ const q=sys.add(want,lo,1e9,give,-1,0,had.get(key)||0); now.set(key,q); return q*dofs; },stop=(key,gap,put)=>put(add(key,Math.min(0,-gap/h),0,0.001)),both=(key,i,p,gap,v,k)=>stop(key,gap,o=>{ T.angular(sys.J,o,i,...v,k); T.angular(sys.J,o,p,...v,-k); });
+    const {tree:T,sys}=this,had=this.kept,now=this.kept=new Map(),add=(key,want,lo,give)=>{ const q=sys.add(want,lo,1e9,give,-1,0,had.get(key)||0); now.set(key,q); return q*dofs; },stop=(key,gap,put)=>put(add(key,Math.min(0,-gap/h),0,1e-6)),both=(key,i,p,gap,v,k)=>stop(key,gap,o=>{ T.angular(sys.J,o,i,...v,k); T.angular(sys.J,o,p,...v,-k); });
     tendons.forEach((t,j)=>{ const gap=t.most-this.long(t); if (gap<0.03){ stop(j,gap,o=>{ const p=T.at(0,t.a),q=T.at(t.thigh,t.b),n=norm(sub(q,p)); T.linear(sys.J,o,t.thigh,...q,...n,-1); T.linear(sys.J,o,0,...p,...n,1); sys.J[o+links[t.knee].dof]-=t.arm; sys.J[o+links[t.knee+1].dof]-=t.arm; }); } });
     links.forEach((l,i)=>{
       const p=l.parent,id=i*16,W=T.W,soon=l.free?0:0.06+1.2*h*len([0,1,2].map(k=>W[i*3+k]-W[p*3+k])); if (l.twin){ const o=add(id+15,(T.angle[p]-T.angle[i])*0.3/h,-1e9,1e-6); sys.J[o+l.dof]=1; sys.J[o+links[p].dof]=-1; }
@@ -76,7 +81,7 @@ export class Body{
     const {tree:T,sys,warm}=this; let left=H; this.hits=0; this.cut=0;
     while (left>1e-9){
       if (this.hits++>=60){ this.cut=left/H; T.V.fill(0); T.W.fill(0); break; }
-      const h=left,first=this.hits===1; sys.begin(h,first&&this.heavy); if (first){ this.forces(h); } const list=this.contacts(h); this.stops(h); this.rows=sys.n; const u=sys.solve().slice();
+      const h=left,first=this.hits===1; sys.begin(h,first&&this.heavy); if (first){ this.forces(h); } const list=this.contacts(h); this.grow(h); this.stops(h); this.rows=sys.n; const u=sys.solve().slice();
       for (const c of list){ const r=c.row; if (sys.push[r]){ warm.set(c.key,[sys.push[r],sys.push[r+1],sys.push[r+2]]); } }
       for (const [k,q] of this.kept){ this.kept.set(k,sys.push[q]*0.9); }
       T.carry(u); const t=this.until(u,h); T.move(u,t); left-=t; [this.touch,this.next]=[this.next,this.touch]; this.look(this.touch,Math.max(left,H/2));
