@@ -3,7 +3,7 @@ import {Record,read,show,rate} from './record.js';
 import {Person} from './person.js';
 import {View} from './view.js';
 const $=id=>document.getElementById(id),canvas=$('scene'),view=new View(canvas),world=makeSky(),buttons={0:0,2:1},legs={KeyA:2,KeyD:3},pads=['padq','pade','pada','padd'].map($);
-let place=world.places[0],pose='Upright',playing=false,slow=1,note='',till=0,locked=false,refused=!canvas.requestPointerLock,last=0,left=0,finger=null;
+let place=world.places[0],pose='Soldier, belly down',playing=false,slow=1,note='',till=0,locked=false,refused=!canvas.requestPointerLock,last=0,left=0,finger=null;
 const b=new Person(world.soup),lie=p=>{ const g=world.soup.ray([p.p[0],p.p[1]+1,p.p[2]],[0,-1,0],4); b.start(pose,g.p,p.yaw); }; lie(place); const record=new Record(b),say=t=>{ note=t; till=performance.now()+3000; };
 const capture=()=>{ canvas.requestPointerLock?.()?.catch?.(()=>{ refused=true; }); };
 const play=()=>{ playing=true; document.body.classList.add('playing'); canvas.focus(); capture(); };
@@ -12,7 +12,7 @@ const pause=()=>{ playing=false; drop(); document.body.classList.remove('playing
 const go=p=>{ place=p; lie(p); record.restart(); };
 $('play').onclick=play; $('places').innerHTML=world.places.map((p,i)=>`<button id="place${i}">${p.name}</button>`).join(''); world.places.forEach((p,i)=>{ $('place'+i).onclick=()=>{ go(p); play(); }; });
 const copy=async()=>{ const t=$('state'); t.value=await record.text(); try{ await navigator.clipboard.writeText(t.value); say('State copied'); $('stated').textContent='Copied. Paste it in the chat.'; } catch{ pause(); $('stated').textContent='Press Ctrl and C to copy this text.'; t.focus(); t.select(); t.scrollIntoView({block:'center'}); } };
-for (const [id,kind] of [['up','Belly up'],['down','Belly down'],['tall','Upright']]){ $(id).onclick=()=>{ pose=kind; lie(place); record.restart(); play(); }; }
+for (const [id,kind] of [['up','Belly up'],['down','Belly down'],['soldier','Soldier, belly down'],['tall','Upright']]){ $(id).onclick=()=>{ pose=kind; lie(place); record.restart(); play(); }; }
 $('copy').onclick=copy; $('recall').onclick=async()=>{ let s; try{ s=await read($('state').value); } catch{ $('stated').textContent='This text is not a state.'; return; } show(b,s.end); record.restart(); drop(); play(); };
 document.addEventListener('pointerlockchange',()=>{ const now=!!document.pointerLockElement; if (locked && !now && playing){ pause(); } locked=now; });
 const turn=(dx,dy,k)=>{ record.turn(-dx*k,-dy*k); };

@@ -1,7 +1,8 @@
 # Looking, arms and legs
 
 The body of the folder `body`, the same as in the bones page with all the joints loose, in the world with the obstacles.
-The game starts standing, with both feet in grab, and with the abs and the knees tense as after standing up with the mouse.
+The game starts belly down, with arms and legs straight along the body.
+The start 'Upright' has both feet in grab, and the abs and the knees tense as after standing up with the mouse.
 The mouse bends the spine and the neck, then folds the hips.
 The head carries the camera.
 The two mouse buttons are the two arms.
@@ -50,12 +51,19 @@ A part passes the turn on when its bars are at their end, or when it pushes for 
 A turn to one side turns the trunk and leans the trunk to that side: looking left stretches the right abs.
 A movement to the side does not change how much the spine bends forward, and a movement up or down does not change how much the spine turns to the side.
 The abs hold the pelvis from the moment they work, or from the moment the back goes straight. From the moment the abs turn the pelvis, the knees hold against folding. All of them relax with the spine.
-While a leg is not relaxed, the leg keeps its own shape, and the look adds its turn to that shape.
+While a leg is not relaxed, the leg keeps its own shape, and the look turns that shape together with the pelvis.
 The spine relaxes when the mouse is still for half a second.
+
+The trunk adjusts itself while the mouse moves, using the hips.
+The 'trunk line' goes from the pelvis to the start of the neck. Its uprightness is the sine of its angle with the ground, 0 when it is horizontal or upside down.
+- The back gives its bend to the hips: the back gets straighter, the pelvis turns by the same amount, and the view stays the same.
+- The hips turn the trunk line toward vertical, and the neck turns back by the same amount, so the view stays the same. When the neck has no more room, this stops.
+Each of the two moves by at most 4 times the mouse movement times the uprightness. When the hips can not follow, the back keeps its bend.
+These two adjustments pull with the strength of the abs times the uprightness. When the chain uses the abs, the abs have their full strength.
 
 The head adjusts itself, using only the neck.
 The 'head line' goes from the tip of the chin to the point where the forehead meets the hair: it is vertical when a standing person looks straight ahead.
-The 'uprightness' is the sine of the angle between the head line and the ground: 1 for a vertical head line, 0 for a horizontal or upside down one.
+The uprightness of the head is the sine of the angle between the head line and the ground: 1 for a vertical head line, 0 for a horizontal or upside down one.
 - While the mouse moves, the head levels the ears, by at most 4 times the mouse movement times the uprightness. The view direction does not change.
 - When the chest turns without the mouse, the head line goes toward vertical, by at most 2 times the turn of the chest times the uprightness. The adjustment fades as the spine relaxes.
 
