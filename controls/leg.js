@@ -24,3 +24,4 @@ export const mix=(a,b,u,l)=>({hip:within(l,mixq(a.hip,b.hip,u)),knee:a.knee+(b.k
 export const gap=(a,b)=>Math.max(far(quat.mul(quat.back(a.hip),b.hip)),2*Math.abs(a.knee-b.knee),0.6*Math.abs(a.ankle-b.ankle),0.6*Math.abs(a.foot-b.foot));
 export const free=(l,a,b)=>[1,2,3,4,5,6,7,8,9].every(k=>fits(l.shoulder,mixq(a.hip,b.hip,k/10),2e-3));
 export const least=long(bent),most=long(straight);
+export const held=(l,s)=>{ const q1=quat.mul(s.hip,quat.exp(-s.knee,0,0)); return over(l,s.hip,q1,quat.mul(q1,quat.exp(-s.knee,0,0)))<0.004; };

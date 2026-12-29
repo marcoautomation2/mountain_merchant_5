@@ -12,10 +12,10 @@ const pause=()=>{ playing=false; drop(); document.body.classList.remove('playing
 const go=p=>{ place=p; lie(p); record.restart(); };
 $('play').onclick=play; $('places').innerHTML=world.places.map((p,i)=>`<button id="place${i}">${p.name}</button>`).join(''); world.places.forEach((p,i)=>{ $('place'+i).onclick=()=>{ go(p); play(); }; });
 const copy=async()=>{ const t=$('state'); t.value=await record.text(); try{ await navigator.clipboard.writeText(t.value); say('State copied'); $('stated').textContent='Copied. Paste it in the chat.'; } catch{ pause(); $('stated').textContent='Press Ctrl and C to copy this text.'; t.focus(); t.select(); t.scrollIntoView({block:'center'}); } };
-for (const [id,kind] of [['up','Belly up'],['down','Belly down'],['stand','Standing']]){ $(id).onclick=()=>{ pose=kind; lie(place); record.restart(); play(); }; }
-$('copy').onclick=copy; $('recall').onclick=async()=>{ let s; try{ s=await read($('state').value); } catch{ $('stated').textContent='This text is not a state.'; return; } show(b,s.end); record.restart(); play(); };
+for (const [id,kind] of [['up','Belly up'],['down','Belly down'],['tall','Upright']]){ $(id).onclick=()=>{ pose=kind; lie(place); record.restart(); play(); }; }
+$('copy').onclick=copy; $('recall').onclick=async()=>{ let s; try{ s=await read($('state').value); } catch{ $('stated').textContent='This text is not a state.'; return; } show(b,s.end); record.restart(); drop(); play(); };
 document.addEventListener('pointerlockchange',()=>{ const now=!!document.pointerLockElement; if (locked && !now && playing){ pause(); } locked=now; });
-const turn=(dx,dy,k)=>{ record.turn(-Math.max(-0.5,Math.min(0.5,dx*k)),-dy*k); };
+const turn=(dx,dy,k)=>{ record.turn(-dx*k,-dy*k); };
 canvas.addEventListener('mousemove',e=>{ if (playing){ turn(e.movementX,e.movementY,0.0021); } });
 canvas.addEventListener('mousedown',e=>{ e.preventDefault(); if (!playing){ return; } if (!locked && !refused){ capture(); return; } if (e.button in buttons){ record.act('press',buttons[e.button]); } });
 addEventListener('mouseup',e=>{ if (e.button in buttons){ record.act('release',buttons[e.button]); } });

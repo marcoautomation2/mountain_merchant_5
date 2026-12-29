@@ -11,7 +11,8 @@ The keys A and D are the two legs.
 Every joint has a favorite angle and a strength, in Nm.
 The strength is the same at any distance from the favorite angle.
 All the bars of one joint together never turn the joint with more than its strength.
-It fades only in the last 4 mm of the length of the bar, so the bar stops without overshooting.
+A joint far from its favorite angle turns toward it at one speed, the same for all joints: 3 radians per second.
+In the last 0.6 radians it slows down, so it arrives without passing the favorite angle.
 
 A bar does one of three things:
 - keep the favorite angle;
@@ -22,23 +23,22 @@ The strengths come from what a fit man can do:
 - shoulder and elbow 73 Nm: he holds 10 kg with a straight arm;
 - wrist and fingers 16 Nm: he hangs from his hands with a 15 kg backpack;
 - hip and knee 150 Nm: he barely stands up on one leg;
-- ankle 150 Nm, forward and sideways, toes 16 Nm;
+- ankle 150 Nm forward, 35 Nm sideways, toes 16 Nm;
 - spine 176 Nm and neck 50 Nm: measured values.
 
 The weights of the body are those measured on men: each thigh 14.2 percent of the body, each shin 4.3, each foot 1.4, trunk 43.5, head and neck 6.9.
 Each boot adds 1.5 kg.
 Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC9602786/table/healthcare-10-02054-t005
 
-The whole body together never uses more than 600 Nm: he stands up from a deep squat with a 15 kg backpack.
+The whole body together never uses more than 800 Nm: with less, he does not get up from a deep squat.
 The pieces of the belly and of the ribs count once, because one long muscle moves them.
 The pieces of the neck count once too.
 
 The mouse changes the favorite angles of the spine.
 When the spine is fully bent forward, more movement down folds the hips and keeps the knees as they are.
-The look folds the hips of relaxed legs with their full 150 Nm, forward only: a hip already more folded than the look asks is free.
+The look folds the hips of relaxed legs with 150 Nm, forward only: a hip already more folded than the look asks is free.
 A leg in grab or close keeps its own shape, and the look adds its fold to that shape.
-More movement up does the same backward: it opens the hips first, then straightens the spine.
-One look always gives one shape.
+Movement up relaxes the abs first, then straightens the spine, then curves the spine backward.
 The spine relaxes when the mouse is still for half a second.
 
 The favorite angle never gets far from the real angle: when the ground stops the spine, the rest of the mouse movement is lost.
@@ -50,25 +50,31 @@ A tap changes open to grab, or to close when the hand finds nothing to grab.
 A tap changes grab and close to open.
 
 Holding the button of an open arm shows the green mark.
-The release moves the arm: the favorite angles go from the present shape to a shape with the hand on the mark.
-The way passes through a middle shape when the direct way is not free.
-The armpit way is one of them: elbow out, the hand turns under the armpit, then the arm extends.
-All the ways are judged the same, floor included, and the first free one is used, or the one with the most room.
-A way is judged between its two ends: what the hand touches at the start and at the end does not count.
-The favorite angles wait for the real arm.
-The arm keeps its shape for 1.5 seconds, then the shoulder relaxes, and 0.2 seconds later the elbow.
+The release starts the movement.
+
+The way of a hand or foot is searched, not chosen from a list:
+- 200 shapes of the limb, always the same, are the possible stops of the way, and half of those of an arm lie near the plane of the trunk;
+- first the program looks for final shapes with the hand on the mark that touch nothing, also with the trunk leaning up to 0.8 radians;
+- then the program takes the shortest way through the stops that touches neither the body nor the ground;
+- folding the limb a little costs less than going around;
+- another open limb in the way is moved aside, unless a way around it is about as short;
+- when no final shape is possible, the end is the free stop nearest to the mark.
+The search is spread over several steps, so the picture does not stop.
+While the trunk leans, the neck turns back, so the eyes stay on the same point.
+The time of a movement comes from the weight and the strength of the limb.
+The hand keeps its target until the arm relaxes.
 
 The grip is four elastic tendons.
-Each tendon goes from a corner of the palm to a point of the ground, 3 cm further out on the diagonal.
+Each tendon goes from a corner of the palm to a point 3 cm further out on the diagonal and 3 cm under the surface.
 A tendon only pulls.
 The hand can move and turn a little while it holds.
 At every step each tendon moves a small part of the way to where a new grab would put it.
 So under a strong pull the hand slides slowly and settles.
 
 Holding the button of an arm in grab or close contracts the arm, then extends the arm.
-The strength of an arm in grab falls when the force on the hand comes near the most the hand can hold.
 The grab opens at 0.75 times the weight of the body, pulling away or sideways.
 The push of the ground on the same hand is subtracted from the pull away.
+The release of the button stops the movement there.
 
 ## Legs
 
@@ -82,7 +88,11 @@ After a tap opens a foot, the foot does not grab by itself for 1.5 seconds.
 While looking down, holding the key of a leg in grab or close contracts the leg, then extends the leg.
 The contraction ends when the leg makes no progress for 0.4 seconds.
 
-The ankle of a foot in grab keeps the knee up: it turns the shin toward vertical, forward and sideways, with 150 Nm.
+The ankle of a foot in grab brings the center of mass of the body above the feet: this keeps the knee up.
+With one foot in grab, the center of mass goes above that foot.
+With two, above the middle of the two.
+A foot that arrived at its mark counts too.
+While the player aims a foot that still touches the ground, the ankle of that foot keeps working: the heel goes up and the weight goes to the other foot.
 Nothing else keeps the balance.
 
 When a leg contracts, the knee goes to the chest. When it extends, the thigh goes in line with the trunk.
@@ -94,6 +104,7 @@ An open leg relaxes 1.5 seconds after its movement: first the knee, then the hip
 - `body.js`: the bars and the movement from touch to touch.
 - `person.js`: from the mouse to the favorite angles of the spine and of the arms.
 - `arm.js`: the shape of an arm that puts the hand at a given place.
+- `plan.js`: the search of the way of a hand or foot.
 - `leg.js`: the shape of a leg that puts the foot at a given place.
 - `bars.js`, `tree.js`: the bones and the shortest and longest length of each bar.
 - `record.js`: the copied state.
