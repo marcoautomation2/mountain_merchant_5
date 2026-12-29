@@ -48,9 +48,15 @@ Each turn goes through a chain, from the top. A part of the body moves only when
 A part passes the turn on when its bars are at their end, or when it pushes for 0.4 seconds without moving.
 A turn to one side turns the trunk and leans the trunk to that side: looking left stretches the right abs.
 A movement to the side does not change how much the spine bends forward, and a movement up or down does not change how much the spine turns to the side.
-The abs hold the pelvis from the moment they work, or from the moment the back goes straight. The knees stay open. Both relax with the spine.
+The abs hold the pelvis from the moment they work, or from the moment the back goes straight. From the moment the abs turn the pelvis, the knees hold against folding. All of them relax with the spine.
 While a leg is not relaxed, the leg keeps its own shape, and the look adds its turn to that shape.
 The spine relaxes when the mouse is still for half a second.
+
+The head adjusts itself, using only the neck.
+The 'head line' goes from the tip of the chin to the point where the forehead meets the hair: it is vertical when a standing person looks straight ahead.
+The 'uprightness' is the sine of the angle between the head line and the ground: 1 for a vertical head line, 0 for a horizontal or upside down one.
+- While the mouse moves, the head levels the ears, by at most 2 times the mouse movement times the uprightness. The view direction does not change.
+- When the chest turns without the mouse, the head line goes toward vertical, by at most the turn of the chest times the uprightness. The adjustment fades as the spine relaxes.
 
 The mouse moves the favorite angles, and the body never moves them back while the look is in use.
 A favorite angle does not go further than 0.15 radians from the real angle: the rest of the mouse movement is lost.
