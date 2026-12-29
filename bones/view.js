@@ -1,6 +1,6 @@
 import {links,caps} from './tree.js';
-import {tendons,pistons} from './body.js';
-import {sub,mad,dot,cross,norm,len,clamp} from './vec.js';
+import {tendons,joints} from './body.js';
+import {sub,mad,dot,cross,norm,len} from './vec.js';
 const T=THREE,V=a=>new T.Vector3(...a),kinds=['pelvis','belly','ribs','neck','head','shoulder blade','upper arm','elbow','forearm','palm','fingers','thumb','thigh','knee','shin','ankle','foot','toes'];
 const tint=(l,i)=>{ const k=kinds.findIndex(k=>l.name.includes(k)),n=+l.name.slice(-1)||0; return new T.Color().setHSL((k*0.382)%1,0.55,0.58+(n%2?0.07:-0.05)); };
 export class View{
@@ -13,7 +13,7 @@ export class View{
     const over=(c)=>new T.MeshBasicMaterial({color:c,depthTest:false,transparent:true}),put=(geo,mat,parent)=>{ const m=new T.Mesh(geo,mat); m.renderOrder=5; parent.add(m); return m; }; this.inside=new T.Group(); this.scene.add(this.inside);
     this.joints=links.map((l,i)=>i?put(l.hinge?new T.CylinderGeometry(0.006,0.006,0.05,10):new T.SphereGeometry(0.011,14,10),over(l.hinge?0xffb03a:0xffffff),this.inside):null); this.lines=new T.LineSegments(new T.BufferGeometry().setAttribute('position',new T.BufferAttribute(new Float32Array(links.length*6),3)),new T.LineBasicMaterial({color:0xffffff,depthTest:false,transparent:true})); this.lines.renderOrder=4; this.lines.frustumCulled=false; this.inside.add(this.lines);
     this.strings=new T.LineSegments(new T.BufferGeometry().setAttribute('position',new T.BufferAttribute(new Float32Array(tendons.length*6),3)),new T.LineBasicMaterial({color:0xff4d4d,depthTest:false,transparent:true})); this.strings.renderOrder=6; this.strings.frustumCulled=false; this.scene.add(this.strings);
-    this.pistons=pistons.map(()=>[0.013,0.008].map((r,k)=>{ const m=new T.Mesh(new T.CylinderGeometry(r,r,1,14),new T.MeshStandardMaterial({color:k?0xffffff:0xff8c1a,roughness:0.35,transparent:true,depthTest:false})); m.renderOrder=6-k; this.scene.add(m); return m; }));
+    const stick=(r,c)=>{ const m=new T.Mesh(new T.CylinderGeometry(r,r,1,8),new T.MeshStandardMaterial({color:c,roughness:0.4})); this.muscles.add(m); return m; }; this.muscles=new T.Group(); this.scene.add(this.muscles); this.bars=joints.map(j=>j.bars.map(()=>[stick(0.0045,0xff8c1a),stick(0.0028,0xffffff)])); this.chosen=-1;
     this.rod=new T.Line(new T.BufferGeometry().setAttribute('position',new T.BufferAttribute(new Float32Array(6),3)),new T.LineBasicMaterial({color:0x8ff0c0,depthTest:false,transparent:true})); this.rod.frustumCulled=false; this.rod.renderOrder=7; this.scene.add(this.rod); this.ray=new T.Raycaster();
   }
   size(w,h){ this.draw.setSize(w,h,false); this.eye.aspect=w/h; this.eye.updateProjectionMatrix(); }
@@ -24,7 +24,7 @@ export class View{
   frame(b,hot){
     const {R,O}=b.tree,c=Math.cos(this.pitch); this.eye.position.set(this.at[0]+Math.sin(this.yaw)*c*this.far,Math.max(0.05,this.at[1]+Math.sin(this.pitch)*this.far),this.at[2]-Math.cos(this.yaw)*c*this.far); this.eye.lookAt(V(this.at)); this.eye.updateMatrixWorld();
     this.bones.forEach((o,i)=>{ const k=i*9; o.matrix.set(R[k],R[k+1],R[k+2],O[i*3],R[k+3],R[k+4],R[k+5],O[i*3+1],R[k+6],R[k+7],R[k+8],O[i*3+2],0,0,0,1); o.matrixWorldNeedsUpdate=true; this.skins[i].emissive.setHex(i===hot?0x3a3a3a:0); });
-    pistons.forEach((p,i)=>{ const a=b.tree.at(p.top,p.a),e=b.tree.at(p.low,p.b),d=sub(e,a),l=len(d),half=Math.min(l,p.least+0.02),q=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),V(norm(d))); this.pistons[i].forEach((m,k)=>{ const s=k?l:half; m.position.copy(V(mad(a,d,s/l/2))); m.quaternion.copy(q); m.scale.set(1,s,1); m.material.opacity=b.want[i]===null?0.35:1; }); });
+    if (this.muscles.visible){ joints.forEach((j,i)=>j.bars.forEach((q,k)=>{ const x=b.tree.at(j.top,q.a),y=b.tree.at(j.low,q.b),d=sub(y,x),l=len(d),n=norm(d),[thick,thin]=this.bars[i][k],hot=i===this.chosen,held=b.goals[i]!==null; let mid; if (held){ mid=mad(x,n,Math.min(l,q.least)); } else { const p=(q.most+q.least)/2,s=(q.most-q.least)/2,u=(p*p-s*s+l*l)/(2*l),h=Math.sqrt(Math.max(0,p*p-u*u)),e=sub(mad(x,d,0.5),b.tree.joint(j.low)),w=norm(mad(e,n,-dot(e,n))); mid=mad(mad(x,n,u),w,h); } const lay=(m,p,q)=>{ const v=sub(q,p),s=Math.max(1e-4,len(v)); m.position.copy(V(mad(p,v,0.5))); m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),V(norm(v))); m.scale.set(hot?1.8:1,s,hot?1.8:1); }; lay(thick,held?x:x,mid); lay(thin,mid,y); thick.material.color.setHex(hot?0xffe14d:held?0xff8c1a:0x8a6a48); thin.material.color.setHex(held?0xffffff:0xa89478); })); }
     this.inside.visible=this.clear; const L=this.lines.geometry.attributes.position,S=this.strings.geometry.attributes.position; links.forEach((l,i)=>{ if (!i){ return; } const p=b.tree.joint(i),q=b.tree.joint(l.parent); this.joints[i].position.set(...p); if (l.hinge){ this.joints[i].quaternion.setFromUnitVectors(new T.Vector3(0,1,0),V(norm(b.tree.dir(i,l.hinge)))); } L.array.set([...p,...q],i*6); }); L.needsUpdate=true;
     tendons.forEach((t,i)=>S.array.set([...b.tree.at(0,t.a),...b.tree.at(t.thigh,t.b)],i*6)); S.needsUpdate=true; this.rod.visible=!!b.drag; if (b.drag){ const A=this.rod.geometry.attributes.position; A.array.set([...b.tree.at(b.drag.link,b.drag.at),...b.drag.to]); A.needsUpdate=true; } this.draw.render(this.scene,this.eye);
   }

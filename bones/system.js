@@ -1,5 +1,5 @@
 import {links,dofs as nd} from './tree.js';
-const most=400,g=9.81,above=[];
+const most=800,g=9.81,above=[];
 for (const l of links){ for (let d=l.dof;d<l.dof+l.n;d++){ above[d]=l.line.filter(k=>k<d); } }
 export class System{
   constructor(tree){

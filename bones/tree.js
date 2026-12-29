@@ -1,23 +1,22 @@
-import {hypot,sin,cos,atan2,acos} from './vec.js';
-const deg=Math.PI/180,cone=(dir,angle,of=[0,-1,0])=>{ const l=hypot(...dir); return {dir:dir.map(x=>x/l),angle:angle*deg,of}; };
-const bends=(front,back,side)=>[cone([0,0,1],90-front),cone([0,0,-1],90-back),cone([1,0,0],90-side),cone([-1,0,0],90-side)];
+import {sin,cos,atan2} from './vec.js';
+const deg=Math.PI/180;
 const turn=(a,b)=>[a*deg,b*deg],pair=(a,b,r)=>[[a,b,r],[[-a[0],a[1],a[2]],[-b[0],b[1],b[2]],r]];
 const ring=(y,front,wide,back,r)=>[[[-wide*0.5,y,-front],[wide*0.5,y,-front],r],...pair([wide*0.5,y,-front],[wide,y,-front*0.2],r),...pair([wide,y,-front*0.2],[0.03,y,back],r),[[-0.03,y,back],[0.03,y,back],r]];
-const piece=(name,at,mass,gyr,caps,cones,twist)=>({name,at,mass,com:[0,0.02,name.startsWith('neck')?0:-0.03],gyr,caps,cones,twist:turn(-twist,twist)});
-const belly=(n,rise)=>piece('belly '+n,n===1?[0,rise,0.03]:[0,rise,0],3.2,0.09,ring(0.0275,0.1,0.11,0.015,0.014),bends(15,9,9),6);
-const ribs=(n,rise)=>piece('ribs '+n,[0,rise,0],n===3?5:4.5,0.1,ring(n===3?0.012:0.035,0.115,0.118,0.015,0.015),bends(7,6,7),9);
-const neck=(n,rise)=>piece('neck '+n,[0,rise,n===1?-0.02:0],0.6,0.04,[[[-0.025,0.02,0.015],[0.025,0.02,0.015],0.014],[[-0.02,0.02,-0.025],[0.02,0.02,-0.025],0.014]],bends(17,17,13),25);
+const piece=(name,at,mass,gyr,caps)=>({name,at,mass,com:[0,0.02,name.startsWith('neck')?0:-0.03],gyr,caps});
+const belly=(n,rise)=>piece('belly '+n,n===1?[0,rise,0.03]:[0,rise,0],3.2,0.09,ring(0.0275,0.1,0.11,0.015,0.014));
+const ribs=(n,rise)=>piece('ribs '+n,[0,rise,0],n===3?5:4.5,0.1,ring(n===3?0.012:0.035,0.115,0.118,0.015,0.015));
+const neck=(n,rise)=>piece('neck '+n,[0,rise,n===1?-0.02:0],0.6,0.04,[[[-0.025,0.02,0.015],[0.025,0.02,0.015],0.014],[[-0.02,0.02,-0.025],[0.02,0.02,-0.025],0.014]]);
 const arm=s=>{ const n=s<0?'left ':'right '; return [
   {name:n+'shoulder blade',on:'ribs 3',at:[s*0.03,0.046,0.03],hinge:[0,s,0],range:turn(0,35),mass:0.8,com:[s*0.08,0,-0.01],gyr:0.05,caps:[[[s*0.02,0,-0.002],[s*0.1,0,-0.022],0.014]]},
-  {name:n+'upper arm',ball:'arm',at:[s*0.155,0,-0.04],mass:2.2,com:[0,-0.14,0],gyr:0.08,caps:[[[0,-0.052,0],[0,-0.215,0],0.038]],cones:[cone([0,0.25,1],42),cone([-s,0.1,0.75],48),cone([-s,1,0.2],25)],twist:turn(-97,97)},
+  {name:n+'upper arm',ball:'arm',at:[s*0.155,0,-0.04],mass:2.2,com:[0,-0.14,0],gyr:0.08,caps:[[[0,-0.052,0],[0,-0.215,0],0.038]]},
   {name:n+'elbow',at:[0,-0.265,0],hinge:[1,0,0],range:turn(1,75),mass:0.3,com:[0,-0.035,0],gyr:0.03,caps:[[[-0.006,-0.035,0],[0.006,-0.035,0],0.024]]},
   {name:n+'forearm',at:[0,-0.07,0],hinge:[1,0,0],range:turn(1,75),twin:1,mass:1.3,com:[0,-0.11,0],gyr:0.065,caps:[[[0,-0.045,0],[0,-0.19,0],0.031]]},
-  {name:n+'palm',at:[0,-0.235,0],mass:0.35,com:[0,-0.06,0],gyr:0.03,caps:[[[0,-0.036,-0.024],[0,-0.08,-0.024],0.014],[[0,-0.036,0.02],[0,-0.08,0.02],0.014]],cones:[cone([0,-1,0],60,[0,0,1]),cone([0,-1,0],54,[0,0,-1]),cone([0,-1,0],100,[0,1,0])],twist:turn(-86,86)},
+  {name:n+'palm',at:[0,-0.235,0],mass:0.35,com:[0,-0.06,0],gyr:0.03,caps:[[[0,-0.036,-0.024],[0,-0.08,-0.024],0.014],[[0,-0.036,0.02],[0,-0.08,0.02],0.014]]},
   {name:n+'fingers',at:[0,-0.1,0],hinge:[0,0,-s],range:turn(0,100),mass:0.15,com:[0,-0.04,0],gyr:0.025,caps:[[[0,-0.022,-0.02],[0,-0.075,-0.016],0.011],[[0,-0.022,0.016],[0,-0.075,0.014],0.011]]},
   {name:n+'thumb',on:n+'palm',at:[0,-0.032,-0.044],hinge:[0,s,0],range:turn(-15,70),mass:0.06,com:[0,-0.02,-0.025],gyr:0.015,caps:[[[0,-0.012,-0.02],[0,-0.032,-0.052],0.011]]},
 ]; };
 const leg=s=>{ const n=s<0?'left ':'right '; return [
-  {name:n+'thigh',ball:'leg',on:'pelvis',at:[s*0.11,0,0],mass:7.4,com:[0,-0.2,0],gyr:0.12,caps:[[[0,-0.09,0],[0,-0.33,0],0.058]],cones:[cone([0,0,1],62),cone([-s,0,0.1],75),cone([0,1,0],40),cone([s,0.55,0.75],50),cone([-s,2,0.1],42)],twist:s>0?turn(-40,10):turn(-10,40),more:s>0?turn(-63,0):turn(0,63)},
+  {name:n+'thigh',ball:'leg',on:'pelvis',at:[s*0.11,0,0],mass:7.4,com:[0,-0.2,0],gyr:0.12,caps:[[[0,-0.09,0],[0,-0.33,0],0.058]]},
   {name:n+'knee',at:[0,-0.41,0],hinge:[-1,0,0],range:turn(1,79),mass:0.7,com:[0,-0.05,0],gyr:0.04,caps:[[[-0.012,-0.05,0],[0.012,-0.05,0],0.038]]},
   {name:n+'shin',at:[0,-0.105,0],hinge:[-1,0,0],range:turn(1,79),twin:1,mass:3.2,com:[0,-0.18,0],gyr:0.11,caps:[[[0,-0.064,0],[0,-0.345,0],0.044]]},
   {name:n+'ankle',at:[0,-0.4,0],hinge:[1,0,0],range:turn(-50,40),mass:0.3,com:[0,-0.035,0.02],gyr:0.03,caps:[[[-0.008,-0.03,0.019],[0.008,-0.03,0.019],0.018]]},
@@ -27,10 +26,10 @@ const leg=s=>{ const n=s<0?'left ':'right '; return [
 export const links=[
   {name:'pelvis',at:[0,0,0],mass:9,com:[0,0.03,0.02],gyr:0.1,caps:[[[0,0.055,0.05],[0,-0.01,0.062],0.026],...pair([0.03,0.045,0.05],[0.122,0.058,0.034],0.02),[[-0.028,-0.012,-0.045],[0.028,-0.012,-0.045],0.018],...pair([0.03,-0.055,0.038],[0.03,-0.055,0.05],0.022)]},
   belly(1,0.09),belly(2,0.055),belly(3,0.055),belly(4,0.055),ribs(1,0.055),ribs(2,0.07),ribs(3,0.07),neck(1,0.08),neck(2,0.04),
-  {name:'head',at:[0,0.04,0],mass:4,com:[0,0.09,-0.01],gyr:0.08,caps:[[[0,0.12,0.005],[0,0.125,-0.02],0.088],[[-0.02,0.055,-0.078],[0.02,0.055,-0.078],0.034]],cones:bends(20,20,14),twist:turn(-25,25)},
+  {name:'head',at:[0,0.04,0],mass:4,com:[0,0.09,-0.01],gyr:0.08,caps:[[[0,0.12,0.005],[0,0.125,-0.02],0.088],[[-0.02,0.055,-0.078],[0.02,0.055,-0.078],0.034]]},
   ...arm(-1),...arm(1),...leg(-1),...leg(1),
 ];
-links.forEach((l,i)=>{ l.parent=l.on?links.findIndex(q=>q.name===l.on):i-1; l.more??=[0,0]; l.free=i===0; l.kind=l.ball; l.ball=!l.free&&!l.hinge; });
+links.forEach((l,i)=>{ l.parent=l.on?links.findIndex(q=>q.name===l.on):i-1; l.free=i===0; l.kind=l.ball; l.ball=!l.free&&!l.hinge; });
 const count=links.length; let nd=0; for (const l of links){ l.dof=nd; l.n=l.free?6:l.ball?3:1; nd+=l.n; }
 links.forEach((l,i)=>{ l.line=[]; for (let k=i;k>=0;k=links[k].parent){ for (let d=0;d<links[k].n;d++){ l.line.push(links[k].dof+d); } } l.line=Int32Array.from(l.line).sort(); });
 export const dofs=nd,part=Object.fromEntries(links.map((l,i)=>[l.name,i]));
@@ -68,9 +67,6 @@ export class Tree{
   at(i,q){ const out=[0,0,0]; set(this.R,this.O,i,q,out,0); return out; }
   dir(i,q){ const R=this.R,k=i*9,x=q[0],y=q[1],z=q[2]; return [R[k]*x+R[k+1]*y+R[k+2]*z,R[k+3]*x+R[k+4]*y+R[k+5]*z,R[k+6]*x+R[k+7]*y+R[k+8]*z]; }
   inner(i,v){ const R=this.R,k=i*9,x=v[0],y=v[1],z=v[2]; return [R[k]*x+R[k+3]*y+R[k+6]*z,R[k+1]*x+R[k+4]*y+R[k+7]*z,R[k+2]*x+R[k+5]*y+R[k+8]*z]; }
-  bent(i){ return Math.min(1,Math.max(0,(1+this.inner(links[i].parent,this.dir(i,[0,-1,0]))[1])/0.7)); }
-  about(i){ const v=this.dir(i,[0,1,0]),t=links[i].kind?0.9:0,u=this.dir(links[i].parent,[0,cos(t),sin(t)]),k=1/Math.max(0.02,1+v[0]*u[0]+v[1]*u[1]+v[2]*u[2]); return v.map((x,a)=>(x+u[a])*k); }
-  twist(i){ const l=links[i],k=this.bent(i),q=l.kind?quat.mul(quat.exp(-0.9,0,0),this.rel[i]):this.rel[i],a=2*atan2(q[2],q[0]),w=a-2*Math.PI*Math.round(a/(2*Math.PI)); return {w,k,low:l.twist[0]+l.more[0]*k,high:l.twist[1]+l.more[1]*k}; }
   joint(i){ return [this.O[i*3],this.O[i*3+1],this.O[i*3+2]]; }
   speed(i,p){ const {V,W,C}=this,o=i*3,x=p[0]-C[o],y=p[1]-C[o+1],z=p[2]-C[o+2]; return [V[o]+W[o+1]*z-W[o+2]*y,V[o+1]+W[o+2]*x-W[o]*z,V[o+2]+W[o]*y-W[o+1]*x]; }
   spin(i){ return [this.W[i*3],this.W[i*3+1],this.W[i*3+2]]; }

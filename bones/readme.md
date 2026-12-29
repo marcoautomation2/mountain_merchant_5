@@ -1,6 +1,6 @@
 # Only the bones
 
-The body limp, with one muscle in each knee: bones, joints, tendons, weight, touch and friction.
+The body: bones, joints, muscles as bars, tendons, weight, touch and friction.
 
 See: https://marcoautomation2.github.io/mountain_merchant_5/bones/
 
@@ -20,15 +20,25 @@ A 'bone' is one rigid piece. A bone is made of one or more 'tubes', fixed to eac
 - A shoulder blade turns forward up to 35 degrees, and not backward.
 - The elbow and the knee are short bones with a hinge at each end. Each hinge does half of the fold.
 - The foot and the toes are two triangles. The hinge between them is along the side that they share.
-- A limit is a wall: near it, the solver allows only the speeds that do not pass it.
 - Each thigh has two tendons. They go from the pelvis to the knee.
 
-## Knee bars
+## Bars
 
-A 'bar' goes from the back of the thigh to the back of the shin, over the knee. Its length is commanded.
-The solver takes the change of length as one more thing to respect, so the knee has one shape for each length.
-A bar changes at most `tune.speed` metres per second, with at most `tune.force` newtons. When something stops it, it waits.
-A loose bar follows the knee and does nothing. A bar is not solid.
+A 'bar' is a muscle: it goes from a point of one bone to a point of another bone. The body has 106 bars.
+A bar has a shortest and a longest length. The joints have no other limits.
+A bar that holds keeps its length. When all the bars hold, the body is one solid piece.
+A loose bar is two bars with a joint between them. Stretched out they are the longest length, folded back they are the shortest.
+A bar is not solid.
+
+- A joint that turns every way has 4 bars in the belly and the ribs, 6 in the neck and the wrist, 8 in the hip and the shoulder.
+- A hinge has 1 bar. The two hinges of an elbow or a knee share 1 bar.
+
+A joint is flat when its bars can not turn it in some direction. Then the same lengths fit two shapes.
+In the whole range that the lengths allow, no joint is ever flat: this is proved with a grid of all the rotations and a bound on the change between the points of the grid.
+With 3 bars, a joint that turns as much as a hip is always flat somewhere.
+
+To change the shape of a joint, the wanted rotation gives the length of each bar. The bars change together, at most `tune.turn` radians per second, each with at most `tune.force` newtons.
+When something stops a bar, the bar waits.
 
 ## Touch
 
