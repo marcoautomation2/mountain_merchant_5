@@ -37,7 +37,9 @@ A bar is not solid.
 
 - A joint that turns every way has 6 bars in the spine and the wrist, 8 in the hip, 9 in the shoulder.
 - A hinge has 1 bar. The two hinges of an elbow or a knee share 1 bar.
-- Two bars from the pelvis to each shin stop a straight leg at about 80 degrees forward. A bent knee makes them loose.
+- A bar from the pelvis to each shin stops a straight leg at 80 degrees from hanging down, in every direction. A bent knee makes it loose.
+- A bar from the pelvis to each thigh stops the thigh at 120 degrees from hanging down, in every direction. To go higher, the spine has to bend. Both bars start straight below the hip, so the higher the leg, the longer the bar.
+- The whole spine, from the pelvis to the chest, bends at most about 90 degrees forward and twists at most about 60. The head turns at most about 125 degrees from the pelvis.
 - A bar from the pelvis to the inner side of each thigh stops the leg at about 55 degrees to its side.
 - A bar between the knees keeps them at most 82 cm apart. It stops straight legs at 80 degrees from each other.
 
