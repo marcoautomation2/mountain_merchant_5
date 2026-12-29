@@ -40,6 +40,8 @@ The grip is four elastic tendons.
 Each tendon goes from a corner of the palm to a point of the ground, 3 cm further out on the diagonal.
 A tendon only pulls.
 The hand can move and turn a little while it holds.
+At every step each tendon moves a small part of the way to where a new grab would put it.
+So under a strong pull the hand slides slowly and settles.
 
 Holding the button of an arm in grab or close contracts the arm, then extends the arm.
 The strength of an arm in grab falls when the force on the hand comes near the most the hand can hold.
