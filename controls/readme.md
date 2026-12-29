@@ -89,11 +89,9 @@ After a tap opens a foot, the foot does not grab by itself for 1.5 seconds.
 While looking down, holding the key of a leg in grab or close contracts the leg, then extends the leg.
 The contraction ends when the leg makes no progress for 0.4 seconds.
 
-The ankle of a foot in grab brings the center of mass of the body above the feet: this keeps the knee up.
-With one foot in grab, the center of mass goes above that foot.
+The ankle of a foot in grab turns the shin upright: this keeps the knee up.
 With two, above the middle of the two.
 A foot that arrived at its mark counts too.
-While the player aims a foot that still touches the ground, the ankle of that foot keeps working: the heel goes up and the weight goes to the other foot.
 Nothing else keeps the balance.
 
 When a leg contracts, the knee goes to the chest. When it extends, the thigh goes in line with the trunk.
