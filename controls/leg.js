@@ -1,6 +1,6 @@
-import {add,mad,sub,mul,dot,cross,len,norm,dist,clamp,onPlane,sin,cos,atan2,asin} from './vec.js';
-import {links,quat} from './tree.js';
-import {Body,ties} from './body.js';
+import {add,mad,sub,mul,dot,cross,len,norm,dist,clamp,onPlane,sin,cos,atan2,asin} from '../body/vec.js';
+import {links,quat} from '../body/tree.js';
+import {Body,ties} from '../body/body.js';
 import {facing} from './arm.js';
 const fits=Body.prototype.fits,far=q=>len(quat.log(q)),mixq=(a,b,u)=>quat.mul(a,quat.exp(...mul(quat.log(quat.mul(quat.back(a),b)),u)));
 const upper=links.findIndex(l=>l.name==='left thigh'),[A,B,C]=[1,2,3].map(k=>-links[upper+k].at[1]),foot=links[upper+4].at,within2=(x,[a,b])=>clamp(x,a,b);

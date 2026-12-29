@@ -1,7 +1,7 @@
-import {add,sub,mul,mad,dot,cross,len,dist,norm,onPlane,clamp,lerp,random,up} from './vec.js';
-import {Tree,links,caps,pairs,part,quat} from './tree.js';
-import {Body,tune} from './body.js';
-import {pair} from './contact.js';
+import {add,sub,mul,mad,dot,cross,len,dist,norm,onPlane,clamp,lerp,random,up} from '../body/vec.js';
+import {Tree,links,caps,pairs,part,quat} from '../body/tree.js';
+import {Body} from '../body/body.js';
+import {pair} from '../body/contact.js';
 import * as armKit from './arm.js';
 import * as legKit from './leg.js';
 const chest=part['ribs 3'],size=200,near=10,fine=0.15,touch=0.004,lift=0.005,around=0.6,none=new Set(),fits=Body.prototype.fits,spots=caps.map(c=>dist(c.a,c.b)/2+c.r);

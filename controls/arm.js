@@ -1,6 +1,6 @@
-import {add,mad,sub,mul,cross,len,norm,dist,clamp,sin,cos} from './vec.js';
-import {links,quat} from './tree.js';
-import {Body} from './body.js';
+import {add,mad,sub,mul,cross,len,norm,dist,clamp,sin,cos} from '../body/vec.js';
+import {links,quat} from '../body/tree.js';
+import {Body} from '../body/body.js';
 const fits=Body.prototype.fits,far=q=>len(quat.log(q)),mixq=(a,b,u)=>quat.mul(a,quat.exp(...mul(quat.log(quat.mul(quat.back(a),b)),u)));
 const lower=links.findIndex(l=>l.name==='left upper arm'),[A,B,C]=[1,2,3].map(k=>-links[lower+k].at[1]);
 const wrist=a=>[0,-A-B*cos(a)-C*cos(2*a),-B*sin(a)-C*sin(2*a)];

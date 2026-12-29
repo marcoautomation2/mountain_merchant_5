@@ -1,4 +1,4 @@
-import {mad,mix,clamp,tan,cos,sin} from './vec.js';
+import {mad,mix,clamp,tan,cos,sin} from '../body/vec.js';
 import {rock,pole,tree,rope,post} from './props.js';
 const degrees=Math.PI/180;
 export const profile=keys=>s=>{

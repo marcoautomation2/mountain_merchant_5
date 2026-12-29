@@ -1,5 +1,5 @@
-import {add,mad,mul,norm,dist,random,noise,forward,right,hypot,cos,sin} from './vec.js';
-import {Soup} from './soup.js';
+import {add,mad,mul,norm,dist,random,noise,forward,right,hypot,cos,sin} from '../body/vec.js';
+import {Soup} from '../body/soup.js';
 import {Strands} from './strands.js';
 import {palette,shade,bench,log,tree,pole} from './props.js';
 import {profile,stones,boulders,holds,wall,scramble,traverse,bridge,meadow,rubble,trunk,slung,rail,gibbet} from './obstacles.js';

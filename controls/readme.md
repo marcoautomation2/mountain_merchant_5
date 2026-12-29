@@ -1,6 +1,6 @@
 # Looking, arms and legs
 
-The body of the bones page, belly up, in the world with the obstacles.
+The body of the folder `body`, the same as in the bones page with all the joints loose, belly up, in the world with the obstacles.
 The mouse bends the spine and the neck, then folds the hips.
 The head carries the camera.
 The two mouse buttons are the two arms.
@@ -104,10 +104,9 @@ A relaxed hand or foot in grab still holds.
 
 ## Files
 
-- `body.js`: the bars and the movement from touch to touch.
+- `angles.js`: the favorite angle and the strength of each joint.
 - `person.js`: from the mouse to the favorite angles of the spine and of the arms.
 - `arm.js`: the shape of an arm that puts the hand at a given place.
 - `plan.js`: the search of the way of a hand or foot.
 - `leg.js`: the shape of a leg that puts the foot at a given place.
-- `bars.js`, `tree.js`: the bones and the shortest and longest length of each bar.
 - `record.js`: the copied state.

@@ -1,5 +1,5 @@
-import {noise,random} from './vec.js';
-import {caps,part} from './tree.js';
+import {noise,random} from '../body/vec.js';
+import {caps,part} from '../body/tree.js';
 const toes=['left foot','right foot'].flatMap(k=>caps.flatMap((c,i)=>c.link===part[k]?[i]:[]).slice(0,2));
 export class Lawn{
   constructor(T,scene,world,tone){

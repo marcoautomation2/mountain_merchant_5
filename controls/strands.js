@@ -1,5 +1,5 @@
-import {dist,add,sub,mad,norm,dot} from './vec.js';
-import {pair,share} from './contact.js';
+import {dist,add,sub,mad,norm,dot} from '../body/vec.js';
+import {pair,share} from '../body/contact.js';
 const g=9.81;
 export class Strands{
   constructor(){ this.all=[]; this.p=[]; this.rest=[]; this.m=[]; this.stiff=[]; this.segs=[]; }

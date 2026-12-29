@@ -1,4 +1,4 @@
-import {add,sub,mul,mad,cross,dot,norm,clamp,noise,cos,sin,hypot} from './vec.js';
+import {add,sub,mul,mad,cross,dot,norm,clamp,noise,cos,sin,hypot} from '../body/vec.js';
 export const palette={grass:[0.33,0.40,0.19],dirt:[0.43,0.33,0.23],scree:[0.47,0.44,0.40],stone:[0.50,0.48,0.45],wet:[0.24,0.25,0.25],cliff:[0.52,0.49,0.45]};
 export const shade=(c,k)=>[c[0]*k,c[1]*k,c[2]*k];
 const gem=(()=>{

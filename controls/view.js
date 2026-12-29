@@ -1,5 +1,5 @@
-import {add,sub,mul,mad,dot,cross,len,norm,lerp,flat,mix,clamp,up,forward,right,noise} from './vec.js';
-import {links,caps,part} from './tree.js';
+import {add,sub,mul,mad,dot,cross,len,norm,lerp,flat,mix,clamp,up,forward,right,noise} from '../body/vec.js';
+import {links,caps,part} from '../body/tree.js';
 import {Lawn} from './lawn.js';
 const T=window.THREE,V=a=>new T.Vector3(a[0],a[1],a[2]);
 const lin=c=>c.map(x=>Math.pow(clamp(x,0,1),2.2)),tone=c=>new T.Color(...lin(c));

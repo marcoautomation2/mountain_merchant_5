@@ -1,5 +1,5 @@
-import {Soup} from './soup.js';
-import {tan} from './vec.js';
+import {Soup} from '../body/soup.js';
+import {tan} from '../body/vec.js';
 const past=(v,k)=>Math.max(0,Math.abs(v)-4)*tan(k*Math.PI/180)*Math.sign(v),half=15;
 export const height=(x,z)=>past(x,25)-past(z,10);
 export const makeField=()=>{

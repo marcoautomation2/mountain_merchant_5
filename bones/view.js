@@ -1,6 +1,6 @@
-import {links,caps} from './tree.js';
-import {joints,ties} from './body.js';
-import {sub,mad,dot,cross,norm,len} from './vec.js';
+import {links,caps} from '../body/tree.js';
+import {joints,ties} from '../body/body.js';
+import {sub,mad,dot,cross,norm,len} from '../body/vec.js';
 const T=THREE,V=a=>new T.Vector3(...a),kinds=['pelvis','belly','ribs','neck','head','shoulder blade','upper arm','elbow','forearm','palm','fingers','thumb','thigh','knee','shin','ankle','foot','toes'];
 const tint=(l,i)=>{ const k=kinds.findIndex(k=>l.name.includes(k)),n=+l.name.slice(-1)||0; return new T.Color().setHSL((k*0.382)%1,0.55,0.58+(n%2?0.07:-0.05)); };
 export class View{
