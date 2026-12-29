@@ -22,7 +22,7 @@ The strengths come from what a fit man can do:
 - shoulder and elbow 73 Nm: he holds 10 kg with a straight arm;
 - wrist and fingers 16 Nm: he hangs from his hands with a 15 kg backpack;
 - hip and knee 150 Nm: he barely stands up on one leg;
-- ankle 90 Nm, side of the foot 40 Nm, toes 16 Nm;
+- ankle 150 Nm, forward and sideways, toes 16 Nm;
 - spine 176 Nm and neck 50 Nm: measured values.
 
 The weights of the body are those measured on men: each thigh 14.2 percent of the body, each shin 4.3, each foot 1.4, trunk 43.5, head and neck 6.9.
@@ -35,9 +35,10 @@ The pieces of the neck count once too.
 
 The mouse changes the favorite angles of the spine.
 When the spine is fully bent forward, more movement down folds the hips and keeps the knees as they are.
-The look folds the two hips together, forward only, and pulls only as hard as the two legs weigh: the body comes up and the feet stay down.
-A hip still uses its 150 Nm to keep the two thighs level and to keep each thigh from turning sideways.
-More movement up first straightens the spine, then opens the hips.
+The abs pull each relaxed leg with 65 Nm, forward only: a hip already more folded than the look asks is free.
+A leg in grab or close keeps its own shape, and the look adds its fold to that shape.
+More movement up does the same backward: it opens the hips first, then straightens the spine.
+One look always gives one shape.
 The spine relaxes when the mouse is still for half a second.
 
 The favorite angle never gets far from the real angle: when the ground stops the spine, the rest of the mouse movement is lost.
@@ -81,19 +82,10 @@ After a tap opens a foot, the foot does not grab by itself for 1.5 seconds.
 While looking down, holding the key of a leg in grab or close contracts the leg, then extends the leg.
 The contraction ends when the leg makes no progress for 0.4 seconds.
 
-The ankles of the feet in grab keep the center of the weight between those feet.
-When an ankle is at the end of its range, the hips lean the trunk.
-While he stands and looks ahead, the pelvis has a wanted place: upright, and moved toward the feet that hold.
-Both legs take the shape that puts the pelvis there, with every sole on the slope of its own ground.
-The heel of the foot that leaves rises as much as that shape needs.
-The pelvis goes down up to 5 cm when the moving foot needs it to reach the ground.
-When the weight is far from the feet, the ankle of a foot in grab keeps the knee up.
-In a squat the lower leg gets longer and the other one shorter, to keep the weight in the middle.
-A foot on the ground starts a step when the weight is over the other foot, or after 1.2 seconds.
-It keeps standing until the other foot holds.
+The ankle of a foot in grab keeps the knee up: it turns the shin toward vertical, forward and sideways, with 150 Nm.
+Nothing else keeps the balance.
 
-A leg in close brings the knee to the chest when it contracts.
-A tap closes the foot when the sole can not reach the ground.
+When a leg contracts, the knee goes to the chest. When it extends, the thigh goes in line with the trunk.
 
 An open leg relaxes 1.5 seconds after its movement: first the knee, then the hip.
 
