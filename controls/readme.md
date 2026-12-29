@@ -56,9 +56,9 @@ The spine relaxes when the mouse is still for half a second.
 
 The trunk adjusts itself while the mouse moves, using the hips.
 The 'trunk line' goes from the pelvis to the start of the neck. Its uprightness is the sine of its angle with the ground, 0 when it is horizontal or upside down.
-- The back gives its bend to the hips: the back gets straighter, the pelvis turns by the same amount, and the view stays the same.
-- The hips turn the trunk line toward vertical, and the neck turns back by the same amount, so the view stays the same. When the neck has no more room, this stops.
-Each of the two moves by at most 4 times the mouse movement times the uprightness. When the hips can not follow, the back keeps its bend.
+- Only a back bent backward gives its bend to the hips: the back gets straighter, the pelvis turns by the same amount, and the view stays the same.
+- The back gives at most 0.5 times the mouse movement times the uprightness. Lying down the back only arches; upright the hips take a part of the arch.
+- When the hips can not follow, the back keeps its bend.
 These two adjustments pull with the strength of the abs times the uprightness. When the chain uses the abs, the abs have their full strength.
 
 The head adjusts itself, using only the neck.
@@ -104,6 +104,7 @@ So under a strong pull the hand slides slowly and settles.
 
 Holding the button of an arm in grab or close contracts the arm, then extends the arm.
 The grab opens at 0.75 times the weight of the body, pulling away or sideways.
+What counts is the force of the whole arm on the ground: a forearm pressing on the ground is subtracted from the pull of the hand.
 The push of the ground on the same hand is subtracted from the pull away.
 The release of the button stops the movement there.
 

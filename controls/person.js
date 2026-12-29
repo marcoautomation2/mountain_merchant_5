@@ -6,7 +6,7 @@ import {Angles,tune} from './angles.js';
 import * as armKit from './arm.js';
 import * as legKit from './leg.js';
 import {Planner,put,kit} from './plan.js';
-export const rules={effort:0.5,neck:0.78,lead:0.15,slow:0.2,level:4,rest:0.5,sink:4,fade:1.2,wake:6,trunk:176,throat:50,leg:150,knee:300,arm:73,tap:0.18,back:0.55,mark:1.1,far:20,strong:0.75,relax:1.5,elbow_late:0.2,aside:0.2,reach:0.6,soft:3e-4,cord:120000,deep:0.03,tight:0.003,damp:3000,renew:8,palm:16,fingers:16,thumb:16,stall:0.4,foot:35,toes:16,hip_late:0.6,stride:0.15,sag:0.03,step:0.11,steep:0.77};
+export const rules={effort:0.5,neck:0.78,lead:0.15,slow:0.2,level:4,unbend:0.5,rest:0.5,sink:4,fade:1.2,wake:6,trunk:176,throat:50,leg:150,knee:300,arm:73,tap:0.18,back:0.55,mark:1.1,far:20,strong:0.75,relax:1.5,elbow_late:0.2,aside:0.2,reach:0.6,soft:3e-4,cord:120000,deep:0.03,tight:0.003,damp:3000,renew:8,palm:16,fingers:16,thumb:16,stall:0.4,foot:35,toes:16,hip_late:0.6,stride:0.15,sag:0.03,step:0.11,steep:0.77};
 export const names=['left hand','right hand','left foot','right foot'];
 const heavy=links.reduce((s,l)=>s+l.mass,0)*9.81,chest=part['ribs 3'],at=n=>joints.findIndex(j=>j.name===n);
 const spine=joints.map((j,i)=>[j,i]).filter(([j])=>j.kind==='ball'&&/belly|ribs|neck|head/.test(j.name)).map(([j,i])=>({j,i,neck:/neck|head/.test(j.name)}));
@@ -39,7 +39,7 @@ export class Person extends Angles{
     },straight=()=>{ const p=quat.turn(pelvis,up0),up=atan2(cross(turn,p)[1],p[1]-turn[1]*dot(turn,p)),fold=legs.reduce((s,l)=>s+Math.max(0,quat.log(this.shape(l.shoulder))[0])*hip[0]/2,0),a=clamp(Math.min(up,fold)-(legs[0].abs?Math.min(...lags()):0),0,left); if (a>0){ left+=pull(a)-a; } };
     for (const f of [()=>spread(true,true),()=>spread(false,true),()=>spread(true,false),straight,()=>spread(false,false),()=>{ left=pull(left); }]){ if (left>=1e-6){ f(); } }
     for (const l of legs){ const a=this.knee(l),was=l.open??a; if (left>=1e-6){ l.open=Math.min(was,Math.max(legKit.straight,a-rules.lead/2,was-left/2)); } }
-    this.ease(rules.level*size); const g=quat.turn(chain().head,[0,0,-1]); this.tip(mul(cross(way,g),dot(g,way))); this.level(rules.level*size,true);
+    this.unbend(rules.unbend*size); const g=quat.turn(chain().head,[0,0,-1]); this.tip(mul(cross(way,g),dot(g,way))); this.level(rules.level*size,true);
   }
   chain(){ const V=this.leaning(this.lean); let q=this.tree.world[0]; const W=spine.map((s,i)=>{ const w=q; q=quat.mul(q,quat.exp(...add(this.curl[i],V[i][2]))); return w; }); return {W,head:q}; }
   move(i,d){ const r=this.curl[i],v=this.leaning(this.lean)[i][2],u=most(u=>this.fits(spine[i].j,quat.exp(...add(mad(r,d,u),v)),1e-3)); this.curl[i]=mad(r,d,u); return u; }
@@ -47,11 +47,10 @@ export class Person extends Angles{
     const {head}=this.chain(),axis=k=>quat.turn(head,k),top=axis([0,1,0]),tilt=cross(top,up),side=axis([1,0,0]),turn=roll?mul(axis([0,0,-1]),side[1]):mul(norm(tilt),atan2(len(tilt),top[1])),size=len(turn),go=Math.min(size,far*Math.max(0,top[1])); if (go<1e-6){ return; }
     this.tip(mul(turn,go/size));
   }
-  ease(far){
-    const T=this.tree,back=quat.back(T.world[0]),line=norm(sub(T.joint(spine.find(q=>q.neck).j.low),T.joint(0))),legs=this.legs(),high=Math.max(0,line[1]),most=far*high,room=n=>rules.lead-Math.max(0,...legs.map(l=>l.abs?dot(this.left(l),quat.turn(back,n)):0));
-    const give=(want,change)=>{ const long=len(want),go=Math.min(long,most,room(norm(want))); if (!(go>1e-6)){ return; } const from=this.chain().head; change(go/long); const d=quat.turn(back,quat.log(quat.mul(from,quat.back(this.chain().head)))); if (len(d)<1e-6){ return; } for (const l of legs){ l.abs??={to:this.shape(l.shoulder),part:0}; l.abs.part=Math.max(l.abs.part,high); l.open??=this.knee(l); this.swing(l,mul(d,-1)); } };
-    const low=this.chain().W[spine.findIndex(q=>q.neck)]; give(quat.log(quat.mul(T.world[0],quat.back(low))).map(x=>-x),k=>{ this.curl=this.curl.map((r,i)=>spine[i].neck?r:mul(r,1-k)); });
-    const tilt=cross(line,up),rise=mul(norm(tilt),atan2(len(tilt),line[1])); give(rise,k=>this.tip(mul(rise,-k)));
+  unbend(far){
+    const T=this.tree,legs=this.legs(),line=norm(sub(T.joint(spine.find(q=>q.neck).j.low),T.joint(0))),high=Math.max(0,line[1]),bent=(r,i)=>spine[i].neck?0:Math.max(0,r[0]),all=this.curl.reduce((s,r,i)=>s+bent(r,i),0),go=Math.min(all,far*high,rules.lead-Math.max(0,...legs.map(l=>l.abs?this.left(l)[0]:0))); if (!(go>1e-6)){ return; }
+    const from=this.chain().head; this.curl=this.curl.map((r,i)=>[r[0]-bent(r,i)*go/all,r[1],r[2]]); const d=quat.turn(quat.back(T.world[0]),quat.log(quat.mul(from,quat.back(this.chain().head))));
+    for (const l of legs){ l.abs??={to:this.shape(l.shoulder),part:0}; l.abs.part=Math.max(l.abs.part,high); l.open??=this.knee(l); this.swing(l,mul(d,-1)); }
   }
   swing(l,v){ const q=quat.exp(...v); l.abs.to=quat.mul(q,l.abs.to); const e=this.left(l); l.abs.to=quat.mul(quat.exp(...mul(e,-Math.min(1,rules.lead/Math.max(1e-9,len(e))))),this.shape(l.shoulder)); l.own=quat.mul(q,l.own); }
   tip(v){ const {W}=this.chain(); spine.forEach((q,i)=>{ if (q.neck){ this.move(i,quat.turn(quat.back(W[i]),mul(v,1/3))); } }); }
@@ -88,7 +87,7 @@ export class Person extends Angles{
       l.rows=l.hold.map((q,i)=>{ const p=T.at(l.end,q.at),d=sub(q.to,p),long=len(d),n=mul(d,1/Math.max(long,1e-6)),k=rules.cord,soft=H*k+rules.damp,give=1/(H*soft),row=sys.add(k*(long-q.slack)/soft-give*used(l,i),-used(l,i),top-used(l,i),give); T.linear(sys.J,row*dofs,l.end,...p,...n,1); q.n=n; return [row]; }); }
   }
   contacts(h){ return this.list=super.contacts(h); }
-  answer(){ const u=super.answer(); for (const c of this.list){ const i=caps[c.cap].link,l=this.limbs[this.own[i]]; if (!c.kind&&l?.arm&&i>=l.end&&this.held(l)){ l.push+=dot([c.nx,c.ny,c.nz],l.n)*this.sys.push[c.row]; } } for (const l of this.limbs){ l.rows?.forEach((r,i)=>r.forEach((q,k)=>{ const id='hand'+l.i+i; this.spent.set(id,(this.spent.get(id)??0)+this.sys.push[q]); if (l.hold[0].rope){ l.sum[k]+=this.sys.push[q]; } else { l.sum=mad(l.sum,l.hold[i].n,this.sys.push[q]); } })); } return u; }
+  answer(){ const u=super.answer(); for (const c of this.list){ const i=caps[c.cap].link,l=this.limbs[this.own[i]]; if (!c.kind&&l?.arm&&this.held(l)){ l.push+=dot([c.nx,c.ny,c.nz],l.n)*this.sys.push[c.row]; } } for (const l of this.limbs){ l.rows?.forEach((r,i)=>r.forEach((q,k)=>{ const id='hand'+l.i+i; this.spent.set(id,(this.spent.get(id)??0)+this.sys.push[q]); if (l.hold[0].rope){ l.sum[k]+=this.sys.push[q]; } else { l.sum=mad(l.sum,l.hold[i].n,this.sys.push[q]); } })); } return u; }
   feel(H){ for (const l of this.limbs){ if (!l.rows){ continue; } const k=1/H/heavy; let load; if (l.hold[0].rope){ load=Math.max(...l.sum)*k; l.hold[0].to=this.tree.at(l.end,l.mid); } else { const f=mul(l.sum,k),away=mul(l.n,Math.min(0,dot(f,l.n)+l.push*k)); load=len(add(onPlane(f,l.n),away)); } l.load=load; if (load>rules.strong){ this.open(l); } } }
   target(l){
     const T=this.tree,at=T.at(l.end,l.mid),d=this.gaze(),o=mad(this.eye(),norm(cross(d,T.dir(part.head,up))),l.s*l.wide),hit=this.soup.ray(o,d,rules.far),cord=l.arm?this.soup.strands.ray(o,d,Math.min(4,hit?.d??4)):null,hip=T.joint(l.root),reach=l.arm?rules.reach:legKit.most+rules.stride,e=sub(o,hip),k=dot(e,d),end=-k+Math.sqrt(Math.max(0,k*k-dot(e,e)+reach**2)),v=sub(mad(o,d,Math.min(cord??hit?.d??rules.far,l.arm?end:rules.far)),at),long=len(v),n=mul(v,1/long),go=Math.min(long,-rules.back+rules.mark*(this.t+this.H-l.press-rules.tap)),s=sub(at,hip),b=dot(s,n),c=b*b-dot(s,s)+reach**2; return mad(at,n,c>0?clamp(go,-b-Math.sqrt(c),-b+Math.sqrt(c)):-b);
