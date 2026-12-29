@@ -36,16 +36,24 @@ The pieces of the belly and of the ribs count once, because one long muscle move
 The pieces of the neck count once too.
 
 The mouse turns the view: left and right around the top of the head, up and down around the line between the ears.
-The pieces of the spine share each turn: 80% for the neck, 20% for the trunk. When a piece can not turn more, the other pieces take its part.
+Each turn goes through a chain, from the top. A part of the body moves only when the parts before it can not do the turn:
+1. the neck goes back toward straight;
+2. the trunk goes back toward straight;
+3. the neck bends;
+4. folded hips open, until the pelvis is upright;
+5. the trunk bends;
+6. the abs turn the pelvis over both thighs, with 176 Nm for each hip;
+7. the knees open, with 300 Nm each, up to straight legs.
+
+A part passes the turn on when its bars are at their end, or when it pushes for 0.4 seconds without moving.
 A turn to one side turns the trunk and leans the trunk to that side: looking left stretches the right abs.
 A movement to the side does not change how much the spine bends forward, and a movement up or down does not change how much the spine turns to the side.
-What the spine can not do, the abs do: they turn the pelvis over both thighs, with 176 Nm for each hip, in the direction of the look.
-What the abs can not do, the knees do: they open, with 300 Nm each, up to straight legs, and stay tense while the look asks for it.
+The abs hold the pelvis from the moment they work, or from the moment the back goes straight. The knees stay open. Both relax with the spine.
 While a leg is not relaxed, the leg keeps its own shape, and the look adds its turn to that shape.
-A movement in the opposite direction relaxes the knees first, then the abs, then moves the spine.
 The spine relaxes when the mouse is still for half a second.
 
-The favorite angle never gets far from the real angle: when the ground stops the spine, the rest of the mouse movement is lost.
+The mouse moves the favorite angles, and the body never moves them back while the look is in use.
+A favorite angle does not go further than 0.15 radians from the real angle: the rest of the mouse movement is lost.
 
 ## Arms
 

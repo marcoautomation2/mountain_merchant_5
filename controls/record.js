@@ -1,5 +1,5 @@
 import {names} from './person.js';
-const fixed=new Set(['i','name','arm','s','end','root','shoulder','wrist','bars','keys','hip','slack','wide','mid','corners','back','rows','sum','load']),f=v=>v.toFixed(2),copy=x=>JSON.parse(JSON.stringify(x)),own=['t','still','seen','curl','lean','tense','favorite','strength','only','was'];
+const fixed=new Set(['i','name','arm','s','end','root','shoulder','wrist','bars','keys','hip','slack','wide','mid','corners','back','rows','sum','load']),f=v=>v.toFixed(2),copy=x=>JSON.parse(JSON.stringify(x)),own=['t','still','seen','curl','lean','free','tense','favorite','strength','was'];
 export const rate=60;
 export const photo=(b,n)=>({n,tree:b.tree.save(),V:Array.from(b.tree.V),W:Array.from(b.tree.W),warm:[...b.warm],kept:[...b.kept],own:Object.fromEntries(own.map(k=>[k,b[k]])),limbs:b.limbs.map(l=>copy(Object.fromEntries(Object.entries(l).filter(([k])=>!fixed.has(k)))))});
 export const show=(b,s)=>{ s=copy(s); const T=b.tree; T.load(s.tree); T.V.set(s.V); T.W.set(s.W); b.warm=new Map(s.warm); b.kept=new Map(s.kept); Object.assign(b,s.own); b.limbs.forEach((l,i)=>{ Object.assign(l,s.limbs[i]); if (l.think){ l.think=b.planner.plan(l,l.goal); } }); b.look(b.touch,1/rate); return s.n; };
