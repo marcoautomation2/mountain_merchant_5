@@ -37,7 +37,7 @@ The pieces of the neck count once too.
 The mouse changes the favorite angles of the spine.
 When the spine is fully bent forward, more movement down folds the hips and keeps the knees as they are.
 The look folds the hips of relaxed legs with 150 Nm, forward only: a hip already more folded than the look asks is free.
-A leg in grab or close keeps its own shape, and the look adds its fold to that shape.
+While a leg is not relaxed, the leg keeps its own shape, and the look adds its fold to that shape.
 Movement up relaxes the abs first, then straightens the spine, then curves the spine backward.
 The spine relaxes when the mouse is still for half a second.
 
@@ -91,12 +91,16 @@ After a tap opens a foot, the foot does not grab by itself for 1.5 seconds.
 While looking down, holding the key of a leg in grab or close contracts the leg, then extends the leg.
 The contraction ends when the leg makes no progress for 0.4 seconds.
 
-The ankle of a foot in grab turns the shin upright: this keeps the knee up.
+While a foot is in grab, an outside force keeps the knee above the ankle.
+The outside force brings the knee there in 2 seconds, starting slowly, and uses no strength of the body.
+The outside force can carry the whole weight of the body at the length of the leg.
 Nothing else keeps the balance.
 
 When a leg contracts, the knee goes to the chest. When it extends, the thigh goes in line with the trunk.
 
-An open leg relaxes 1.5 seconds after its movement: first the knee, then the hip.
+Every arm and leg relaxes 1.5 seconds after its command ends, in open, in grab and in close.
+A leg relaxes first the knee, then the hip.
+A relaxed hand or foot in grab still holds.
 
 ## Files
 

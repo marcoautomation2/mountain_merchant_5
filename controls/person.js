@@ -5,7 +5,7 @@ import * as armKit from './arm.js';
 import * as legKit from './leg.js';
 import {Planner,put,kit} from './plan.js';
 const {facing}=armKit;
-export const rules={effort:0.5,neck:0.78,share:0.8,lead:0.15,rest:0.5,sink:4,fade:1.2,wake:6,trunk:176,throat:50,leg:150,arm:73,tap:0.18,back:0.55,mark:1.1,far:20,strong:0.75,relax:1.5,elbow_late:0.2,aside:0.2,reach:0.6,soft:3e-4,cord:120000,deep:0.03,tight:0.003,damp:3000,renew:8,palm:16,fingers:16,thumb:16,stall:0.4,foot:35,toes:16,hip_late:0.6,stride:0.15,sag:0.03,step:0.11,steep:0.77};
+export const rules={effort:0.5,neck:0.78,share:0.8,lead:0.15,rest:0.5,sink:4,fade:1.2,wake:6,trunk:176,throat:50,leg:150,arm:73,tap:0.18,back:0.55,mark:1.1,far:20,strong:0.75,relax:1.5,rise:2,elbow_late:0.2,aside:0.2,reach:0.6,soft:3e-4,cord:120000,deep:0.03,tight:0.003,damp:3000,renew:8,palm:16,fingers:16,thumb:16,stall:0.4,foot:35,toes:16,hip_late:0.6,stride:0.15,sag:0.03,step:0.11,steep:0.77};
 export const names=['left hand','right hand','left foot','right foot'];
 const heavy=links.reduce((s,l)=>s+l.mass,0)*9.81,chest=part['ribs 3'],at=n=>joints.findIndex(j=>j.name===n);
 const spine=joints.map((j,i)=>[j,i]).filter(([j])=>j.kind==='ball'&&/belly|ribs|neck|head/.test(j.name)).map(([j,i])=>({j,i,neck:/neck|head/.test(j.name)}));
@@ -22,7 +22,7 @@ export class Person extends Body{
     super(soup); this.t=0; this.trial=new Tree(); this.limbs=names.slice(0,2).map((name,i)=>{ const side=i?'right':'left',s=i?1:-1,x=-0.016*s,j=n=>at(side+' '+n); return {i,name,arm:true,s,end:part[side+' palm'],root:part[side+' upper arm'],shoulder:joints[j('upper arm')],wrist:joints[j('palm')],bars:{blade:j('shoulder blade'),upper:j('upper arm'),elbow:j('elbow'),palm:j('palm'),fingers:j('fingers'),thumb:j('thumb')},mid:[x,-0.06,0],keys:['blade','upper','elbow','palm'],wide:rules.aside,corners:[[-0.03,-0.032],[-0.03,0.03],[-0.09,-0.032],[-0.09,0.03]].map(([y,z])=>({at:[x,y,z],out:[x,y-0.021*Math.sign(y===-0.03?-1:1),z+0.021*Math.sign(z)]})),back:[s,0,0]}; }).concat(hips.map((hip,k)=>{ const side=k?'right':'left',s=k?1:-1,j=n=>at(side+' '+n),y=legKit.sole[1]; return {i:2+k,name:names[2+k],arm:false,s,hip,end:part[side+' foot'],root:part[side+' thigh'],shoulder:joints[j('thigh')],bars:{hip:j('thigh'),knee:j('knee'),ankle:j('ankle'),foot:j('foot'),toes:j('toes')},keys:['hip','knee','ankle','foot'],wide:rules.step,mid:legKit.sole,corners:[[-0.018,0],[0.018,0],[-0.042,-0.15],[0.042,-0.15]].map(([x,z])=>({at:[x,y,z],out:[x+0.035*Math.sign(x),y,z+0.035*(z<0?-1:1)]})),back:[0,1,0]}; }));
     this.own=links.map((q,i)=>{ for (let k=i;k>=0;k=links[k].parent){ const l=this.limbs.findIndex(l=>k===(l.arm?l.root-1:l.root)); if (l>=0){ return l; } } return -1; }); this.planner=new Planner(this);
   }
-  start(name,p,yaw){ this.pose(name,p,yaw,0.001); this.t=0; this.was.fill(null); this.still=0; this.seen=this.gaze(); this.nod=this.side=0; this.fold=slack; this.lean=[0,0,0]; this.tense=1; this.strength.fill(0); this.only.fill(null); for (const l of this.limbs){ Object.assign(l,{own:l.arm?null:this.shape(l.shoulder),mode:'open',press:null,how:null,was:null,since:0,tapped:-9,path:null,think:null,pull:null,hold:[],mark:null}); } }
+  start(name,p,yaw){ this.pose(name,p,yaw,0.001); this.t=0; this.was.fill(null); this.still=0; this.seen=this.gaze(); this.nod=this.side=0; this.fold=slack; this.lean=[0,0,0]; this.tense=1; this.strength.fill(0); this.only.fill(null); for (const l of this.limbs){ Object.assign(l,{own:l.arm?null:this.shape(l.shoulder),mode:'open',press:null,how:null,was:null,since:0,up:0,tapped:-9,path:null,think:null,pull:null,hold:[],mark:null}); } }
   gaze(){ return this.tree.dir(part.head,[0,0,-1]); }
   eye(){ return this.tree.at(part.head,[0,0.13,-0.075]); }
   most(f){ return most(f); }
@@ -43,11 +43,11 @@ export class Person extends Body{
     if (resting){ const [n,s]=this.real(),k=Math.min(1,rules.sink*H); this.nod+=(n-this.nod)*k; this.side+=(s-this.side)*k; this.lean=mul(this.lean,1-k); } this.bend();
   }
   ahead(){ return Math.abs(this.nod)<rules.neck; }
-  press(i){ const l=this.limbs[i]; l.was=l.mode; if (!l.arm&&l.mode==='grab'&&this.ahead()){ this.open(l); } l.press=this.t; l.how=l.mode==='open'?'aim':'pull'; }
+  press(i){ const l=this.limbs[i]; l.was=l.mode; if (!l.arm&&l.mode==='grab'&&this.ahead()){ this.open(l); l.since=this.t; } l.press=this.t; l.how=l.mode==='open'?'aim':'pull'; }
   release(i){ const l=this.limbs[i],held=this.t-l.press; if (l.press===null){ return; } l.press=null; if (held<rules.tap){ this.tap(l); } else if (l.how==='aim'&&l.mark){ this.go(l,l.mark); } else if (l.how==='pull'){ this.keep(l); } l.how=l.mark=l.pull=null; }
   cancel(i){ const l=this.limbs[i]; l.press=l.how=l.mark=l.pull=null; }
-  open(l){ l.mode='open'; l.hold=[]; l.path=l.think=l.pull=l.how=null; l.since=this.t; }
-  tap(l){ if (l.was!=='open'){ this.open(l); l.tapped=this.t; return; } const m=this.touching(l); l.path=l.think=null; if (m){ this.grab(l,m); } else { l.mode='close'; this.keep(l); } }
+  open(l){ l.mode='open'; l.hold=[]; l.path=l.think=l.pull=l.how=null; }
+  tap(l){ l.since=this.t; if (l.was!=='open'){ this.open(l); l.tapped=this.t; return; } const m=this.touching(l); l.path=l.think=null; if (m){ this.grab(l,m); } else { l.mode='close'; this.keep(l); } }
   touching(l){ const T=this.tree,p=T.at(l.end,l.mid),b=T.dir(l.end,l.back),g=this.soup.nearest(p,0.03),m=g&&dot(b,g.n)>0.7?g:null; if (!l.arm){ return m&&m.n[1]>rules.steep?m:null; } const s=this.soup.strands.nearest(p,0.03); return s&&dot(b,sub(p,s.p))>-0.03&&!(m&&m.d<s.d)?s:m; }
   renew(l,H){ for (const q of l.hold){ const g=q.out&&this.soup.nearest(this.tree.at(l.end,q.out),0.12); if (g){ q.to=lerp(q.to,mad(g.p,g.n,-rules.deep),Math.min(1,rules.renew*H)); } } }
   held(l){ return l.hold.length>0; }
@@ -57,7 +57,7 @@ export class Person extends Body{
     l.n=m.n??norm(sub(T.at(l.end,l.mid),m.p)); const s=m.strand; l.hold=l.corners.map(q=>{ const p=T.at(l.end,q.out),g=s?S.nearest(p,0.12):this.soup.nearest(p,0.12)??m; return {at:q.at,out:s?null:q.out,slack:s?0.02:Math.hypot(dist(q.at,q.out),rules.deep)-rules.tight,to:s?mad(g.p,norm(sub(p,g.p)),g.r):mad(g.p,g.n,-rules.deep)}; });
   }
   bars(h){
-    super.bars(h); const {tree:T,sys,H}=this,top=rules.strong*heavy*H,used=(l,i)=>this.spent.get('hand'+l.i+i)??0; for (const l of this.limbs){ if (!this.held(l)){ l.rows=null; continue; } if (l.hold[0].rope){ const p=T.at(l.end,l.mid); l.rows=l.hold[0].rope.ends.map((e,i)=>{ const d=sub(p,e.p),long=len(d),q=sys.add(clamp((long-e.long)*(long>e.long?3:1/h),-1e9,0.4),0,2*top-used(l,i),rules.soft); T.linear(sys.J,q*dofs,l.end,...p,...mul(d,-1/long),1); return [q]; }); continue; }
+    super.bars(h); for (const l of this.legs()){ if (this.held(l)){ this.upright(l); } } const {tree:T,sys,H}=this,top=rules.strong*heavy*H,used=(l,i)=>this.spent.get('hand'+l.i+i)??0; for (const l of this.limbs){ if (!this.held(l)){ l.rows=null; continue; } if (l.hold[0].rope){ const p=T.at(l.end,l.mid); l.rows=l.hold[0].rope.ends.map((e,i)=>{ const d=sub(p,e.p),long=len(d),q=sys.add(clamp((long-e.long)*(long>e.long?3:1/h),-1e9,0.4),0,2*top-used(l,i),rules.soft); T.linear(sys.J,q*dofs,l.end,...p,...mul(d,-1/long),1); return [q]; }); continue; }
       l.rows=l.hold.map((q,i)=>{ const p=T.at(l.end,q.at),d=sub(q.to,p),long=len(d),n=mul(d,1/Math.max(long,1e-6)),k=rules.cord,soft=H*k+rules.damp,give=1/(H*soft),row=sys.add(k*(long-q.slack)/soft-give*used(l,i),-used(l,i),top-used(l,i),give); T.linear(sys.J,row*dofs,l.end,...p,...n,1); q.n=n; return [row]; }); }
   }
   contacts(h){ return this.list=super.contacts(h); }
@@ -85,15 +85,19 @@ export class Person extends Body{
   limb(l,H){
     if (l.how==='aim'&&this.t+H-l.press>=rules.tap){ l.mark=this.seat(l,this.target(l)); } this.renew(l,H); if (l.think){ this.think(l); } if (l.path){ this.follow(l,H); } if (l.how==='pull'&&this.t-l.press>rules.tap){ this.stretch(l,H); }
     const m=!l.arm&&l.mode==='open'&&l.press===null&&!l.think&&(!l.path||l.path.off||l.path.u>=1)&&this.ahead()&&this.t-l.tapped>rules.relax?this.touching(l):null; if (m){ this.grab(l,m); }
-    const age=l.mode==='open'&&!l.path?this.t-l.since-rules.relax:-1,late={elbow:l.arm?rules.elbow_late:0,palm:rules.elbow_late,fingers:rules.elbow_late,thumb:rules.elbow_late,hip:rules.hip_late}; for (const [k,i] of Object.entries(l.bars)){ const loose=age>(late[k]??0); if (loose){ this.keep(l,[i]); } this.strength[i]=loose?0:rules[k]??(l.arm?rules.arm:rules.leg); }
-    if (!l.arm&&this.held(l)){ this.shin(l); }
+    const age=l.path||l.pull?-1:this.t-l.since-rules.relax,late={elbow:l.arm?rules.elbow_late:0,palm:rules.elbow_late,fingers:rules.elbow_late,thumb:rules.elbow_late,hip:rules.hip_late}; for (const [k,i] of Object.entries(l.bars)){ const loose=age>(late[k]??0); if (loose){ this.keep(l,[i]); } this.strength[i]=loose?0:rules[k]??(l.arm?rules.arm:rules.leg); }
+    l.up=!l.arm&&this.held(l)?l.up+H:0;
   }
   follow(l,H){
     const g=l.path; g.u+=H/g.time; if (g.lean){ const s=smooth(0,1,g.u); this.lean=mad(this.lean,sub(g.lean,g.old),s-g.done); g.done=s; } g.off||=!this.touching(l); if (g.u<1){ l.since=this.t; } if (!g.stop){ const goal=this.inside(l,g.to),q=[0,-1,1].map(k=>{ const w=g.w+k*tune.pace*H,s=kit(l).solve(l,goal,w,g.b); return {w,s,c:s.miss*20+s.twist}; }).reduce((a,b)=>b.c<a.c-1e-3?b:a); g.w=q.w; g.s=q.s; } this.wish(l,this.along(g,l,g.s)); if (l.arm){ this.favorite[l.bars.fingers]=g.to?.cord?1.2:0.05; this.favorite[l.bars.thumb]=g.to?.cord?0.6:0; } else { this.favorite[l.bars.toes]=0; } g.there||=!!g.to&&dist(this.tree.at(l.end,l.mid),g.to.p)<0.02; if (this.t-l.since>rules.relax){ l.path=null; }
   }
-  shin(l){ const T=this.tree,f=norm(onPlane(T.dir(l.end,[0,0,-1]),up)),r=cross(f,up),shin=norm(sub(T.joint(l.root+2),T.joint(l.end-1))),put=(k,i,x)=>{ const [a,b]=links[i].range; this.favorite[l.bars[k]]=clamp(T.angle[i]+x,a+0.03,b-0.03); this.was[l.bars[k]]=null; }; put('ankle',l.end-1,-Math.asin(clamp(dot(shin,f),-1,1))); put('foot',l.end,l.s*Math.asin(clamp(dot(shin,r),-1,1))); }
+  upright(l){
+    const {tree:T,sys,H}=this,i=l.root+2,shin=norm(sub(T.joint(i),T.joint(l.end-1))),axis=cross(shin,up),sine=len(axis),far=Math.atan2(sine,shin[1]),u=Math.min(1,l.up/rules.rise),rate=Math.min(1/tune.ease,6*u/Math.max(1e-6,(1-u)*(1+2*u))/rules.rise),turn=mul(axis,Math.min(tune.pace,far*rate)/Math.max(sine,1e-6)),x=norm(Math.abs(shin[1])<0.8?cross(up,shin):cross([1,0,0],shin)),most=heavy*legKit.most*H;
+    for (const n of [x,cross(shin,x)]){ const o=sys.add(dot(turn,n),-most,most,1e-4)*dofs; for (const d of links[i].line){ if (d>2){ sys.J[o+d]=dot([T.axis[d*3],T.axis[d*3+1],T.axis[d*3+2]],n); } } }
+  }
   bow(l,H,most,least){ const T=this.tree,a=(T.angle[l.root+1]+T.angle[l.root+2])/2,g=l.pull,lead=rules.lead/2; g.a=clamp(g.a-g.way*tune.pace/2*H,Math.max(least,a-lead),Math.min(most,a+lead)); if (g.way<0){ if (a>(g.best??-9)+0.02){ g.best=a; g.stall=0; } else { g.stall+=H; } if (g.stall>rules.stall){ g.way=1; } } return g.a; }
   stretch(l,H){
+    l.since=this.t;
     const T=this.tree,real=(T.angle[l.root+1]+T.angle[l.root+2])/2; if (!l.arm){ l.pull??={a:real,way:-1,stall:0}; const a=this.bow(l,H,legKit.bent,legKit.straight),w=tune.pace*H; this.favorite[l.bars.knee]=a; l.own=quat.mul(quat.exp(clamp(deep*legKit.lean(a)/legKit.lean(legKit.bent)-folded(l.own),-w,w),0,0),l.own); return; }
     const {solve,mix,gap,reach,swivels}=armKit,q=quat.back(T.world[chest]),S=T.joint(l.root),W=T.joint(l.end),d=quat.turn(q,sub(W,S)),turn=T.world[l.end],spot=long=>({p:add(add(S,quat.turn(T.world[chest],mul(l.pull.d,long))),quat.turn(turn,l.mid)),turn}); if (!l.pull){ l.pull={d:norm(d),a:real,way:-1,stall:0}; const b=T.angle[l.root-1]; l.pull.b=b; const mid=this.inside(l,spot(0.3)),now=this.now(l),Q=this.trial,hand=T.at(l.end,l.mid); l.pull.w=swivels.map(w=>{ const s=solve(l,mid,w,b),e=s.elbowAt; Q.load(T.save()); put(Q,l,s); Q.pos=add(Q.pos,sub(hand,Q.at(l.end,l.mid))); Q.place(); return {w,c:(this.planner.free(Q,l,s)?0:9)+s.miss*6+s.twist*1.5+dist(e,[l.s*0.2,-0.2,0.02])*4+gap(now,s)*0.2}; }).sort((a,b)=>a.c-b.c)[0].w; }
     const goal=solve(l,this.inside(l,spot(reach(this.bow(l,H,1.26,0.045)))),l.pull.w,l.pull.b),was=this.chosen(l); this.wish(l,mix(was,goal,Math.min(1,tune.pace*H/Math.max(1e-6,gap(was,goal))),l));
