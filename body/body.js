@@ -33,7 +33,7 @@ export class Body{
   text(){ const T=this.tree,n=v=>v.map(x=>+x.toFixed(4)).join(','); return 'bones '+[n(T.pos),n(quat.log(T.rel[0])),...links.slice(1).map((l,i)=>l.hinge?n([T.angle[i+1]]):n(quat.log(T.rel[i+1])))].join(' '); }
   near(){ const E=this.tree.ends; let low=9; caps.forEach((c,i)=>{ for (const e of [0,3]){ const q=this.soup.nearest([E[i*6+e],E[i*6+e+1],E[i*6+e+2]],2.5); if (q){ low=Math.min(low,q.d-c.r); } } }); return low; }
   look(touch,h){
-    const {tree:T,soup}=this,E=T.ends; touch.clear(); const still=this.rooted(); touch.fast=caps.map((c,i)=>{ const f=tune.near+T.rush(i)*h*1.3+9.81*h*h; if (!still[i]){ touch.world(soup,i,E,i*6,c.r,f,0); } return f; });
+    const {tree:T,soup}=this,E=T.ends; touch.clear(); const still=this.rooted(); touch.fast=caps.map((c,i)=>{ const f=tune.near+T.rush(i)*h*1.3+9.81*h*h; touch.world(soup,i,E,i*6,c.r,f,0); return f; });
     for (const [a,b] of pairs){ if (still[a]&&still[b]){ continue; } touch.both(a,E,a*6,caps[a].r,b,E,b*6,caps[b].r,touch.fast[a]+touch.fast[b],1); }
   }
   closing(c){ const T=this.tree,p=[c.px,c.py,c.pz],n=[c.nx,c.ny,c.nz]; return -dot(n,T.speed(caps[c.cap].link,p))+(c.kind?dot(n,T.speed(caps[c.other].link,p)):0); }
@@ -42,7 +42,7 @@ export class Body{
     const {tree:T,sys,touch,warm}=this,out=[],seen=new Map(),place=new Map(); for (const c of touch.list.slice(0,touch.n).sort((a,b)=>a.d-b.d||a.key-b.key)){ if (c.d>skin+tune.margin+h*(tune.ahead*Math.max(0,this.closing(c))+9.81*h)){ continue; } const id=c.kind*1e6+c.cap*1e3+c.other,all=seen.get(id)??seen.set(id,[]).get(id),had=all.filter(q=>Math.abs(q.s-c.s)<0.499&&(c.kind===0||Math.abs(q.so-c.so)<0.499)); if (had.length>4 || had.some(q=>q.nx*c.nx+q.ny*c.ny+q.nz*c.nz>0.985)){ continue; } all.push(c); const g=caps[c.cap].link*100+(c.kind?caps[c.other].link:99),twin=place.get(g)??place.set(g,[]).get(g); if (twin.some(q=>Math.abs(q.px-c.px)+Math.abs(q.py-c.py)+Math.abs(q.pz-c.pz)<0.004&&q.nx*c.nx+q.ny*c.ny+q.nz*c.nz>0.985)){ continue; } twin.push(c); out.push(c); }
     const list=[]; for (const c of out){
       if (sys.full()){ break; } list.push(c); const n=[c.nx,c.ny,c.nz],w=warm.get(c.key),mu=this.rub(c),x=norm(Math.abs(n[1])<0.8?cross(up,n):cross([1,0,0],n)),z=cross(n,x);
-      c.row=sys.add(clamp((skin-c.d)*0.2/h,-1e9,0.05),0,1e9,0.002,-1,mu,w?w[0]*0.9:0); this.pull(c.row,c,n); this.pull(sys.add(0,0,1e9,0,c.row,mu,w?w[1]*0.9:0),c,x); this.pull(sys.add(0,0,1e9,0,c.row,mu,w?w[2]*0.9:0),c,z);
+      c.row=sys.add(clamp((skin-c.d)*0.2/h,-1e9,0.05),0,1e9,1e-6,-1,mu,w?w[0]*0.9:0); this.pull(c.row,c,n); this.pull(sys.add(0,0,1e9,0,c.row,mu,w?w[1]*0.9:0),c,x); this.pull(sys.add(0,0,1e9,0,c.row,mu,w?w[2]*0.9:0),c,z);
     }
     warm.clear(); return list;
   }
@@ -75,8 +75,8 @@ export class Body{
     const {tree:T,touch}=this,E=T.ends,A=this.curve(u),low=skin*0.25,roots=(d,v,a)=>a<1e-12?(v<0?d/-v:1e9):(v+Math.sqrt(v*v+2*a*d))/a; let t=h; this.who=null; const cut=(x,who)=>{ if (x<t){ t=x; this.who=who; } };
     const end=(i,e)=>[E[i*6+e*3],E[i*6+e*3+1],E[i*6+e*3+2]]; for (let i=0;i<caps.length;i++){ const f=touch.fast[i]; cut(roots(0.9*f,-T.rush(i),A[i])*1,['far',i]); }
     const planes=new Map(),pairs=[]; for (let k=0;k<touch.n;k++){ const c=touch.list[k]; if (c.kind===1){ if (c.key%8===0){ pairs.push(c); } } else if (c.kind===0){ const id=c.cap*1e6+Math.floor(c.key/16)%262144; (planes.get(id)??planes.set(id,[]).get(id)).push([c.nx,c.ny,c.nz]); } }
-    const still=this.rooted(); for (let i=0;i<caps.length;i++){
-      if (still[i]){ continue; } const r=caps[i].r,m=r+touch.fast[i],a=end(i,0),b=end(i,1),lo=[0,1,2].map(k=>Math.min(a[k],b[k])-m),hi=[0,1,2].map(k=>Math.max(a[k],b[k])+m),list=this.soup.close(i,...lo,...hi),va=T.speed(caps[i].link,a),vb=T.speed(caps[i].link,b);
+    for (let i=0;i<caps.length;i++){
+      const r=caps[i].r,m=r+touch.fast[i],a=end(i,0),b=end(i,1),lo=[0,1,2].map(k=>Math.min(a[k],b[k])-m),hi=[0,1,2].map(k=>Math.max(a[k],b[k])+m),list=this.soup.close(i,...lo,...hi),va=T.speed(caps[i].link,a),vb=T.speed(caps[i].link,b);
       for (let q=1;q<=list[0];q++){ const z=list[q],L=this.soup.low,H=this.soup.high; if ([0,1,2].some(k=>L[z*3+k]>hi[k]||H[z*3+k]<lo[k])){ continue; } const P=this.soup.pos,N=this.soup.normal,at=k=>[P[z*9+k*3],P[z*9+k*3+1],P[z*9+k*3+2]],tri=[at(0),at(1),at(2)],face=[N[z*3],N[z*3+1],N[z*3+2]];
         let far=-1,gap=0; for (const n of [face,mul(face,-1),...(planes.get(i*1e6+z)||[]),...tri.flatMap((p,k)=>[a,b].map(o=>norm(sub(o,p)))),...tri.map(p=>norm(onPlane(sub(a,p),norm(sub(b,a))))),...tri.map((p,k)=>{ const x=norm(cross(sub(tri[(k+1)%3],p),sub(b,a))); return dot(x,sub(a,p))<0?mul(x,-1):x; }),...tri.flatMap((p,k)=>{ const g=norm(sub(tri[(k+1)%3],p)); return [a,b].map(o=>norm(onPlane(sub(o,p),g))); })]){
           const w=Math.max(...tri.map(p=>dot(n,p))),da=dot(n,a)-w-r,db=dot(n,b)-w-r,d=Math.min(da,db); if (d<-1e-6){ continue; } const g=Math.min(low,Math.max(0,d)*0.5),x=Math.min(roots(Math.max(0,da-g),dot(n,va),A[i]),roots(Math.max(0,db-g),dot(n,vb),A[i])); if (x>far){ far=x; gap=d; } if (far>=t){ break; } }

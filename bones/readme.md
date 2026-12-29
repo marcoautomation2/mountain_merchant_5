@@ -29,5 +29,5 @@ All the bars that hold become loose. The same button frees the foot.
 ## Frozen lower legs
 
 `Belly up, lower legs frozen` nails both lower legs to the world: shin, ankle, foot and toes.
-The shins stay vertical. They can only turn around the vertical line through the ankle, braked by the friction of the sole.
+The shins stay vertical. They can only turn around the vertical line through the ankle, braked by the friction of the sole. The foot stays above the ground while it turns.
 All the other joints start loose, so the body hangs from the knees.

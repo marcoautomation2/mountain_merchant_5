@@ -123,6 +123,7 @@ A foot in grab is nailed to the ground, and the shin, the ankle and the toes are
 In 2 seconds, starting slowly, the sole becomes flat on the ground and the knee goes above the ankle.
 Every step of the simulation moves the shin a little toward that place and nails it there.
 The only movement left is a turn around the vertical line through the ankle. The friction of the sole brakes that turn.
+While the foot turns, the nail keeps every part of the foot at least 3 mm above the ground, and the ground stops a turn that would push the foot inside.
 The nails use no strength of the body.
 The speed of a nailed shin is decided once per step of the simulation.
 No force opens a foot in grab: only a tap, or a step, opens it.

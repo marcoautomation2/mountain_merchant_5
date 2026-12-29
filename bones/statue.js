@@ -7,8 +7,7 @@ export const feet=['left ','right '].map(n=>({name:n+'foot',end:part[n+'foot'],r
 export class Statue extends Body{
   constructor(soup){ super(soup); Object.assign(this,{drag:null,pin:null,full:true}); this.goals=joints.map(()=>null); }
   pose(...at){
-    super.pose(...at); const T=this.tree; this.drag=this.pin=null; this.nails=feet.map(()=>poses[at[0]].frozen?{u:1}:null); if (poses[at[0]].frozen){ this.full=false; }
-    this.goals=joints.map(j=>this.full?this.shape(j):null);
+    super.pose(...at); const T=this.tree; this.drag=this.pin=null; this.nails=feet.map(()=>null); this.goals=joints.map(j=>this.full?this.shape(j):null); if (poses[at[0]].frozen){ feet.forEach((l,k)=>this.hang(k)); }
   }
   read(t){ const [word,pos,...rest]=t.split(/\s+/),v=[pos,...rest].map(x=>(x||'').split(',').map(Number)); if (word!=='bones'||v.length!==links.length+1||v.some((x,i)=>x.length!==(i>1&&links[i-1].hinge?1:3)||!x.every(isFinite))){ return null; } const T=new Tree(); T.pos=v[0]; links.forEach((l,i)=>{ if (l.hinge){ T.angle[i]=v[i+1][0]; } else { T.rel[i]=quat.exp(...v[i+1]); } }); T.place(); const wrong=[...joints.filter(j=>!this.fits(j,j.kind==='ball'?T.rel[j.low]:T.angle[j.low],5e-4)),...ties.filter(j=>dist(T.at(j.top,j.bars[0].a),T.at(j.low,j.bars[0].b))>j.bars[0].most+5e-4)].map(j=>j.name); if (wrong.length>0){ return wrong; } const own=Object.assign(this.tree,{pos:T.pos,rel:T.rel,angle:T.angle}); own.V.fill(0); own.W.fill(0); own.place(); this.warm.clear(); this.kept.clear(); this.drag=this.pin=null; this.frozen=[]; this.nails=feet.map(()=>null); this.look(this.touch,1/60); this.full=true; this.goals=joints.map(j=>this.shape(j)); return wrong; }
   hang(k){ const l=feet[k]; this.nails[k]=this.nails[k]?null:nail(this,l,this.soup.nearest(this.tree.at(l.end,sole),9)); this.loosen(); }

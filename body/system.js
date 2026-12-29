@@ -38,10 +38,10 @@ export class System{
     firm.forEach((x,k)=>{ const z=clean(x.r,k); x.now=0; x.scale=z>0?1/Math.sqrt(z):0; for (let i=0;i<nd;i++){ J[x.r*nd+i]*=x.scale; } }); for (let r=0;r<n;r++){ if (!own.has(r)){ clean(r,firm.length); } } for (const x of firm){ size[x.r]=push[x.r]=0; const {y}=this; let c=0; for (let i=0;i<nd;i++){ c+=J[x.r*nd+i]*y[i]; } this.apply(x.r,-c); }
   }
   aim(on){
-    const {n,want,base,tie,firm}=this; let work=0; firm.forEach((x,k)=>{ const moves=on.includes(x.leg)&&x.go!==null,o=x.r*wide; let a=moves?x.go:0,b=moves?0:x.stay; for (let j=0;j<k;j++){ a-=tie[o+j]*firm[j].a; b-=tie[o+j]*firm[j].b; } x.a=a*x.scale; x.b=b*x.scale; work+=x.a*x.a/2; });
-    for (const x of firm){ const to=x.a+(Math.abs(x.b)>gentle?0:x.b); this.apply(x.r,to-x.now); x.now=to; } for (let r=0;r<n;r++){ let w=base[r]; for (let k=0;k<firm.length;k++){ w-=tie[r*wide+k]*firm[k].now; } want[r]=w; } for (const x of firm){ want[x.r]=0; } return work>1.5;
+    const {n,want,base,tie,firm}=this; let work=0; firm.forEach((x,k)=>{ const moves=on.includes(x.leg)&&x.go!==null,o=x.r*wide; let a=moves?x.go:0,b=moves?0:x.stay; for (let j=0;j<k;j++){ a-=tie[o+j]*firm[j].a; b-=tie[o+j]*firm[j].b; } x.a=a*x.scale; b*=x.scale; x.b=Math.abs(b)>gentle?0:b; work+=x.a*x.a/2; });
+    for (const x of firm){ const to=x.a+x.b; this.apply(x.r,to-x.now); x.now=to; } for (let r=0;r<n;r++){ let w=base[r]; for (let k=0;k<firm.length;k++){ w-=tie[r*wide+k]*firm[k].now; } want[r]=w; } for (const x of firm){ want[x.r]=0; } return work>1.5;
   }
-  good(){ const {n,lo,hi,lead}=this,own=new Set(this.firm.map(x=>x.r)); for (let r=0;r<n;r++){ if (lead[r]<0&&lo[r]===0&&hi[r]>=1e9&&!own.has(r)&&this.need(r)>0.02){ return false; } } return true; }
+  good(){ const {n,lo,hi,lead,give,push}=this,own=new Set(this.firm.map(x=>x.r)); for (let r=0;r<n;r++){ if (lead[r]<0&&lo[r]===0&&hi[r]>=1e9&&!own.has(r)&&this.need(r)+give[r]*push[r]>0.02){ return false; } } return true; }
   again(){ const {n,push,lo,hi}=this; for (let r=0;r<n;r++){ const q=Math.min(hi[r],Math.max(lo[r],push[r])); this.apply(r,q-push[r]); push[r]=q; } return this.finish(); }
   finish(){
     const {A,y,u}=this; for (let pass=0;pass<2;pass++){ this.cones(); this.settle(); }
