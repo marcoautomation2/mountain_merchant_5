@@ -103,7 +103,7 @@ export class Person extends Angles{
     l.since=this.t; let {value,done}=l.think.next(); if (!done){ ({value,done}=l.think.next()); } if (!done){ return; } l.think=null; const {g}=value,away=value.away.filter(([x])=>x.mode==='open'&&x.press===null&&!x.path&&!x.think),time=(l,g)=>this.time(l,this.planner.long(l,g)),wait=Math.max(0,...away.map(([x,a])=>time(x,a)/2)); for (const [x,a] of away){ x.path={...a,stop:true,u:0,off:false,time:time(x,a)}; } l.path={...g,old:this.lean,done:0,u:-wait/time(l,g),off:false,time:time(l,g)};
   }
   limb(l,H){
-    if (l.how==='aim'&&this.t+H-l.press>=rules.tap){ l.mark=this.seat(l,this.target(l)); } this.renew(l,H); if (l.think){ this.think(l); } if (l.path){ this.follow(l,H); } if (l.how==='pull'&&this.t-l.press>rules.tap){ this.stretch(l,H); }
+    if (l.how==='aim'&&this.t-l.since<=rules.relax){ l.since=this.t; } if (l.how==='aim'&&this.t+H-l.press>=rules.tap){ l.mark=this.seat(l,this.target(l)); } this.renew(l,H); if (l.think){ this.think(l); } if (l.path){ this.follow(l,H); } if (l.how==='pull'&&this.t-l.press>rules.tap){ this.stretch(l,H); }
     const m=!l.arm&&l.mode==='open'&&l.press===null&&!l.think&&(!l.path||l.path.off||l.path.u>=1)&&this.ahead()&&this.t-l.tapped>rules.relax?this.touching(l):null; if (m){ this.grab(l,m); }
     const age=l.path||l.pull?-1:this.t-l.since-rules.relax,late={elbow:l.arm?rules.elbow_late:0,palm:rules.elbow_late,fingers:rules.elbow_late,thumb:rules.elbow_late,hip:rules.hip_late}; for (const [k,i] of Object.entries(l.bars)){ const loose=age>(late[k]??0)||!l.arm&&this.held(l)&&/ankle|foot|toes/.test(k); if (loose){ this.keep(l,[i]); } this.strength[i]=loose?0:rules[k]??(l.arm?rules.arm:rules.leg); }
   }

@@ -125,6 +125,7 @@ When a leg contracts, the knee goes to the chest. When it extends, the thigh goe
 Every arm and leg relaxes 1.5 seconds after its command ends, in open, in grab and in close.
 A leg relaxes first the knee, then the hip.
 A relaxed hand or foot in grab still holds.
+While the button of the green mark is down, a limb that is not relaxed yet does not relax. The release moves the limb from there to the new target.
 
 ## Files
 
