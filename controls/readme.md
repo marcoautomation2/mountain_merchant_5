@@ -35,7 +35,7 @@ The pieces of the neck count once too.
 
 The mouse changes the favorite angles of the spine.
 When the spine is fully bent forward, more movement down folds the hips and keeps the knees as they are.
-The abs pull each relaxed leg with 65 Nm, forward only: a hip already more folded than the look asks is free.
+The look folds the hips of relaxed legs with their full 150 Nm, forward only: a hip already more folded than the look asks is free.
 A leg in grab or close keeps its own shape, and the look adds its fold to that shape.
 More movement up does the same backward: it opens the hips first, then straightens the spine.
 One look always gives one shape.
