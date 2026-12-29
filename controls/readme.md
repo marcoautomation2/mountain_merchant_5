@@ -24,12 +24,18 @@ The strengths come from what a fit man can do:
 - hip and knee 150 Nm: he barely stands up on one leg;
 - spine 176 Nm and neck 50 Nm: measured values.
 
+The weights of the body are those measured on men: each thigh 14.2 percent of the body, each shin 4.3, each foot 1.4, trunk 43.5, head and neck 6.9.
+Each boot adds 1.5 kg.
+Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC9602786/table/healthcare-10-02054-t005
+
 The whole body together never uses more than 390 Nm: hip, knee and ankle of one leg.
 The pieces of the belly and of the ribs count once, because one long muscle moves them.
 The pieces of the neck count once too.
 
 The mouse changes the favorite angles of the spine.
 When the spine is fully bent forward, more movement down folds the hips and keeps the knees as they are.
+The look folds the two hips together, forward only, and pulls only as hard as the two legs weigh: the body comes up and the feet stay down.
+A hip still uses its 150 Nm to keep the two thighs level and to keep each thigh from turning sideways.
 More movement up first straightens the spine, then opens the hips.
 The spine relaxes when the mouse is still for half a second.
 

@@ -49,7 +49,7 @@ export class Body{
   pull(r,c,n){ const {tree:T,sys}=this,o=r*dofs; T.linear(sys.J,o,caps[c.cap].link,c.px,c.py,c.pz,...n,1); if (c.kind){ T.linear(sys.J,o,caps[c.other].link,c.px,c.py,c.pz,...n,-1); } }
   shape(j){ return j.kind==='ball'?this.tree.rel[j.low].slice():this.tree.angle[j.low]; }
   fits(j,s,slack=1e-6){ return j.bars.every(b=>{ const l=span(j,s,b); return l>b.least-slack&&l<b.most+slack; }); }
-  turning(p){ return this.muscles.map(m=>{ const s=[0,0,0]; for (const q of m.list){ q.own.forEach((d,x)=>{ s[x]+=q.r[x]*p(q); }); } return (m.pair?Math.abs(s[0]+s[1])/2:len(s))/this.H; }); }
+  turning(p){ return this.muscles.map(m=>{ if (m.one){ return Math.abs(p(m.list[0]))/this.H; } const s=[0,0,0]; for (const q of m.list){ q.own.forEach((d,x)=>{ s[x]+=q.r[x]*p(q); }); } return (m.pair?Math.abs(s[0]+s[1])/2:len(s))/this.H; }); }
   weaker(all){ const top={}; this.muscles.forEach((m,k)=>{ top[m.group]=Math.max(top[m.group]||0,Math.min(all[k],m.most)); }); const share=Math.min(1,tune.all/Object.values(top).reduce((a,b)=>a+b,0)); let more=false; this.muscles.forEach((m,k)=>{ const x=Math.min(1,m.most*share/Math.max(1e-9,all[k])); if (x<1){ more||=x<0.95; for (const q of m.list){ q.give/=x; } } }); this.torque=all; return more; }
   answer(){
     const {sys,spent}=this,A=sys.A.slice(),b=sys.b.slice(),J=sys.J.slice(0,sys.n*dofs); this.weaker(this.turning(q=>q.want/q.give)); let u,total; for (let i=0;i<4;i++){
