@@ -1,10 +1,11 @@
-import {add,mad,sub,mul,dot,cross,len,norm,dist,clamp,onPlane,sin,cos,atan2,asin} from '../body/vec.js';
+import {add,mad,sub,mul,dot,cross,len,norm,dist,clamp,onPlane,facing,sin,cos,atan2,asin} from '../body/vec.js';
 import {links,quat} from '../body/tree.js';
 import {Body,ties} from '../body/body.js';
-import {facing} from './arm.js';
+import {sole} from '../body/nail.js';
 const fits=Body.prototype.fits,far=q=>len(quat.log(q)),mixq=(a,b,u)=>quat.mul(a,quat.exp(...mul(quat.log(quat.mul(quat.back(a),b)),u)));
 const upper=links.findIndex(l=>l.name==='left thigh'),[A,B,C]=[1,2,3].map(k=>-links[upper+k].at[1]),foot=links[upper+4].at,within2=(x,[a,b])=>clamp(x,a,b);
-export const sole=[0,-0.018,-0.08],bent=1.34,straight=0.03;
+export {sole};
+export const bent=1.34,straight=0.03;
 const ankle=a=>[0,-A-B*cos(a)-C*cos(2*a),B*sin(a)+C*sin(2*a)];
 export const long=a=>len(ankle(a)),lean=a=>{ const w=ankle(a); return atan2(w[2],-w[1]); };
 export const fold=d=>{ let lo=straight,hi=bent; for (let k=0;k<20;k++){ const m=(lo+hi)/2; if (long(m)>d){ lo=m; } else { hi=m; } } return (lo+hi)/2; };

@@ -33,3 +33,4 @@ export const sin=x=>wave(x,0),cos=x=>wave(x,1),tan=x=>sin(x)/cos(x);
 export const atan2=(y,x)=>x===0&&y===0?0:Math.abs(y)>Math.abs(x)?Math.sign(y)*1.5707963267948966-bend(x/y):bend(y/x)+(x<0?(y<0?-Math.PI:Math.PI):0);
 export const asin=x=>atan2(x,Math.sqrt(1-x*x)),acos=x=>atan2(Math.sqrt(1-x*x),x),hypot=(...v)=>Math.sqrt(v.reduce((s,x)=>s+x*x,0));
 export const exp=x=>{ const n=Math.ceil(Math.abs(x)*4),r=n?x/n:0; let s=1,p=1; for (let k=14;k>0;k--){ s=1+r*s/k; } for (let i=0;i<n;i++){ p*=s; } return p; };
+export const facing=(x,y,z)=>{ const v=[1+x[0]+y[1]+z[2],1+x[0]-y[1]-z[2],1+y[1]-x[0]-z[2],1+z[2]-x[0]-y[1]],k=v.indexOf(Math.max(...v)),s=Math.sqrt(v[k])*2,a=(y[2]-z[1])/s,b=(z[0]-x[2])/s,c=(x[1]-y[0])/s,d=(y[0]+x[1])/s,e=(z[0]+x[2])/s,f=(z[1]+y[2])/s; return [[s/4,a,b,c],[a,s/4,d,e],[b,d,s/4,f],[c,e,f,s/4]][k]; };

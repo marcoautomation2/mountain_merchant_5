@@ -1,4 +1,4 @@
-import {add,sub,mul,mad,dot,cross,len,dist,norm,onPlane,clamp,lerp,random,up} from '../body/vec.js';
+import {add,sub,mul,mad,dot,cross,len,dist,norm,onPlane,clamp,lerp,facing,random,up} from '../body/vec.js';
 import {Tree,links,caps,pairs,part,quat} from '../body/tree.js';
 import {Body} from '../body/body.js';
 import {pair} from '../body/contact.js';
@@ -9,7 +9,7 @@ export const kit=l=>l.arm?armKit:legKit;
 export const put=(Q,l,s)=>{ if (!l.arm){ Q.rel[l.root]=s.hip; Q.angle[l.root+1]=Q.angle[l.root+2]=s.knee; Q.angle[l.end-1]=s.ankle; Q.angle[l.end]=s.foot; Q.place(); return; } Q.angle[l.root-1]=s.blade; Q.rel[l.root]=s.upper; Q.angle[l.root+1]=Q.angle[l.root+2]=s.elbow; Q.rel[l.end]=s.palm; Q.place(); };
 const nearest=(list,s,gap,k)=>list.map((q,i)=>[i,gap(s,q)]).sort((a,b)=>a[1]-b[1]).slice(0,k);
 const atlas=l=>{
-  const next=random(5),flat=()=>{ const a=any(-0.4,Math.PI),r=any(-0.5,0.5)+(next()<0.5?Math.PI:0),d=norm([l.s*Math.sin(a),-Math.cos(a),any(-0.3,0.3)]),out=norm(cross([0,0,1],d)),side=mul(out,Math.cos(r)),f=norm(onPlane(add(side,[0,0,Math.sin(r)]),d)),y=mul(d,-1),z=mul(f,-1); return armKit.facing(cross(y,z),y,z); },{gap,free}=kit(l),nodes=[],any=(a,b)=>a+(b-a)*next(),turn=()=>quat.exp(any(-2.6,2.6),l.s*any(-1.6,1.6),l.s*any(-1.6,2.6));
+  const next=random(5),flat=()=>{ const a=any(-0.4,Math.PI),r=any(-0.5,0.5)+(next()<0.5?Math.PI:0),d=norm([l.s*Math.sin(a),-Math.cos(a),any(-0.3,0.3)]),out=norm(cross([0,0,1],d)),side=mul(out,Math.cos(r)),f=norm(onPlane(add(side,[0,0,Math.sin(r)]),d)),y=mul(d,-1),z=mul(f,-1); return facing(cross(y,z),y,z); },{gap,free}=kit(l),nodes=[],any=(a,b)=>a+(b-a)*next(),turn=()=>quat.exp(any(-2.6,2.6),l.s*any(-1.6,1.6),l.s*any(-1.6,2.6));
   while (nodes.length<size){ const q=l.arm&&nodes.length<size/2?flat():turn(),s=l.arm?{blade:any(0,0.6),upper:q,elbow:any(0.03,1.28),palm:[1,0,0,0]}:{hip:q,knee:any(0.03,1.33),ankle:0,foot:0}; if (fits(l.shoulder,q)&&(l.arm||legKit.held(l,s))){ nodes.push(s); } }
   return nodes;
 };

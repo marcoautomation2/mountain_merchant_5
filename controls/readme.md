@@ -91,12 +91,12 @@ While looking down, holding the key of a leg in grab or close contracts the leg,
 The contraction ends when the leg makes no progress for 0.4 seconds.
 
 A foot in grab is nailed to the ground, and the shin, the ankle and the toes are nailed with it.
-In 2 seconds, starting slowly, the sole settles flat on the ground and the knee goes above the ankle.
+In 2 seconds, starting slowly, the sole becomes flat on the ground and the knee goes above the ankle.
 Every step of the simulation moves the shin a little toward that place and nails it there.
 The only movement left is a turn around the vertical line through the ankle. The friction of the sole brakes that turn.
 The nails use no strength of the body.
 No force opens a foot in grab: only a tap, or a step, opens it.
-If the body can not follow, that small move is refused: the shin stays nailed where it is, and the next step tries again.
+If the body can not follow, that small move is refused: the shin stays nailed where it is, and the next step tries again, slowly.
 Nothing else keeps the balance.
 
 When a leg contracts, the knee goes to the chest. When it extends, the thigh goes in line with the trunk.

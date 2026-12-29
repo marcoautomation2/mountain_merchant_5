@@ -39,7 +39,7 @@ export class System{
   }
   aim(on){
     const {n,want,base,tie,firm}=this; let work=0; firm.forEach((x,k)=>{ const moves=on.includes(x.leg)&&x.go!==null,o=x.r*wide; let a=moves?x.go:0,b=moves?0:x.stay; for (let j=0;j<k;j++){ a-=tie[o+j]*firm[j].a; b-=tie[o+j]*firm[j].b; } x.a=a*x.scale; x.b=b*x.scale; work+=x.a*x.a/2; });
-    for (const x of firm){ const to=x.a+(Math.abs(x.b)>gentle?0:x.b); this.apply(x.r,to-x.now); x.now=to; } for (let r=0;r<n;r++){ let w=base[r]; for (let k=0;k<firm.length;k++){ w-=tie[r*wide+k]*firm[k].now; } want[r]=w; } for (const x of firm){ want[x.r]=0; } return work>0.5;
+    for (const x of firm){ const to=x.a+(Math.abs(x.b)>gentle?0:x.b); this.apply(x.r,to-x.now); x.now=to; } for (let r=0;r<n;r++){ let w=base[r]; for (let k=0;k<firm.length;k++){ w-=tie[r*wide+k]*firm[k].now; } want[r]=w; } for (const x of firm){ want[x.r]=0; } return work>1.5;
   }
   good(){ const {n,lo,hi,lead}=this,own=new Set(this.firm.map(x=>x.r)); for (let r=0;r<n;r++){ if (lead[r]<0&&lo[r]===0&&hi[r]>=1e9&&!own.has(r)&&this.need(r)>0.02){ return false; } } return true; }
   again(){ const {n,push,lo,hi}=this; for (let r=0;r<n;r++){ const q=Math.min(hi[r],Math.max(lo[r],push[r])); this.apply(r,q-push[r]); push[r]=q; } return this.finish(); }
