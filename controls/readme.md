@@ -35,7 +35,7 @@ The pieces of the belly and of the ribs count once, because one long muscle move
 The pieces of the neck count once too.
 
 The mouse changes the favorite angles of the spine.
-When the spine is fully bent forward, more movement down folds the hips and keeps the knees as they are.
+When the mouse asks to bend forward more than the spine can do now, the hips fold for the rest and keep the knees as they are.
 The look folds the hips of relaxed legs with 150 Nm, forward only: a hip already more folded than the look asks is free.
 While a leg is not relaxed, the leg keeps its own shape, and the look adds its fold to that shape.
 Movement up relaxes the abs first, then straightens the spine, then curves the spine backward.
@@ -95,7 +95,7 @@ In 2 seconds, starting slowly, the sole settles flat on the ground and the knee 
 Then none of them moves, and nothing from the body reaches the foot.
 The nails use no strength of the body.
 No force opens a foot in grab: only a tap, or a step, opens it.
-If the body can not follow, the knee waits on its way.
+If the body can not follow, the knee stops where it is, and is nailed there.
 Nothing else keeps the balance.
 
 When a leg contracts, the knee goes to the chest. When it extends, the thigh goes in line with the trunk.

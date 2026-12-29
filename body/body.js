@@ -3,7 +3,7 @@ import {Tree,links,caps,pairs,part,quat,dofs} from './tree.js';
 import {bars as ends} from './bars.js';
 import {Touch} from './contact.js';
 import {System} from './system.js';
-export const tune={ground:0.7,bone:0.2,ball:0.4,hinge:0.15,near:0.004,margin:0.003,ahead:1.2};
+export const tune={ground:0.5,bone:0.2,ball:0.4,hinge:0.15,near:0.004,margin:0.003,ahead:1.2};
 const skin=0.002;
 const spot=(j,s,b)=>{ const l=links[j.low]; if (j.kind==='ball'){ return add(l.at,quat.turn(s,b)); } const q=quat.exp(...mul(l.hinge,s)),p=add(l.at,quat.turn(q,b)); return j.kind==='hinge'?p:add(links[j.low-1].at,quat.turn(q,p)); };
 export const span=(j,s,b)=>dist(b.a,spot(j,s,b.b));
@@ -32,8 +32,8 @@ export class Body{
   text(){ const T=this.tree,n=v=>v.map(x=>+x.toFixed(4)).join(','); return 'bones '+[n(T.pos),n(quat.log(T.rel[0])),...links.slice(1).map((l,i)=>l.hinge?n([T.angle[i+1]]):n(quat.log(T.rel[i+1])))].join(' '); }
   near(){ const E=this.tree.ends; let low=9; caps.forEach((c,i)=>{ for (const e of [0,3]){ const q=this.soup.nearest([E[i*6+e],E[i*6+e+1],E[i*6+e+2]],2.5); if (q){ low=Math.min(low,q.d-c.r); } } }); return low; }
   look(touch,h){
-    const {tree:T,soup}=this,E=T.ends; touch.clear(); touch.fast=caps.map((c,i)=>{ const f=tune.near+T.rush(i)*h*1.3+9.81*h*h; touch.world(soup,i,E,i*6,c.r,f,0); return f; });
-    for (const [a,b] of pairs){ touch.both(a,E,a*6,caps[a].r,b,E,b*6,caps[b].r,touch.fast[a]+touch.fast[b],1); }
+    const {tree:T,soup}=this,E=T.ends; touch.clear(); const still=this.rooted(); touch.fast=caps.map((c,i)=>{ const f=tune.near+T.rush(i)*h*1.3+9.81*h*h; if (!still[i]){ touch.world(soup,i,E,i*6,c.r,f,0); } return f; });
+    for (const [a,b] of pairs){ if (still[a]&&still[b]){ continue; } touch.both(a,E,a*6,caps[a].r,b,E,b*6,caps[b].r,touch.fast[a]+touch.fast[b],1); }
   }
   closing(c){ const T=this.tree,p=[c.px,c.py,c.pz],n=[c.nx,c.ny,c.nz]; return -dot(n,T.speed(caps[c.cap].link,p))+(c.kind?dot(n,T.speed(caps[c.other].link,p)):0); }
   rub(c){ return c.kind?tune.bone:tune.ground; }
@@ -50,17 +50,17 @@ export class Body{
   fits(j,s,slack=1e-6){ return j.bars.every(b=>{ const l=span(j,s,b); return l>b.least-slack&&l<b.most+slack; }); }
   row(key,want,lo,hi,give){ const q=this.sys.add(want,lo,hi,give,-1,0,this.old.get(key)||0); this.kept.set(key,q); return q*dofs; }
   bars(h){
-    const {tree:T,sys}=this; this.old=this.kept; this.kept=new Map();
+    const {tree:T,sys}=this; this.old=this.kept; this.kept=new Map(); this.freeze(h);
     joints.forEach((j,i)=>{ if (j.kind==='pair'){ const l=links[j.low],p=l.parent,o=this.row(199+i*100,(T.angle[p]-T.angle[j.low])*0.3/this.H,-1e9,1e9,1e-6); sys.J[o+l.dof]=1; sys.J[o+links[p].dof]=-1; } });
     ties.forEach((j,i)=>{ const q=j.bars[0],x=T.at(j.top,q.a),y=T.at(j.low,q.b),d=sub(y,x),long=len(d),n=mul(d,1/long),high=q.most-long; if (high<0.03){ const o=this.row(i,Math.min(0,-high/h),0,1e9,1e-6); T.linear(sys.J,o,j.low,...y,...n,-1); T.linear(sys.J,o,j.top,...x,...n,1); } });
     joints.forEach((j,i)=>{
       const id=100+i*100,W=T.W,spin=len([0,1,2].map(k=>W[j.low*3+k]-W[j.top*3+k])); j.bars.forEach((b,k)=>{ const x=T.at(j.top,b.a),y=T.at(j.low,b.b),d=sub(y,x),long=len(d),soon=0.004+1.2*h*spin*len(b.b),low=long-b.least,high=b.most-long,put=(key,room,s)=>{ const o=this.row(key,Math.min(0,-room/h),0,1e9,1e-6),n=mul(d,s/long); T.linear(sys.J,o,j.low,...y,...n,1); T.linear(sys.J,o,j.top,...x,...n,-1); }; if (low<soon){ put(id+20+k,low,1); } if (high<soon){ put(id+40+k,high,-1); } });
     });
-    this.freeze(h);
   }
+  rooted(){ const all=new Set(this.frozen.filter(x=>!x.force).flatMap(x=>[x.i,...x.turns.map(q=>q[0])])); return caps.map(c=>all.has(c.link)); }
   freeze(h){
-    const {tree:T,sys}=this,axes=[[1,0,0],up,[0,0,1]],fix=(key,far,fast,most)=>this.row(10000+key,clamp(far/h,-fast,fast),-most,most,1e-9);
-    this.frozen.forEach(({i,p,q,turns,force=10},k)=>{ const most=force*weight*this.H,at=T.joint(i),far=sub(p,at),turn=quat.log(quat.mul(q,quat.back(T.world[i])));
+    const {tree:T,sys}=this,axes=[[1,0,0],up,[0,0,1]],fix=(key,far,fast,most)=>{ const o=this.row(10000+key,clamp(far/this.H,-fast,fast),-most,most,1e-9); if (most===Infinity){ sys.firm.push(o/dofs); } return o; };
+    this.frozen.forEach(({i,p,q,turns,force=Infinity},k)=>{ const most=force*weight*this.H,at=T.joint(i),far=sub(p,at),turn=quat.log(quat.mul(q,quat.back(T.world[i])));
       axes.forEach((n,a)=>{ T.linear(sys.J,fix(k*20+a,far[a],1,most),i,...at,...n,1); const o=fix(k*20+3+a,turn[a],3,most); for (const d of links[i].line){ if (d>2){ sys.J[o+d]=dot([T.axis[d*3],T.axis[d*3+1],T.axis[d*3+2]],n); } } });
       turns.forEach(([j,angle],a)=>{ sys.J[fix(k*20+6+a,angle-T.angle[j],3,most)+links[j].dof]=1; }); });
   }
@@ -74,8 +74,8 @@ export class Body{
     const {tree:T,touch}=this,E=T.ends,A=this.curve(u),low=skin*0.25,roots=(d,v,a)=>a<1e-12?(v<0?d/-v:1e9):(v+Math.sqrt(v*v+2*a*d))/a; let t=h; this.who=null; const cut=(x,who)=>{ if (x<t){ t=x; this.who=who; } };
     const end=(i,e)=>[E[i*6+e*3],E[i*6+e*3+1],E[i*6+e*3+2]]; for (let i=0;i<caps.length;i++){ const f=touch.fast[i]; cut(roots(0.9*f,-T.rush(i),A[i])*1,['far',i]); }
     const planes=new Map(),pairs=[]; for (let k=0;k<touch.n;k++){ const c=touch.list[k]; if (c.kind===1){ if (c.key%8===0){ pairs.push(c); } } else if (c.kind===0){ const id=c.cap*1e6+Math.floor(c.key/16)%262144; (planes.get(id)??planes.set(id,[]).get(id)).push([c.nx,c.ny,c.nz]); } }
-    for (let i=0;i<caps.length;i++){
-      const r=caps[i].r,m=r+touch.fast[i],a=end(i,0),b=end(i,1),lo=[0,1,2].map(k=>Math.min(a[k],b[k])-m),hi=[0,1,2].map(k=>Math.max(a[k],b[k])+m),list=this.soup.close(i,...lo,...hi),va=T.speed(caps[i].link,a),vb=T.speed(caps[i].link,b);
+    const still=this.rooted(); for (let i=0;i<caps.length;i++){
+      if (still[i]){ continue; } const r=caps[i].r,m=r+touch.fast[i],a=end(i,0),b=end(i,1),lo=[0,1,2].map(k=>Math.min(a[k],b[k])-m),hi=[0,1,2].map(k=>Math.max(a[k],b[k])+m),list=this.soup.close(i,...lo,...hi),va=T.speed(caps[i].link,a),vb=T.speed(caps[i].link,b);
       for (let q=1;q<=list[0];q++){ const z=list[q],L=this.soup.low,H=this.soup.high; if ([0,1,2].some(k=>L[z*3+k]>hi[k]||H[z*3+k]<lo[k])){ continue; } const P=this.soup.pos,N=this.soup.normal,at=k=>[P[z*9+k*3],P[z*9+k*3+1],P[z*9+k*3+2]],tri=[at(0),at(1),at(2)],face=[N[z*3],N[z*3+1],N[z*3+2]];
         let far=-1,gap=0; for (const n of [face,mul(face,-1),...(planes.get(i*1e6+z)||[]),...tri.flatMap((p,k)=>[a,b].map(o=>norm(sub(o,p)))),...tri.map(p=>norm(onPlane(sub(a,p),norm(sub(b,a))))),...tri.map((p,k)=>{ const x=norm(cross(sub(tri[(k+1)%3],p),sub(b,a))); return dot(x,sub(a,p))<0?mul(x,-1):x; }),...tri.flatMap((p,k)=>{ const g=norm(sub(tri[(k+1)%3],p)); return [a,b].map(o=>norm(onPlane(sub(o,p),g))); })]){
           const w=Math.max(...tri.map(p=>dot(n,p))),da=dot(n,a)-w-r,db=dot(n,b)-w-r,d=Math.min(da,db); if (d<-1e-6){ continue; } const g=Math.min(low,Math.max(0,d)*0.5),x=Math.min(roots(Math.max(0,da-g),dot(n,va),A[i]),roots(Math.max(0,db-g),dot(n,vb),A[i])); if (x>far){ far=x; gap=d; } if (far>=t){ break; } }

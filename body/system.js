@@ -1,5 +1,5 @@
 import {links,dofs as nd} from './tree.js';
-const most=800,g=9.81,above=[];
+const most=800,g=9.81,gentle=0.1,above=[];
 for (const l of links){ for (let d=l.dof;d<l.dof+l.n;d++){ above[d]=l.line.filter(k=>k<d); } }
 export class System{
   constructor(tree){
@@ -7,7 +7,7 @@ export class System{
     for (const k of ['lo','hi','want','give','size','push','mu','s','x','grip']){ this[k]=new Float64Array(most); } this.lead=new Int32Array(most); this.free=new Int32Array(most); this.had=new Int32Array(most); this.same=0; this.G=new Float64Array(most*(most+1)/2); this.M=new Float64Array(most*(most+1)/2);
   }
   begin(h,falls=true){
-    const {A,b,tree,jv:JV}=this,{V,W,C,axis,from}=tree; this.h=h; this.n=0; A.fill(0); b.fill(0);
+    const {A,b,tree,jv:JV}=this,{V,W,C,axis,from}=tree; this.h=h; this.n=0; this.firm=[]; A.fill(0); b.fill(0);
     for (let i=0;i<links.length;i++){
       const o=i*3,m=tree.mass[i],I=m*links[i].gyr**2,line=links[i].line,vx=V[o],vy=V[o+1]-(falls?g*h:0),vz=V[o+2],wx=W[o],wy=W[o+1],wz=W[o+2];
       for (let j=3;j<line.length;j++){ const e=line[j]*3,x=C[o]-from[e],y=C[o+1]-from[e+1],z=C[o+2]-from[e+2]; JV[e]=axis[e+1]*z-axis[e+2]*y; JV[e+1]=axis[e+2]*x-axis[e]*z; JV[e+2]=axis[e]*y-axis[e+1]*x; }
@@ -27,9 +27,15 @@ export class System{
   }
   solve(){
     const {b,J,y,n,size,push,give}=this; this.factor(); y.set(b); this.lower(y,0); this.rounds=0;
-    for (let r=0;r<n;r++){ const o=r*nd; this.lower(J,o); let z=0; for (let i=0;i<nd;i++){ z+=J[o+i]*J[o+i]; } size[r]=give[r]+z; } this.G.fill(NaN,0,n*(n+1)/2); this.same=0;
+    for (let r=0;r<n;r++){ const o=r*nd; this.lower(J,o); let z=0; for (let i=0;i<nd;i++){ z+=J[o+i]*J[o+i]; } size[r]=give[r]+z; } this.fix(); this.G.fill(NaN,0,n*(n+1)/2); this.same=0;
     for (let r=0;r<n;r++){ this.apply(r,push[r]); }
     return this.finish();
+  }
+  fix(){
+    const {J,y,n,want,size,give,push,firm}=this,along=(r,v,o)=>{ let c=0; for (let i=0;i<nd;i++){ c+=J[r*nd+i]*v[o+i]; } return c; },less=(r,v,o,c)=>{ for (let i=0;i<nd;i++){ v[o+i]-=c*J[r*nd+i]; } },done=[];
+    const clean=r=>{ const o=r*nd,z=size[r]-give[r]; for (const q of done){ const c=along(q,J,o); less(q,J,o,c); want[r]-=c*want[q]; } const left=along(r,J,o); if (left>1e-7*z){ size[r]=give[r]+left; return left; } J.fill(0,o,o+nd); size[r]=0; return 0; };
+    for (const r of firm){ const z=clean(r); if (z>0){ const k=1/Math.sqrt(z); for (let i=0;i<nd;i++){ J[r*nd+i]*=k; } want[r]=Math.max(-gentle,Math.min(gentle,want[r]*k)); less(r,y,0,along(r,y,0)-want[r]); done.push(r); } }
+    if (done.length){ const own=new Set(firm); for (let r=0;r<n;r++){ if (!own.has(r)){ clean(r); } } } for (const r of firm){ size[r]=push[r]=0; }
   }
   again(){ const {n,push,lo,hi}=this; for (let r=0;r<n;r++){ const q=Math.min(hi[r],Math.max(lo[r],push[r])); this.apply(r,q-push[r]); push[r]=q; } return this.finish(); }
   finish(){

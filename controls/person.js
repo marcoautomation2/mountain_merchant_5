@@ -30,8 +30,8 @@ export class Person extends Angles{
   leaning(v){ return spine.map(q=>[q.i,q.j,mul(v,q.neck?-1/3:1/7)]); }
   legs(){ return this.limbs.filter(l=>!l.arm); }
   turn(x,y){
-    this.still=this.t; const [n,s]=this.real(),l=rules.lead,w=sum('side',()=>true),bend=Math.min(...this.legs().map(l=>folded(this.shape(l.shoulder)))),rest=Math.min(...this.legs().map(l=>folded(l.own))),ease=clamp(this.fold-rest,0,Math.max(0,y)),nod=this.nod+y-ease; this.fold=y>0&&this.fold-ease<=rest?slack:this.fold-ease;
-    if (nod<low){ this.fold=Math.min(Math.max(this.fold,bend)+low-nod,bend+l,deep); } this.nod=clamp(nod,Math.max(n-l,low),Math.min(n+l,high)); this.side=clamp(this.side+x,Math.max(s-l,-w),Math.min(s+l,w));
+    this.still=this.t; const [n,s]=this.real(),l=rules.lead,w=sum('side',()=>true),bend=Math.min(...this.legs().map(l=>folded(this.shape(l.shoulder)))),rest=Math.min(...this.legs().map(l=>folded(l.own))),ease=clamp(this.fold-rest,0,Math.max(0,y)),nod=this.nod+y-ease,end=Math.max(n-l,low); this.fold=y>0&&this.fold-ease<=rest?slack:this.fold-ease;
+    if (nod<end){ this.fold=Math.min(Math.max(this.fold,bend)+end-nod,bend+l,deep); } this.nod=clamp(nod,end,Math.min(n+l,high)); this.side=clamp(this.side+x,Math.max(s-l,-w),Math.min(s+l,w));
   }
   real(){ return spine.reduce(([a,b],{j})=>{ const v=quat.log(this.shape(j)); return [a+v[0],b+v[1]]; },[0,0]); }
   bend(){ const {nod,side}=this,a=split(Math.abs(nod),nod<0?'down':'back',rules.neck,1),b=split(Math.abs(side),'side',9,rules.share); for (const [i,j,v] of this.leaning(this.lean)){ const q=spine.find(q=>q.i===i),s=k=>quat.exp((Math.sign(nod)*a(q)+v[0])*k,(Math.sign(side)*b(q)+v[1])*k,v[2]*k); this.favorite[q.i]=s(most(k=>this.fits(q.j,s(k),1e-3))); } }
@@ -97,8 +97,8 @@ export class Person extends Angles{
     return {u:0,from:{p:T.joint(e),q:T.world[e].slice(),turns:[T.angle[e-1],T.angle[e],T.angle[e+1]]},to:{p,q,turns:[pitch,roll,0]}};
   }
   nailed(l,H){
-    const T=this.tree,e=l.end,L=links,g=l.hold[0]; if (!g.at||dist(g.at,T.joint(l.root+2))<0.02){ g.u=Math.min(1,g.u+H/rules.rise); } const {from,to}=g,s=smooth(0,1,g.u),bend=(q,i,a)=>quat.mul(q,quat.exp(...mul(L[i].hinge,a))),turns=from.turns.map((a,k)=>a+(to.turns[k]-a)*s),foot=quat.mul(from.q,quat.exp(...mul(quat.log(quat.mul(quat.back(from.q),to.q)),s))),ankle=bend(foot,e,-turns[1]),q=bend(ankle,e-1,-turns[0]),p=sub(sub(lerp(from.p,to.p,s),quat.turn(ankle,L[e].at)),quat.turn(q,L[e-1].at));
-    g.at=p; return {i:l.root+2,p,q,force:g.u<1?1.5:10,turns:turns.map((a,k)=>[e-1+k,a])};
+    const T=this.tree,e=l.end,L=links,g=l.hold[0],i=l.root+2; if (g.u>=1||g.at&&dist(g.at,T.joint(i))>=0.02){ return g.end??={i,p:T.joint(i),q:T.world[i].slice(),turns:[e-1,e,e+1].map(k=>[k,T.angle[k]])}; } g.u=Math.min(1,g.u+H/rules.rise); const {from,to}=g,s=smooth(0,1,g.u),bend=(q,i,a)=>quat.mul(q,quat.exp(...mul(L[i].hinge,a))),turns=from.turns.map((a,k)=>a+(to.turns[k]-a)*s),foot=quat.mul(from.q,quat.exp(...mul(quat.log(quat.mul(quat.back(from.q),to.q)),s))),ankle=bend(foot,e,-turns[1]),q=bend(ankle,e-1,-turns[0]),p=sub(sub(lerp(from.p,to.p,s),quat.turn(ankle,L[e].at)),quat.turn(q,L[e-1].at));
+    g.at=p; return {i,p,q,force:1.5,turns:turns.map((a,k)=>[e-1+k,a])};
   }
   bow(l,H,most,least){ const T=this.tree,a=(T.angle[l.root+1]+T.angle[l.root+2])/2,g=l.pull,lead=rules.lead/2; g.a=clamp(g.a-g.way*tune.pace/2*H,Math.max(least,a-lead),Math.min(most,a+lead)); if (g.way<0){ if (a>(g.best??-9)+0.02){ g.best=a; g.stall=0; } else { g.stall+=H; } if (g.stall>rules.stall){ g.way=1; } } return g.a; }
   stretch(l,H){
