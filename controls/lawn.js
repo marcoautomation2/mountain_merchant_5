@@ -20,7 +20,7 @@ export class Lawn{
     const mesh=this.mesh=new T.Mesh(g,m); mesh.frustumCulled=false; mesh.receiveShadow=true; scene.add(mesh);
   }
   frame(b,live){
-    this.u.time.value=b.t; toes.forEach((c,i)=>{ const E=b.tree.ends,k=c*6; this.u.toes.value[i].set((E[k]+E[k+3])/2,Math.min(E[k+1],E[k+4])-0.028,(E[k+2]+E[k+5])/2,0.07); }); const S=b.soup.strands,d=this.data,grips=new Set([].map(q=>S.segs[q.k].strand)); let any=false;
+    this.u.time.value=b.t; toes.forEach((c,i)=>{ const E=b.tree.ends,k=c*6; this.u.toes.value[i].set((E[k]+E[k+3])/2,Math.min(E[k+1],E[k+4])-0.028,(E[k+2]+E[k+5])/2,0.07); }); const S=b.soup.strands,d=this.data,grips=new Set(b.grips().map(q=>S.segs[q.k].strand)); let any=false;
     for (const s of this.held){ if (!live.has(s)){ continue; } any=true; for (const [row,i] of [[0,1.5],[1,3]]){ const a=s.first+Math.floor(i),e=s.first+Math.ceil(i),o=(row*this.size+s.row)*4; for (let k=0;k<3;k++){ d[o+k]=(S.p[a*3+k]-S.start[a*3+k]+S.p[e*3+k]-S.start[e*3+k])/2; } d[o+3]=grips.has(s)?1:0; } } if (any){ this.tex.needsUpdate=true; }
   }
 }

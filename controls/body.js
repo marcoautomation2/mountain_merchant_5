@@ -21,11 +21,11 @@ export const poses={
   Folded:{turn:[0,0,0],joints:legs((n,s)=>[[n+'upper arm',[0.5,0,s*0.35]],[n+'elbow',1.1],[n+'forearm',1.1],[n+'thigh',[1.75,0,s*0.12]],[n+'knee',1.3],[n+'shin',1.3],[n+'fingers',1],[n+'toes',0.4]])},
 };
 export class Body{
-  constructor(soup){ Object.assign(this,{soup,tree:new Tree(),touch:new Touch(),next:new Touch(),warm:new Map(),kept:new Map(),favorite:joints.map(()=>null),strength:joints.map(()=>0)}); this.sys=new System(this.tree); }
+  constructor(soup){ Object.assign(this,{soup,tree:new Tree(),touch:new Touch(),next:new Touch(),warm:new Map(),kept:new Map(),favorite:joints.map(()=>null),strength:joints.map(()=>0),speed:joints.map(()=>tune.speed)}); this.sys=new System(this.tree); }
   pose(name,p,yaw,lift){
     const T=this.tree,{turn,joints:put}=poses[name]; T.pos=[p[0],p[1],p[2]]; T.rel=links.map(()=>[1,0,0,0]); T.angle.fill(0.03); T.V.fill(0); T.W.fill(0); this.warm.clear(); this.kept.clear();
     T.rel[0]=quat.mul(quat.exp(0,yaw,0),quat.exp(...turn)); for (const [n,v] of Object.entries(put)){ if (Array.isArray(v)){ T.rel[part[n]]=quat.exp(...v); } else { T.angle[part[n]]=v; } } T.place(); T.pos[1]+=2; T.place();
-    while (this.near()>lift+0.004){ T.pos[1]-=0.002; T.place(); } this.look(this.touch,1/60); this.favorite=joints.map(j=>this.shape(j));
+    for (let d;(d=this.near()-lift)>0.004;){ T.pos[1]-=Math.max(0.002,d*0.9); T.place(); } this.look(this.touch,1/60); this.favorite=joints.map(j=>this.shape(j));
   }
   text(){ const T=this.tree,n=v=>v.map(x=>+x.toFixed(4)).join(','); return 'bones '+[n(T.pos),n(quat.log(T.rel[0])),...links.slice(1).map((l,i)=>l.hinge?n([T.angle[i+1]]):n(quat.log(T.rel[i+1])))].join(' '); }
   near(){ const E=this.tree.ends; let low=9; caps.forEach((c,i)=>{ for (const e of [0,3]){ const q=this.soup.nearest([E[i*6+e],E[i*6+e+1],E[i*6+e+2]],2.5); if (q){ low=Math.min(low,q.d-c.r); } } }); return low; }
@@ -57,7 +57,7 @@ export class Body{
     joints.forEach((j,i)=>{
       const id=100+i*100,l=links[j.low],p=l.parent,W=T.W; if (j.kind==='pair'){ const o=row(id+99,(T.angle[p]-T.angle[j.low])*0.3/h,-1e9,1e9,1e-6); sys.J[o+l.dof]=1; sys.J[o+links[p].dof]=-1; }
       const spin=len([0,1,2].map(k=>W[j.low*3+k]-W[j.top*3+k])),all=j.bars.map((b,k)=>{ const x=T.at(j.top,b.a),y=T.at(j.low,b.b),d=sub(y,x),long=len(d); return {b,k,x,y,n:mul(d,1/long),long}; }),put=(o,q,s)=>{ T.linear(sys.J,o,j.low,...q.y,...q.n,s); T.linear(sys.J,o,j.top,...q.x,...q.n,-s); };
-      const own=[]; for (let k=j.top+1;k<=j.low;k++){ const o=links[k]; if (k===j.low||j.kind==='pair'){ for (let d=0;d<o.n;d++){ own.push(o.dof+d); } } } for (const q of all){ const far=span(j,this.favorite[i],q.b)-q.long,r=new Float64Array(dofs); T.linear(r,0,j.low,...q.y,...q.n,1); T.linear(r,0,j.top,...q.x,...q.n,-1); this.pushes.push({own,r:own.map(d=>r[d]),want:clamp(far/tune.zone,-tune.speed,tune.speed),give:tune.speed/(this.strength[i]*h)}); }
+      const own=[]; for (let k=j.top+1;k<=j.low;k++){ const o=links[k]; if (k===j.low||j.kind==='pair'){ for (let d=0;d<o.n;d++){ own.push(o.dof+d); } } } for (const q of all){ const far=span(j,this.favorite[i],q.b)-q.long,r=new Float64Array(dofs); T.linear(r,0,j.low,...q.y,...q.n,1); T.linear(r,0,j.top,...q.x,...q.n,-1); this.pushes.push({own,r:own.map(d=>r[d]),want:clamp(far/tune.zone,-this.speed[i],this.speed[i]),give:this.speed[i]/(this.strength[i]*h)}); }
       for (const q of all){ const soon=0.004+1.2*h*spin*len(q.b.b),low=q.long-q.b.least,high=q.b.most-q.long; if (low<soon){ put(row(id+20+q.k,Math.min(0,-low/h),0,1e9,1e-6),q,1); } if (high<soon){ put(row(id+40+q.k,Math.min(0,-high/h),0,1e9,1e-6),q,-1); } }
     });
   }

@@ -67,7 +67,7 @@ export class View{
     this.world=world; this.scene=new T.Scene(); this.scene.fog=new T.Fog(tone([0.80,0.82,0.82]),35,330);
     this.sun=new T.DirectionalLight(tone([1,0.90,0.74]),2.7); this.sunDir=norm([-0.62,0.62,0.42]); const c=this.sun.shadow.camera; c.left=c.bottom=-14; c.right=c.top=14; c.near=1; c.far=90;
     this.sun.castShadow=true; this.sun.shadow.mapSize.set(2048,2048); this.sun.shadow.bias=-0.0004; this.sun.shadow.normalBias=0.012; this.scene.add(this.sun,this.sun.target,new T.HemisphereLight(tone([0.66,0.78,0.92]),tone([0.45,0.38,0.30]),0.85));
-    this.land(); this.sky(); this.person(); this.lawn=new Lawn(T,this.scene,world,tone); this.cords();
+    this.land(); this.sky(); this.person(); this.overlay(); this.lawn=new Lawn(T,this.scene,world,tone); this.cords();
   }
   land(){
     const s=this.world.soup,parts=new Map(); for (let t=0;t<s.mat.length;t++){ const k=Math.floor(s.pos[t*9]/32)*1000+Math.floor(s.pos[t*9+2]/32); if (!parts.has(k)){ parts.set(k,[]); } parts.get(k).push(t); }
@@ -126,9 +126,16 @@ export class View{
   }
   tube(c,mat){ const d=sub(c.b,c.a),m=new T.Mesh(new T.CapsuleGeometry(c.r,len(d),8,18),mat); m.position.set(...mad(c.a,d,0.5)); m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),V(norm(d))); return m; }
   pose(b){ const {R,O}=b.tree; this.bones.forEach((o,i)=>{ const k=i*9; o.matrix.set(R[k],R[k+1],R[k+2],O[i*3],R[k+3],R[k+4],R[k+5],O[i*3+1],R[k+6],R[k+7],R[k+8],O[i*3+2],0,0,0,1); o.matrixWorldNeedsUpdate=true; }); }
+  overlay(){
+    this.ghosts=['left palm','right palm','left foot','right foot'].map((n,i)=>{ const g=new T.Group(),solid=new T.MeshStandardMaterial({color:0x35c97a,emissive:0x1c7a48,transparent:true,opacity:0.7}),veil=new T.MeshBasicMaterial({color:0x35c97a,transparent:true,opacity:0.22,depthTest:false,depthWrite:false}); g.matrixAutoUpdate=false; const root=part[n]; for (const c of caps){ const l=links[c.link],at=c.link===root?[0,0,0]:l.parent===root?l.at:null; if (at===null){ continue; } const q={a:add(c.a,at),b:add(c.b,at),r:c.r}; g.add(this.tube(q,solid),this.tube(q,veil)); } this.scene.add(g);
+      const m=new T.Mesh(new T.CylinderGeometry(0.0045,0.0045,1,8),new T.MeshBasicMaterial({color:0x35c97a,transparent:true,opacity:0.95,depthTest:false,toneMapped:false})); m.renderOrder=6; m.matrixAutoUpdate=false; this.scene.add(m); return {g,rod:m}; });
+  }
+  rod(m,a,b){ const d=sub(b,a),l=len(d); m.visible=l>0.01; if (!m.visible){ return; } const y=norm(d),x=norm(cross(y,Math.abs(y[1])<0.95?up:[1,0,0])); m.matrix.makeBasis(V(x),V(d),V(cross(x,y))); m.matrix.setPosition(...lerp(a,b,0.5)); m.matrixWorldNeedsUpdate=true; }
+  seat(o,l,k){ const n=norm(k.n),f=norm(mad(k.fwd,n,-dot(k.fwd,n))),Y=l.arm?mul(f,-1):n,X=l.arm?mul(n,l.s):cross(mul(n,1),mul(f,-1)),Z=cross(X,Y),p=mad(mad(mad(k.p,X,-l.mid[0]),Y,-l.mid[1]),Z,-l.mid[2]); o.matrix.makeBasis(V(X),V(Y),V(Z)); o.matrix.setPosition(...p); o.matrixWorldNeedsUpdate=true; }
   frame(b,dt){
     this.pose(b); let eye=b.eye(),look=b.gaze(),top=b.tree.dir(part.head,up); if (this.third){ const back=mad(mad(mul(norm(flat(b.gaze())),-2.6),right(Math.atan2(-look[0],-look[2])),0.5),up,0.5),d=len(back),n=norm(back),h=this.world.soup.ray(eye,n,d+0.2); eye=mad(eye,n,h?Math.max(0.2,h.d-0.2):d); look=norm(sub(b.tree.centre().c,eye)); top=up; }
     this.camera.position.set(...eye); this.camera.up.set(...top); this.camera.lookAt(...add(eye,look)); this.dome.position.copy(this.camera.position); const c=b.tree.centre().c; this.sun.position.set(...mad(c,this.sunDir,45)); this.sun.target.position.set(...c);
+    b.limbs.forEach((l,i)=>{ const o=this.ghosts[i],k=l.mark??(l.path&&!l.path.done?l.path.to:null); o.g.visible=!!k; o.rod.visible=false; if (k){ this.seat(o.g,l,k); if (l.mark){ this.rod(o.rod,b.tree.at(l.end,l.mid),k.p); } } for (const x of [l.end,l.end+1]){ this.skins[x].emissive.setHex(l.hold.length?0x1f5a38:0); } });
     const live=new Set(this.world.strands.live); for (const o of this.wood){ if (live.has(o.s)){ this.cord(o); } } this.lawn.frame(b,live);
     this.banners.forEach(m=>{ const p=m.geometry.attributes.position; for (let k=0;k<p.count;k++){ p.setZ(k,0.03*Math.sin(p.getX(k)*14-b.t*3)*p.getX(k)*4); } p.needsUpdate=true; });
     const {width,height}=this.r.domElement,q=this.r.getPixelRatio(),w=width/q,h=height/q; this.r.setViewport(0,0,w,h); this.r.render(this.scene,this.camera); if (this.side&&document.body.classList.contains('playing')){ this.aside(b,this.inset(h)); }
