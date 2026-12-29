@@ -11,6 +11,7 @@ const folds=[['left elbow',2],['right elbow',2],['left knee',0],['right knee',0]
 export const joints=[...Object.entries(ends).map(([name,list])=>{ const low=part[name],l=links[low]; return {name,low,top:l.parent,kind:l.hinge?'hinge':'ball',bars:list.map(([a,b,least,most])=>({a:add(l.at,a),b,least,most}))}; }),...folds].sort((a,b)=>a.low-b.low);
 const tie=(name,top,a,low,b,most)=>({name,top:part[top],low:part[low],bars:[{a,b,least:0,most}]});
 export const ties=[...[['left ',-1],['right ',1]].flatMap(([n,s])=>[tie(n+'pelvis to shin','pelvis',[0.11*s,-0.07,0],n+'shin',[0,-0.06,0],0.6366),tie(n+'pelvis to thigh','pelvis',[0.11*s,-0.07,0],n+'thigh',[0,-0.35,0],0.3897),tie(n+'inner thigh','pelvis',[0,0,0],n+'thigh',[0,-0.3,0],0.394)]),tie('knee to knee','left knee',[0,-0.05,0],'right knee',[0,-0.05,0],0.91)];
+const weight=links.reduce((s,l)=>s+l.mass,0)*9.81;
 const legs=(x,k)=>Object.fromEntries(['left ','right '].flatMap((n,i)=>x(n,i?1:-1)));
 const sole=(n,out)=>[[n+'ankle',0.09],[n+'foot',out],[n+'toes',0]];
 export const poses={
@@ -22,7 +23,7 @@ export const poses={
   Folded:{turn:[0,0,0],joints:legs((n,s)=>[[n+'upper arm',[0.5,0,s*0.35]],[n+'elbow',1.1],[n+'forearm',1.1],[n+'thigh',[1.75,0,s*0.12]],[n+'knee',1.3],[n+'shin',1.3],[n+'fingers',1],[n+'toes',0.4]])},
 };
 export class Body{
-  constructor(soup){ Object.assign(this,{soup,tree:new Tree(),touch:new Touch(),next:new Touch(),warm:new Map(),kept:new Map(),heavy:true}); this.sys=new System(this.tree); }
+  constructor(soup){ Object.assign(this,{soup,tree:new Tree(),touch:new Touch(),next:new Touch(),warm:new Map(),kept:new Map(),heavy:true,frozen:[]}); this.sys=new System(this.tree); }
   pose(name,p,yaw,lift){
     const T=this.tree,{turn,joints:put}=poses[name]; T.pos=[p[0],p[1],p[2]]; T.rel=links.map(()=>[1,0,0,0]); T.angle.fill(0.03); T.V.fill(0); T.W.fill(0); this.warm.clear(); this.kept.clear();
     T.rel[0]=quat.mul(quat.exp(0,yaw,0),quat.exp(...turn)); for (const [n,v] of Object.entries(put)){ if (Array.isArray(v)){ T.rel[part[n]]=quat.exp(...v); } else { T.angle[part[n]]=v; } } T.place(); T.pos[1]+=2; T.place();
@@ -55,6 +56,13 @@ export class Body{
     joints.forEach((j,i)=>{
       const id=100+i*100,W=T.W,spin=len([0,1,2].map(k=>W[j.low*3+k]-W[j.top*3+k])); j.bars.forEach((b,k)=>{ const x=T.at(j.top,b.a),y=T.at(j.low,b.b),d=sub(y,x),long=len(d),soon=0.004+1.2*h*spin*len(b.b),low=long-b.least,high=b.most-long,put=(key,room,s)=>{ const o=this.row(key,Math.min(0,-room/h),0,1e9,1e-6),n=mul(d,s/long); T.linear(sys.J,o,j.low,...y,...n,1); T.linear(sys.J,o,j.top,...x,...n,-1); }; if (low<soon){ put(id+20+k,low,1); } if (high<soon){ put(id+40+k,high,-1); } });
     });
+    this.freeze(h);
+  }
+  freeze(h){
+    const {tree:T,sys}=this,axes=[[1,0,0],up,[0,0,1]],fix=(key,far,fast,most)=>this.row(10000+key,clamp(far/h,-fast,fast),-most,most,1e-9);
+    this.frozen.forEach(({i,p,q,turns,force=10},k)=>{ const most=force*weight*this.H,at=T.joint(i),far=sub(p,at),turn=quat.log(quat.mul(q,quat.back(T.world[i])));
+      axes.forEach((n,a)=>{ T.linear(sys.J,fix(k*20+a,far[a],1,most),i,...at,...n,1); const o=fix(k*20+3+a,turn[a],3,most); for (const d of links[i].line){ if (d>2){ sys.J[o+d]=dot([T.axis[d*3],T.axis[d*3+1],T.axis[d*3+2]],n); } } });
+      turns.forEach(([j,angle],a)=>{ sys.J[fix(k*20+6+a,angle-T.angle[j],3,most)+links[j].dof]=1; }); });
   }
   forces(h){ links.forEach(l=>{ for (let d=l.free?dofs:l.dof;d<l.dof+l.n;d++){ this.sys.A[d*dofs+d]+=h*(l.ball?tune.ball:tune.hinge)*Math.min(1,l.mass/2); } }); }
   answer(){ return this.sys.solve(); }

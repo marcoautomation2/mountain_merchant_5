@@ -82,7 +82,6 @@ The release of the button stops the movement there.
 ## Legs
 
 A leg is open, grab or close, like an arm.
-The grip of the sole is four elastic tendons, 4 cm long, starting 3.5 cm further out than those of the palm.
 The foot grabs only ground up to about 40 degrees steep.
 
 'Looking ahead' is a look that needs only the neck.
@@ -91,9 +90,12 @@ After a tap opens a foot, the foot does not grab by itself for 1.5 seconds.
 While looking down, holding the key of a leg in grab or close contracts the leg, then extends the leg.
 The contraction ends when the leg makes no progress for 0.4 seconds.
 
-While a foot is in grab, an outside force keeps the knee above the ankle.
-The outside force brings the knee there in 2 seconds, starting slowly, and uses no strength of the body.
-The outside force can carry the whole weight of the body at the length of the leg.
+A foot in grab is nailed to the ground, and the shin, the ankle and the toes are nailed with it.
+In 2 seconds, starting slowly, the sole settles flat on the ground and the knee goes above the ankle.
+Then none of them moves, and nothing from the body reaches the foot.
+The nails use no strength of the body.
+No force opens a foot in grab: only a tap, or a step, opens it.
+If the body can not follow, the knee waits on its way.
 Nothing else keeps the balance.
 
 When a leg contracts, the knee goes to the chest. When it extends, the thigh goes in line with the trunk.
