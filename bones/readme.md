@@ -23,5 +23,5 @@ When something stops a bar, the bar waits.
 ## Frozen lower legs
 
 `Belly up, lower legs frozen` nails both lower legs to the world: shin, ankle, foot and toes.
-The shins are vertical and nothing moves them.
+The shins stay vertical. They can only turn around the vertical line through the ankle, braked by the friction of the sole.
 All the other joints start loose, so the body hangs from the knees.

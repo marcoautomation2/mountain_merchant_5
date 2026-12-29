@@ -11,7 +11,7 @@ const folds=[['left elbow',2],['right elbow',2],['left knee',0],['right knee',0]
 export const joints=[...Object.entries(ends).map(([name,list])=>{ const low=part[name],l=links[low]; return {name,low,top:l.parent,kind:l.hinge?'hinge':'ball',bars:list.map(([a,b,least,most])=>({a:add(l.at,a),b,least,most}))}; }),...folds].sort((a,b)=>a.low-b.low);
 const tie=(name,top,a,low,b,most)=>({name,top:part[top],low:part[low],bars:[{a,b,least:0,most}]});
 export const ties=[...[['left ',-1],['right ',1]].flatMap(([n,s])=>[tie(n+'pelvis to shin','pelvis',[0.11*s,-0.07,0],n+'shin',[0,-0.06,0],0.6366),tie(n+'pelvis to thigh','pelvis',[0.11*s,-0.07,0],n+'thigh',[0,-0.35,0],0.3897),tie(n+'inner thigh','pelvis',[0,0,0],n+'thigh',[0,-0.3,0],0.394)]),tie('knee to knee','left knee',[0,-0.05,0],'right knee',[0,-0.05,0],0.91)];
-const weight=links.reduce((s,l)=>s+l.mass,0)*9.81;
+const weight=links.reduce((s,l)=>s+l.mass,0)*9.81,wide=0.05;
 const legs=(x,k)=>Object.fromEntries(['left ','right '].flatMap((n,i)=>x(n,i?1:-1)));
 const sole=(n,out)=>[[n+'ankle',0.09],[n+'foot',out],[n+'toes',0]];
 export const poses={
@@ -51,18 +51,18 @@ export class Body{
   row(key,want,lo,hi,give){ const q=this.sys.add(want,lo,hi,give,-1,0,this.old.get(key)||0); this.kept.set(key,q); return q*dofs; }
   bars(h){
     const {tree:T,sys}=this; this.old=this.kept; this.kept=new Map(); this.freeze(h);
-    joints.forEach((j,i)=>{ if (j.kind==='pair'){ const l=links[j.low],p=l.parent,o=this.row(199+i*100,(T.angle[p]-T.angle[j.low])*0.3/this.H,-1e9,1e9,1e-6); sys.J[o+l.dof]=1; sys.J[o+links[p].dof]=-1; } });
     ties.forEach((j,i)=>{ const q=j.bars[0],x=T.at(j.top,q.a),y=T.at(j.low,q.b),d=sub(y,x),long=len(d),n=mul(d,1/long),high=q.most-long; if (high<0.03){ const o=this.row(i,Math.min(0,-high/h),0,1e9,1e-6); T.linear(sys.J,o,j.low,...y,...n,-1); T.linear(sys.J,o,j.top,...x,...n,1); } });
     joints.forEach((j,i)=>{
       const id=100+i*100,W=T.W,spin=len([0,1,2].map(k=>W[j.low*3+k]-W[j.top*3+k])); j.bars.forEach((b,k)=>{ const x=T.at(j.top,b.a),y=T.at(j.low,b.b),d=sub(y,x),long=len(d),soon=0.004+1.2*h*spin*len(b.b),low=long-b.least,high=b.most-long,put=(key,room,s)=>{ const o=this.row(key,Math.min(0,-room/h),0,1e9,1e-6),n=mul(d,s/long); T.linear(sys.J,o,j.low,...y,...n,1); T.linear(sys.J,o,j.top,...x,...n,-1); }; if (low<soon){ put(id+20+k,low,1); } if (high<soon){ put(id+40+k,high,-1); } });
     });
   }
-  rooted(){ const all=new Set(this.frozen.filter(x=>!x.force).flatMap(x=>[x.i,...x.turns.map(q=>q[0])])); return caps.map(c=>all.has(c.link)); }
+  rooted(){ const all=new Set(this.frozen.flatMap(x=>[...x.at.turns.map(q=>q[0]),...x.next?[]:[x.i]])); return caps.map(c=>all.has(c.link)); }
+  off(i,{p,q,turns}){ const T=this.tree,w=T.world[i],e=quat.mul(w,quat.back(q)),[x,,z]=quat.log(quat.mul(quat.mul(quat.exp(0,2*Math.atan2(e[2],e[0]),0),q),quat.back(w))); return [...sub(p,T.joint(turns[0][0])),x,z,...turns.map(([j,angle])=>angle-T.angle[j])]; }
+  firm(leg,go,stay){ const {sys}=this,r=sys.add(0,-Infinity,Infinity); sys.firm.push({r,leg,go,stay}); return r*dofs; }
   freeze(h){
-    const {tree:T,sys}=this,axes=[[1,0,0],up,[0,0,1]],fix=(key,far,fast,most)=>{ const o=this.row(10000+key,clamp(far/this.H,-fast,fast),-most,most,1e-9); if (most===Infinity){ sys.firm.push(o/dofs); } return o; };
-    this.frozen.forEach(({i,p,q,turns,force=Infinity},k)=>{ const most=force*weight*this.H,at=T.joint(i),far=sub(p,at),turn=quat.log(quat.mul(q,quat.back(T.world[i])));
-      axes.forEach((n,a)=>{ T.linear(sys.J,fix(k*20+a,far[a],1,most),i,...at,...n,1); const o=fix(k*20+3+a,turn[a],3,most); for (const d of links[i].line){ if (d>2){ sys.J[o+d]=dot([T.axis[d*3],T.axis[d*3+1],T.axis[d*3+2]],n); } } });
-      turns.forEach(([j,angle],a)=>{ sys.J[fix(k*20+6+a,angle-T.angle[j],3,most)+links[j].dof]=1; }); });
+    const {tree:T,sys}=this,axes=[[1,0,0],up,[0,0,1]],spin=(o,i,n)=>{ for (const d of links[i].line){ if (d>2){ sys.J[o+d]=dot([T.axis[d*3],T.axis[d*3+1],T.axis[d*3+2]],n); } } };
+    this.frozen.forEach(({i,at,next},leg)=>{ const stay=this.off(i,at),go=next&&this.off(i,next),low=at.turns[0][0]; stay.forEach((x,a)=>{ const m=a<3?0.02:0.05,o=this.firm(leg,go?go[a]/h:null,clamp(x/this.H,-m,m)); if (a<3){ T.linear(sys.J,o,i,...T.joint(low),...axes[a],1); } else if (a<5){ spin(o,i,axes[(a-3)*2]); } else { sys.J[o+links[at.turns[a-5][0]].dof]=1; } }); const most=tune.ground*weight*wide*this.H; spin(sys.add(0,-most,most)*dofs,i,up); });
+    joints.forEach(j=>{ if (j.kind==='pair'){ const l=links[j.low],p=l.parent,o=this.firm(-1,null,clamp((T.angle[p]-T.angle[j.low])*0.3/this.H,-0.05,0.05)); sys.J[o+l.dof]=1; sys.J[o+links[p].dof]=-1; } });
   }
   forces(h){ links.forEach(l=>{ for (let d=l.free?dofs:l.dof;d<l.dof+l.n;d++){ this.sys.A[d*dofs+d]+=h*(l.ball?tune.ball:tune.hinge)*Math.min(1,l.mass/2); } }); }
   answer(){ return this.sys.solve(); }

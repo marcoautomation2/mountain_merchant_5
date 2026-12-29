@@ -36,7 +36,7 @@ The pieces of the neck count once too.
 
 The mouse changes the favorite angles of the spine.
 When the mouse asks to bend forward more than the spine can do now, the hips fold for the rest and keep the knees as they are.
-The look folds the hips of relaxed legs with 150 Nm, forward only: a hip already more folded than the look asks is free.
+The abs fold the hips of relaxed legs with 176 Nm each, forward only. Each thigh starts from the angle it has now.
 While a leg is not relaxed, the leg keeps its own shape, and the look adds its fold to that shape.
 Movement up relaxes the abs first, then straightens the spine, then curves the spine backward.
 The spine relaxes when the mouse is still for half a second.
@@ -92,10 +92,11 @@ The contraction ends when the leg makes no progress for 0.4 seconds.
 
 A foot in grab is nailed to the ground, and the shin, the ankle and the toes are nailed with it.
 In 2 seconds, starting slowly, the sole settles flat on the ground and the knee goes above the ankle.
-Then none of them moves, and nothing from the body reaches the foot.
+Every step of the simulation moves the shin a little toward that place and nails it there.
+The only movement left is a turn around the vertical line through the ankle. The friction of the sole brakes that turn.
 The nails use no strength of the body.
 No force opens a foot in grab: only a tap, or a step, opens it.
-If the body can not follow, the knee stops where it is, and is nailed there.
+If the body can not follow, that small move is refused: the shin stays nailed where it is, and the next step tries again.
 Nothing else keeps the balance.
 
 When a leg contracts, the knee goes to the chest. When it extends, the thigh goes in line with the trunk.
