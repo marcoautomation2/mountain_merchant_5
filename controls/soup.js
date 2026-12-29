@@ -51,7 +51,7 @@ export class Soup{
     for (let t=0;t<n;t++){ for (let e=0;e<3;e++){
       const o=sides.get(v[t*3+(e+1)%3]*total+v[t*3+e]); if (o===undefined){ continue; }
       const k=(o/3)|0,a=t*9+e*3,b=t*9+(e+1)%3*3,ex=p[b]-p[a],ey=p[b+1]-p[a+1],ez=p[b+2]-p[a+2],l=hypot(ex,ey,ez)||1,x=N[k*3],y=N[k*3+1],z=N[k*3+2],m=[-(y*ez-z*ey)/l,-(z*ex-x*ez)/l,-(x*ey-y*ex)/l].map(q=>-q);
-      const inward=[-m[0],-m[1],-m[2]]; this.mate.set(inward,t*9+e*3); const bend=-(inward[0]*N[t*3]+inward[1]*N[t*3+1]+inward[2]*N[t*3+2]); this.joined[t*3+e]=bend>0.03?1:2;
+      const inward=[-m[0],-m[1],-m[2]]; this.mate.set(inward,t*9+e*3); const bend=-(inward[0]*N[t*3]+inward[1]*N[t*3+1]+inward[2]*N[t*3+2]); this.joined[t*3+e]=bend>0.003?1:2;
     } }
   }
   gather(x0,y0,z0,x1,y1,z1,out){

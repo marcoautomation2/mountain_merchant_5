@@ -31,8 +31,15 @@ A tap changes grab and close to open.
 Holding the button of an open arm shows the green mark.
 The release moves the arm: the favorite angles go from the present shape to a shape with the hand on the mark.
 The way passes through a middle shape when the direct way is not free.
+The armpit way is for a hand that must pass from the feet side to the head side with the floor in front: elbow out, the hand turns under the armpit, then the arm extends.
+A way is judged between its two ends: what the hand touches at the start and at the end does not count.
 The favorite angles wait for the real arm.
 The arm keeps its shape for 1.5 seconds, then the shoulder relaxes, and 0.2 seconds later the elbow.
+
+The grip is four elastic tendons.
+Each tendon goes from a corner of the palm to a point of the ground, 3 cm further out on the diagonal.
+A tendon only pulls.
+The hand can move and turn a little while it holds.
 
 Holding the button of an arm in grab or close contracts the arm, then extends the arm.
 The strength of an arm in grab falls when the force on the hand comes near the most the hand can hold.
