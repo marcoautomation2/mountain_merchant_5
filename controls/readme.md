@@ -34,11 +34,13 @@ The whole body together never uses more than 800 Nm: with less, he does not get 
 The pieces of the belly and of the ribs count once, because one long muscle moves them.
 The pieces of the neck count once too.
 
-The mouse changes the favorite angles of the spine.
-When the mouse asks to bend forward more than the spine can do now, the hips fold for the rest and keep the knees as they are.
-The abs fold the hips of relaxed legs with 176 Nm each, forward only. Each thigh starts from the angle it has now.
-While a leg is not relaxed, the leg keeps its own shape, and the look adds its fold to that shape.
-Movement up relaxes the abs first, then straightens the spine, then curves the spine backward.
+The mouse turns the view: left and right around the top of the head, up and down around the line between the ears.
+The pieces of the spine share each turn: 80% for the neck, 20% for the trunk. When a piece can not turn more, the other pieces take its part.
+A turn to one side turns the trunk and leans the trunk to that side: looking left stretches the right abs.
+A movement to the side does not change how much the spine bends forward, and a movement up or down does not change how much the spine turns to the side.
+What the spine can not do, the abs do: they turn the pelvis over both thighs, with 176 Nm for each hip, in the direction of the look.
+While a leg is not relaxed, the leg keeps its own shape, and the look adds its turn to that shape.
+A movement in the opposite direction relaxes the abs first, then moves the spine.
 The spine relaxes when the mouse is still for half a second.
 
 The favorite angle never gets far from the real angle: when the ground stops the spine, the rest of the mouse movement is lost.
