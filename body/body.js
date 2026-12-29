@@ -17,6 +17,7 @@ export const poses={
   Upright:{turn:[-0.03,0,0],joints:legs((n,s)=>[[n+'upper arm',[0,0,s*0.12]],...sole(n,0)])},
   'T pose':{turn:[-0.03,0,0],joints:legs((n,s)=>[[n+'upper arm',[0,0,s*1.4]],[n+'thigh',[0,0,s*0.15]],...sole(n,0.15)])},
   'Belly up':{turn:[Math.PI/2,0,0],joints:legs((n,s)=>[[n+'upper arm',[0,0,s*0.9]],[n+'thigh',[0,0,s*0.2]]])},
+  'Belly up, lower legs frozen':{frozen:true,turn:[Math.PI/2,0,0],joints:legs((n,s)=>[[n+'upper arm',[0,0,s*0.9]],[n+'thigh',[0.84,0,0]],[n+'knee',1.205],[n+'shin',1.205],[n+'ankle',0],[n+'foot',0],[n+'toes',0]])},
   'Belly down':{turn:[-Math.PI/2,0,0],joints:legs((n,s)=>[[n+'upper arm',[0,0,s*0.9]],[n+'thigh',[0,0,s*0.2]]])},
   Folded:{turn:[0,0,0],joints:legs((n,s)=>[[n+'upper arm',[0.5,0,s*0.35]],[n+'elbow',1.1],[n+'forearm',1.1],[n+'thigh',[1.75,0,s*0.12]],[n+'knee',1.3],[n+'shin',1.3],[n+'fingers',1],[n+'toes',0.4]])},
 };

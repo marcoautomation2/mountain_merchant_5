@@ -19,3 +19,9 @@ A bar that holds keeps its length. When all the bars hold, the body is one solid
 
 To change the shape of a joint, the wanted rotation gives the length of each bar. The bars change together, at most 1.5 radians per second, each with at most 6000 newtons.
 When something stops a bar, the bar waits.
+
+## Frozen lower legs
+
+`Belly up, lower legs frozen` nails both lower legs to the world: shin, ankle, foot and toes.
+The shins are vertical and nothing moves them.
+All the other joints start loose, so the body hangs from the knees.
