@@ -6,6 +6,11 @@ See: https://marcoautomation2.github.io/mountain_merchant_5/bones/
 
 A 'bone' is one rigid piece. A bone is made of one or more 'tubes', fixed to each other. A tube is a stick with round ends, the only solid shape in the physics. The page draws exactly these tubes.
 
+## Position as text
+
+`P` or the button copies the position: one line with the place of the hips, then the rotation of each joint in radians.
+The same text pasted in the box shows that position again, with the time stopped and all the bars holding.
+
 ## Bones
 
 - Pelvis: 1.
