@@ -49,7 +49,8 @@ An arm is open, grab or close.
 A tap changes open to grab, or to close when the hand finds nothing to grab.
 A tap changes grab and close to open.
 
-Holding the button of an open arm shows the green mark.
+Holding the button of an open arm for more than 0.18 seconds, longer than a tap, shows the green mark.
+The green mark starts at that moment, 55 cm behind the hand, or nearer when the arm can not reach that far back.
 The release starts the movement.
 
 The way of a hand or foot is searched, not chosen from a list:
