@@ -10,7 +10,8 @@ const spot=(j,s,b)=>{ const l=links[j.low]; if (j.kind==='ball'){ return add(l.a
 const span=(j,s,b)=>dist(b.a,spot(j,s,b.b));
 const folds=[['left elbow',2],['right elbow',2],['left knee',0],['right knee',0]].map(([name,k])=>{ const low=part[name]+1,j={name,low,top:low-2,kind:'pair'},b=k?{a:[0,-0.19,-0.035],b:[0,-0.08,-0.035]}:{a:[0,-0.29,0.04],b:[0,-0.1,0.04]},x=links[low].range.map(s=>span(j,s,b)); return {...j,bars:[{...b,least:Math.min(...x),most:Math.max(...x)}]}; });
 export const joints=[...Object.entries(ends).map(([name,list])=>{ const low=part[name],l=links[low]; return {name,low,top:l.parent,kind:l.hinge?'hinge':'ball',bars:list.map(([a,b,least,most])=>({a:add(l.at,a),b,least,most}))}; }),...folds].sort((a,b)=>a.low-b.low);
-export const ties=[...['left ','right '].map((n,i)=>({name:n+'pelvis to shin',top:0,low:part[n+'shin'],bars:[{a:[i?0.06:-0.06,-0.05,0.07],b:[0,-0.06,0],least:0,most:0.64}]})),{name:'knee to knee',top:part['left knee'],low:part['right knee'],bars:[{a:[0,-0.05,0],b:[0,-0.05,0],least:0,most:0.95}]}];
+const tie=(name,top,a,low,b,most)=>({name,top:part[top],low:part[low],bars:[{a,b,least:0,most}]});
+export const ties=[...[['left ',-1],['right ',1]].flatMap(([n,s])=>[tie(n+'inner pelvis to shin','pelvis',[0.06*s,-0.05,0.07],n+'shin',[0,-0.06,0],0.64),tie(n+'outer pelvis to shin','pelvis',[0.12*s,-0.05,0.07],n+'shin',[0,-0.06,0],0.638),tie(n+'inner thigh','pelvis',[0,0,0],n+'thigh',[0,-0.3,0],0.394)]),tie('knee to knee','left knee',[0,-0.05,0],'right knee',[0,-0.05,0],0.82)];
 const legs=(x,k)=>Object.fromEntries(['left ','right '].flatMap((n,i)=>x(n,i?1:-1)));
 const sole=(n,out)=>[[n+'ankle',0.09],[n+'foot',out],[n+'toes',0]];
 export const poses={

@@ -29,16 +29,17 @@ A position with a joint that no bar lengths allow is refused, and the page names
 
 ## Bars
 
-A 'bar' is a muscle: it goes from a point of one bone to a point of another bone. The body has 111 bars.
+A 'bar' is a muscle: it goes from a point of one bone to a point of another bone. The body has 129 bars.
 A bar has a shortest and a longest length. The joints have no other limits.
 A bar that holds keeps its length. When all the bars hold, the body is one solid piece.
 A loose bar is two bars with a joint between them. Stretched out they are the longest length, folded back they are the shortest.
 A bar is not solid.
 
-- A joint that turns every way has 4 bars in the belly and the ribs, 6 in the neck and the wrist, 8 in the hip, 9 in the shoulder.
+- A joint that turns every way has 6 bars in the spine and the wrist, 8 in the hip, 9 in the shoulder.
 - A hinge has 1 bar. The two hinges of an elbow or a knee share 1 bar.
-- A bar from the pelvis to each shin stops a straight leg at about 80 degrees forward. A bent knee makes it loose.
-- A bar between the knees keeps them at most 95 cm apart. It stops the split.
+- Two bars from the pelvis to each shin stop a straight leg at about 80 degrees forward. A bent knee makes them loose.
+- A bar from the pelvis to the inner side of each thigh stops the leg at about 55 degrees to its side.
+- A bar between the knees keeps them at most 82 cm apart. It stops straight legs at 80 degrees from each other.
 
 A joint is flat when its bars can not turn it in some direction. Then the same lengths fit two shapes.
 In the whole range that the lengths allow, no joint is ever flat: this is proved with a grid of all the rotations and a bound on the change between the points of the grid.
