@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Bones and controls</title>
+<meta name="claude:search" content="A physics study for a first person 3D game: one simulated body on the ground, with two keys for the feet and two mouse buttons for the hands. Stand, squat, step, fall and crawl, on flat and sloping ground.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#f6eddb;--dark:#1d1712;--red:#a5321f;--line:#f6eddb55}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}body{margin:0;overflow:hidden;background:#8c948f;color:var(--ink);font:500 16px/1.4 "Alegreya Sans",Verdana,sans-serif}
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block;outline:0;touch-action:none}
+h1,h2{font:400 46px/1.05 "IM Fell English",Georgia,serif;margin:0}h2{font-size:23px}
+button{font:inherit;color:var(--ink);background:#3a2c20;border:1px solid var(--line);border-radius:3px;padding:9px 13px;min-height:44px;cursor:pointer}button:hover{background:#523c2a}:focus-visible{outline:3px solid #ffd75e;outline-offset:2px}
+#menu,#loading{position:fixed;inset:0 auto 0 0;width:min(460px,100%);overflow:auto;background:#1d1712ee;padding:28px clamp(16px,5vw,34px)}
+#menu>*+*{margin-top:15px}#play{background:var(--red);font-size:20px;font-weight:700;width:100%}#play:hover{background:#c04029}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 13px;margin-bottom:0}dt{font-weight:700;white-space:nowrap}dd{margin:0}kbd{font:700 15px "Alegreya Sans",sans-serif;border:1px solid var(--line);border-radius:3px;padding:1px 7px;background:#3a2c20}
+textarea{width:100%;height:120px;font:13px monospace;background:#120e0b;color:var(--ink);border:1px solid var(--line)}#places,#maps{display:flex;flex-wrap:wrap;gap:7px}label{display:grid;grid-template-columns:1fr auto;gap:2px 10px}input{grid-column:1/3;width:100%;accent-color:#d9593f;height:26px}
+.play{display:none}.playing .play{display:block}.playing #menu{display:none}
+#dot{position:fixed;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px #0009;pointer-events:none}
+#pads{position:fixed;right:16px;bottom:18px;width:206px}.playing #pads{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#pads button{position:relative;overflow:hidden;background:#1d1712aa;padding:3px 6px;line-height:1.15;user-select:none;touch-action:none}#pads b{font-size:17px;display:block;white-space:nowrap}#pads span{font-size:13px}
+#pads [data-grab]::after{content:attr(data-grab);display:block;color:#1d1712;background:#ffd75e;font-weight:700;border-radius:2px}#pads [data-grab=close]::after{background:#b9a98a}#pads [data-s=contract]{background:#a5321fdd;border-color:#fff}#pads [data-s=extend]{background:#1f6b4add;border-color:#8ff0c0}#pads [data-s=aim]{border-color:#fff}#pads [data-s=loose]{opacity:.72}
+#pads [data-grab=grab]::after{background:#e8c98a}#pads [data-grab=open]::after{background:#0000;color:var(--ink);font-weight:500}#note{position:fixed;left:0;right:0;bottom:21%;text-align:center;font:400 25px "IM Fell English",Georgia,serif;text-shadow:0 1px 5px #000;pointer-events:none}
+@media(max-width:560px){#pads{bottom:26px}h1{font-size:36px}}
+#side{display:none;position:fixed;left:14px;top:14px;width:clamp(150px,30vw,420px);height:min(calc(clamp(150px,30vw,420px)*.8),40vh);box-sizing:border-box;border:1px solid rgba(20,18,14,.75);border-radius:4px;pointer-events:none;z-index:2}.playing.aside #side{display:block}
+#menu h1{font-size:2.3rem;white-space:nowrap}
+</style></head><body>
+<canvas id="scene" tabindex="0" aria-label="Game view"></canvas>
+<div id="dot" class="play"></div><div id="note" class="play" role="status"></div><div id="side"></div>
+<div id="pads" class="play"><button id="padq"><b>Left click</b><span>left arm</span></button><button id="pade"><b>Right click</b><span>right arm</span></button><button id="pada"><b>A</b><span>left foot</span></button><button id="padd"><b>D</b><span>right foot</span></button></div>
+<div id="loading"><h1>Bones and controls</h1><p>Preparing the ground.</p></div>
+<main id="menu" hidden><h1>Bones and controls</h1>
+<p id="release"></p><p>The body is the one of the bones page. The world has the obstacles of version 2. Your mouse moves the back and the neck, and you see what the head sees.</p>
+<button id="play">Start</button>
+<dl><dt><kbd>A</kbd> <kbd>D</kbd></dt><dd>left leg, right leg</dd><dt><kbd>Left</kbd> <kbd>Right</kbd></dt><dd>mouse buttons: left arm, right arm</dd><dt>Mouse</dt><dd>look</dd></dl>
+<h2>To walk</h2><p>Look at the ground ahead. Hold <kbd>A</kbd> for about half a second, release. Then the same with <kbd>D</kbd>. The feet grab the ground by themselves.</p>
+<p>To squat: look down a lot, then hold <kbd>A</kbd> and <kbd>D</kbd>. Keep holding and the legs stand up again.</p>
+<h2>Arms and legs</h2><p>Each one is open, grab or close. A tap changes it: open to grab, or to close when there is nothing to grab. Grab and close go to open.</p>
+<p>Open: hold to aim the green mark, release to move. Grab or close: hold and the limb contracts, then extends. Release to stop there.</p>
+<p>To hold something: aim at it, hold until the green hand is on it, release. Then tap to grab.</p>
+<p>A grab breaks above three quarters of the weight of the body.</p>
+<h2>Start from</h2><div id="places"></div><button id="up">Belly up</button> <button id="down">Belly down</button>
+<h2>Other keys</h2><dl><dt><kbd>V</kbd></dt><dd>small side view: right side, left side, off</dd><dt><kbd>C</kbd></dt><dd>see yourself from behind</dd><dt><kbd>T</kbd></dt><dd>slow motion</dd><dt><kbd>R</kbd></dt><dd>start again from the same place</dd><dt><kbd>P</kbd></dt><dd>copy the state: the body and the last twenty seconds, as a text to paste in the chat</dd><dt><kbd>Esc</kbd></dt><dd>this page</dd></dl>
+<h2>State</h2><p id="stated" role="status">Copy the present position as a text, or paste such a text here and load it.</p><textarea id="state" aria-label="State text" spellcheck="false"></textarea><div><button id="copy">Copy state</button> <button id="recall">Load state</button></div></main>
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script><script>release=1; document.getElementById('release').textContent='Release '+release;</script><script type="importmap">{"imports":{"./bars.js":"./bars.js?release=1","./body.js":"./body.js?release=1","./contact.js":"./contact.js?release=1","./game.js":"./game.js?release=1","./lawn.js":"./lawn.js?release=1","./obstacles.js":"./obstacles.js?release=1","./person.js":"./person.js?release=1","./pose.js":"./pose.js?release=1","./props.js":"./props.js?release=1","./record.js":"./record.js?release=1","./sky.js":"./sky.js?release=1","./soup.js":"./soup.js?release=1","./strands.js":"./strands.js?release=1","./system.js":"./system.js?release=1","./tree.js":"./tree.js?release=1","./vec.js":"./vec.js?release=1","./view.js":"./view.js?release=1"}}</script><script type="module">import './game.js';</script></body></html>

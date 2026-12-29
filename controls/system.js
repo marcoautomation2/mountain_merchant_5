@@ -1,0 +1,56 @@
+import {links,dofs as nd} from './tree.js';
+const most=800,g=9.81,above=[];
+for (const l of links){ for (let d=l.dof;d<l.dof+l.n;d++){ above[d]=l.line.filter(k=>k<d); } }
+export class System{
+  constructor(tree){
+    this.tree=tree; this.A=new Float64Array(nd*nd); this.b=new Float64Array(nd); this.y=new Float64Array(nd); this.u=new Float64Array(nd); this.jv=new Float64Array(nd*3); this.d=new Float64Array(nd); this.J=new Float64Array(most*nd);
+    for (const k of ['lo','hi','want','give','size','push','mu','s','x','grip']){ this[k]=new Float64Array(most); } this.lead=new Int32Array(most); this.free=new Int32Array(most); this.G=new Float64Array(most*(most+1)/2); this.M=new Float64Array(most*(most+1)/2);
+  }
+  begin(h,falls=true){
+    const {A,b,tree,jv:JV}=this,{V,W,C,axis,from}=tree; this.h=h; this.n=0; A.fill(0); b.fill(0);
+    for (let i=0;i<links.length;i++){
+      const o=i*3,m=tree.mass[i],I=m*links[i].gyr**2,line=links[i].line,vx=V[o],vy=V[o+1]-(falls?g*h:0),vz=V[o+2],wx=W[o],wy=W[o+1],wz=W[o+2];
+      for (let j=3;j<line.length;j++){ const e=line[j]*3,x=C[o]-from[e],y=C[o+1]-from[e+1],z=C[o+2]-from[e+2]; JV[e]=axis[e+1]*z-axis[e+2]*y; JV[e+1]=axis[e+2]*x-axis[e]*z; JV[e+2]=axis[e]*y-axis[e+1]*x; }
+      for (let j=0;j<line.length;j++){
+        const d=line[j],e=d*3; if (d<3){ A[d*nd+d]+=m; b[d]+=m*(d===0?vx:d===1?vy:vz); continue; }
+        const x=JV[e],y=JV[e+1],z=JV[e+2],ax=axis[e],ay=axis[e+1],az=axis[e+2]; b[d]+=m*(x*vx+y*vy+z*vz)+I*(ax*wx+ay*wy+az*wz); A[d*nd]+=m*x; A[d*nd+1]+=m*y; A[d*nd+2]+=m*z;
+        for (let k=3;k<=j;k++){ const q=line[k]*3; A[d*nd+line[k]]+=m*(x*JV[q]+y*JV[q+1]+z*JV[q+2])+I*(ax*axis[q]+ay*axis[q+1]+az*axis[q+2]); }
+      }
+    }
+  }
+  add(want,lo,hi,give=0,lead=-1,mu=0,start=0){ const i=this.n++; this.want[i]=want; this.lo[i]=lo; this.hi[i]=hi; this.give[i]=give; this.lead[i]=lead; this.mu[i]=mu; this.push[i]=start; this.grip[i]=0; this.J.fill(0,i*nd,i*nd+nd); return i; }
+  full(){ return this.n>most-60; }
+  lower(v,o){ const {A}=this; for (let i=nd-1;i>=0;i--){ let s=v[o+i]; if (s===0){ continue; } const a=i*nd,U=above[i]; s/=A[a+i]; v[o+i]=s; for (let k=0;k<U.length;k++){ v[o+U[k]]-=A[a+U[k]]*s; } } }
+  factor(){
+    const {A}=this,up=above;
+    for (let i=nd-1;i>=0;i--){ const a=i*nd,U=up[i],d=A[a+i]=Math.sqrt(A[a+i]); for (let k=0;k<U.length;k++){ A[a+U[k]]/=d; } for (let k=0;k<U.length;k++){ const c=A[a+U[k]],o=U[k]*nd; if (c!==0){ for (let m=0;m<=k;m++){ A[o+U[m]]-=c*A[a+U[m]]; } } } }
+  }
+  solve(){
+    const {A,b,J,y,u,n,size,push,give}=this; this.factor(); y.set(b); this.lower(y,0); this.rounds=0;
+    for (let r=0;r<n;r++){ const o=r*nd; this.lower(J,o); let z=0; for (let i=0;i<nd;i++){ z+=J[o+i]*J[o+i]; } size[r]=give[r]+z; } this.G.fill(NaN,0,n*(n+1)/2);
+    for (let r=0;r<n;r++){ this.apply(r,push[r]); }
+    for (let pass=0;pass<2;pass++){ this.cones(); this.settle(); }
+    for (let i=0;i<nd;i++){ let s=y[i]; const a=i*nd,U=above[i]; for (let k=0;k<U.length;k++){ s-=A[a+U[k]]*u[U[k]]; } u[i]=s/A[a+i]; }
+    return u;
+  }
+  apply(r,q){ if (q===0){ return; } const {J,y}=this,o=r*nd; for (let i=0;i<nd;i++){ y[i]+=J[o+i]*q; } }
+  need(r){ const {J,y}=this,o=r*nd; let v=this.want[r]-this.give[r]*this.push[r]; for (let i=0;i<nd;i++){ v-=J[o+i]*y[i]; } return v; }
+  worth(){ const {J,d,n,push,give}=this; let w=0; d.fill(0); for (let r=0;r<n;r++){ const p=push[r]; if (p!==0){ w+=give[r]*p*p/2-this.need(r)*p-give[r]*p*p; for (let i=0;i<nd;i++){ d[i]+=J[r*nd+i]*p; } } } for (let i=0;i<nd;i++){ w-=d[i]*d[i]/2; } return w; }
+  cones(){ const {n,lead,mu,push,lo,hi,grip}=this; for (let r=0;r<n;r++){ if (lead[r]>=0){ const c=mu[r]*(push[lead[r]]+grip[lead[r]]),p=push[r],q=p>c?c:p<-c?-c:p; hi[r]=c; lo[r]=-c; push[r]=q; this.apply(r,q-p); } } if (this.worth()>0){ for (let r=0;r<n;r++){ this.apply(r,-push[r]); push[r]=0; } } }
+  settle(){
+    const {n,push,lo,hi,size}=this; for (let it=0;it<100;it++){
+      this.rounds++; let off=0; for (let r=0;r<n;r++){ if (size[r]<1e-12){ continue; } const p=push[r],q=Math.min(hi[r],Math.max(lo[r],p+this.need(r)/size[r])),s=q-p; if (s!==0){ push[r]=q; this.apply(r,s); off=Math.max(off,s*s*size[r]); } }
+      if (off<1e-9){ return; } this.leap(); this.leaps=(this.leaps||0)+1;
+    }
+  }
+  leap(){
+    const {n,J,G,M,free,x,push,lo,hi,give,size}=this; let m=0; for (let r=0;r<n;r++){ if (push[r]>lo[r] && push[r]<hi[r] && size[r]>1e-12){ free[m++]=r; } }
+    while (m>0){
+      for (let i=0,a=0;i<m;i++){ const r=free[i],e=r*(r+1)/2; let v=this.need(r); for (let j=0,b=0;j<=i;j++){ let t=G[e+free[j]]; if (t!==t){ t=0; for (let k=0,o=r*nd,q=free[j]*nd;k<nd;k++){ t+=J[o+k]*J[q+k]; } G[e+free[j]]=t; } if (i===j){ t+=give[r]+size[r]*1e-6; } for (let k=0;k<j;k++){ t-=M[a+k]*M[b+k]; } if (i===j){ M[a+i]=Math.sqrt(Math.max(t,size[r]*1e-9)); } else { M[a+j]=t/M[b+j]; v-=M[a+j]*x[j]; } b+=j+1; } x[i]=v/M[a+i]; a+=i+1; }
+      for (let i=m-1,a=m*(m-1)/2;i>=0;i--){ const q=x[i]/=M[a+i]; for (let k=0;k<i;k++){ x[k]-=M[a+k]*q; } a-=i; }
+      let k=1; for (let i=0;i<m;i++){ const r=free[i],q=push[r]+x[i]; if (q>hi[r]){ k=Math.min(k,(hi[r]-push[r])/x[i]); } else if (q<lo[r]){ k=Math.min(k,(lo[r]-push[r])/x[i]); } }
+      let left=0; for (let i=0;i<m;i++){ const r=free[i],to=push[r]+x[i]*k,e=1e-9*(1+Math.abs(to)),q=k<1&&to>=hi[r]-e&&x[i]>0?hi[r]:k<1&&to<=lo[r]+e&&x[i]<0?lo[r]:to; this.apply(r,q-push[r]); push[r]=q; if (q>lo[r] && q<hi[r]){ free[left++]=r; } }
+      if (k===1 || left===m){ return; } m=left;
+    }
+  }
+}
