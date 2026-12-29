@@ -1,15 +1,16 @@
 # Looking and arms
 
 The body of the bones page, belly up, in the world with the obstacles.
-The mouse bends the spine and the neck.
+The mouse bends the spine and the neck, then folds the hips.
 The head carries the camera.
 The two mouse buttons are the two arms.
 The legs are relaxed.
 
 ## Bars
 
-Every bar has a favorite angle and a strength.
+Every joint has a favorite angle and a strength, in Nm.
 The strength is the same at any distance from the favorite angle.
+All the bars of one joint together never turn the joint with more than its strength.
 It fades only in the last 4 mm of the length of the bar, so the bar stops without overshooting.
 
 A bar does one of three things:
@@ -17,7 +18,19 @@ A bar does one of three things:
 - change the favorite angle over time;
 - relax: the strength fades and the favorite angle follows the real angle.
 
+The strengths come from what a fit man can do:
+- shoulder and elbow 73 Nm: he holds 10 kg with a straight arm;
+- wrist and fingers 16 Nm: he hangs from his hands with a 15 kg backpack;
+- hip and knee 150 Nm: he barely stands up on one leg;
+- spine 176 Nm and neck 50 Nm: measured values.
+
+The whole body together never uses more than 390 Nm: hip, knee and ankle of one leg.
+The pieces of the belly and of the ribs count once, because one long muscle moves them.
+The pieces of the neck count once too.
+
 The mouse changes the favorite angles of the spine.
+When the spine is fully bent forward, more movement down folds the hips and keeps the knees as they are.
+More movement up first straightens the spine, then opens the hips.
 The spine relaxes when the mouse is still for half a second.
 
 The favorite angle never gets far from the real angle: when the ground stops the spine, the rest of the mouse movement is lost.
@@ -31,7 +44,8 @@ A tap changes grab and close to open.
 Holding the button of an open arm shows the green mark.
 The release moves the arm: the favorite angles go from the present shape to a shape with the hand on the mark.
 The way passes through a middle shape when the direct way is not free.
-The armpit way is for a hand that must pass from the feet side to the head side with the floor in front: elbow out, the hand turns under the armpit, then the arm extends.
+The armpit way is one of them: elbow out, the hand turns under the armpit, then the arm extends.
+All the ways are judged the same, floor included, and the first free one is used, or the one with the most room.
 A way is judged between its two ends: what the hand touches at the start and at the end does not count.
 The favorite angles wait for the real arm.
 The arm keeps its shape for 1.5 seconds, then the shoulder relaxes, and 0.2 seconds later the elbow.
