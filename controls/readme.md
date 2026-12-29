@@ -1,6 +1,7 @@
 # Looking, arms and legs
 
-The body of the folder `body`, the same as in the bones page with all the joints loose, belly up, in the world with the obstacles.
+The body of the folder `body`, the same as in the bones page with all the joints loose, in the world with the obstacles.
+The game starts standing, with both feet in grab, and with the abs and the knees tense as after standing up with the mouse.
 The mouse bends the spine and the neck, then folds the hips.
 The head carries the camera.
 The two mouse buttons are the two arms.
@@ -55,8 +56,8 @@ The spine relaxes when the mouse is still for half a second.
 The head adjusts itself, using only the neck.
 The 'head line' goes from the tip of the chin to the point where the forehead meets the hair: it is vertical when a standing person looks straight ahead.
 The 'uprightness' is the sine of the angle between the head line and the ground: 1 for a vertical head line, 0 for a horizontal or upside down one.
-- While the mouse moves, the head levels the ears, by at most 2 times the mouse movement times the uprightness. The view direction does not change.
-- When the chest turns without the mouse, the head line goes toward vertical, by at most the turn of the chest times the uprightness. The adjustment fades as the spine relaxes.
+- While the mouse moves, the head levels the ears, by at most 4 times the mouse movement times the uprightness. The view direction does not change.
+- When the chest turns without the mouse, the head line goes toward vertical, by at most 2 times the turn of the chest times the uprightness. The adjustment fades as the spine relaxes.
 
 The mouse moves the favorite angles, and the body never moves them back while the look is in use.
 A favorite angle does not go further than 0.15 radians from the real angle: the rest of the mouse movement is lost.
@@ -68,6 +69,7 @@ A tap changes open to grab, or to close when the hand finds nothing to grab.
 A tap changes grab and close to open.
 
 Holding the button of an open arm for more than 0.18 seconds, longer than a tap, shows the green mark.
+The green mark of a hand moves along the line from the hand to the looked point. When the looked point is out of reach, the line goes to the last point of the aim line that the arm can reach.
 The green mark starts at that moment, 55 cm behind the hand, or nearer when the arm can not reach that far back.
 The green mark moves at 1.1 meters per second: it needs 0.5 seconds to come over the hand.
 The green mark stays visible after the release, until the hand arrives or relaxes.
@@ -113,6 +115,7 @@ In 2 seconds, starting slowly, the sole becomes flat on the ground and the knee 
 Every step of the simulation moves the shin a little toward that place and nails it there.
 The only movement left is a turn around the vertical line through the ankle. The friction of the sole brakes that turn.
 The nails use no strength of the body.
+The speed of a nailed shin is decided once per step of the simulation.
 No force opens a foot in grab: only a tap, or a step, opens it.
 If the body can not follow, that small move is refused: the shin stays nailed where it is, and the next step tries again, slowly.
 Nothing else keeps the balance.

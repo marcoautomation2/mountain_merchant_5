@@ -3,7 +3,7 @@ import {Record,read,show,rate} from './record.js';
 import {Person} from './person.js';
 import {View} from './view.js';
 const $=id=>document.getElementById(id),canvas=$('scene'),view=new View(canvas),world=makeSky(),buttons={0:0,2:1},legs={KeyA:2,KeyD:3},pads=['padq','pade','pada','padd'].map($);
-let place=world.places[0],pose='Belly up',playing=false,slow=1,note='',till=0,locked=false,refused=!canvas.requestPointerLock,last=0,left=0,finger=null;
+let place=world.places[0],pose='Upright',playing=false,slow=1,note='',till=0,locked=false,refused=!canvas.requestPointerLock,last=0,left=0,finger=null;
 const b=new Person(world.soup),lie=p=>{ const g=world.soup.ray([p.p[0],p.p[1]+1,p.p[2]],[0,-1,0],4); b.start(pose,g.p,p.yaw); }; lie(place); const record=new Record(b),say=t=>{ note=t; till=performance.now()+3000; };
 const capture=()=>{ canvas.requestPointerLock?.()?.catch?.(()=>{ refused=true; }); };
 const play=()=>{ playing=true; document.body.classList.add('playing'); canvas.focus(); capture(); };

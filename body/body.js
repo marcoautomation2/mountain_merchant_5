@@ -61,7 +61,7 @@ export class Body{
   firm(leg,go,stay){ const {sys}=this,r=sys.add(0,-Infinity,Infinity); sys.firm.push({r,leg,go,stay}); return r*dofs; }
   freeze(h){
     const {tree:T,sys}=this,axes=[[1,0,0],up,[0,0,1]],spin=(o,i,n)=>{ for (const d of links[i].line){ if (d>2){ sys.J[o+d]=dot([T.axis[d*3],T.axis[d*3+1],T.axis[d*3+2]],n); } } };
-    this.frozen.forEach(({i,at,next},leg)=>{ const stay=this.off(i,at),go=next&&this.off(i,next),low=at.turns[0][0]; stay.forEach((x,a)=>{ const m=a<3?0.02:0.05,o=this.firm(leg,go?go[a]/h:null,clamp(x/this.H,-m,m)); if (a<3){ T.linear(sys.J,o,i,...T.joint(low),...axes[a],1); } else if (a<5){ spin(o,i,axes[(a-3)*2]); } else { sys.J[o+links[at.turns[a-5][0]].dof]=1; } }); const most=tune.ground*weight*wide*this.H; spin(sys.add(0,-most,most)*dofs,i,up); });
+    this.frozen.forEach(({i,at,next},leg)=>{ const stay=this.off(i,at),go=next&&(this.speeds[leg]??=this.off(i,next).map(x=>x/h)),low=at.turns[0][0]; stay.forEach((x,a)=>{ const m=a<3?0.02:0.05,o=this.firm(leg,go?go[a]:null,clamp(x/this.H,-m,m)); if (a<3){ T.linear(sys.J,o,i,...T.joint(low),...axes[a],1); } else if (a<5){ spin(o,i,axes[(a-3)*2]); } else { sys.J[o+links[at.turns[a-5][0]].dof]=1; } }); const most=tune.ground*weight*wide*this.H; spin(sys.add(0,-most,most)*dofs,i,up); });
     joints.forEach(j=>{ if (j.kind==='pair'){ const l=links[j.low],p=l.parent,o=this.firm(-1,null,clamp((T.angle[p]-T.angle[j.low])*0.3/this.H,-0.05,0.05)); sys.J[o+l.dof]=1; sys.J[o+links[p].dof]=-1; } });
   }
   forces(h){ links.forEach(l=>{ for (let d=l.free?dofs:l.dof;d<l.dof+l.n;d++){ this.sys.A[d*dofs+d]+=h*(l.ball?tune.ball:tune.hinge)*Math.min(1,l.mass/2); } }); }
@@ -84,7 +84,7 @@ export class Body{
     } return t;
   }
   step(H){
-    const {tree:T,sys,warm}=this; let left=H; this.H=H; this.hits=0; this.cut=0;
+    const {tree:T,sys,warm}=this; let left=H; this.H=H; this.hits=0; this.cut=0; this.speeds=[];
     while (left>1e-9){
       if (this.hits++>=60){ this.cut=left/H; T.V.fill(0); T.W.fill(0); break; }
       const h=left,first=this.hits===1; sys.begin(h,first&&this.heavy); if (first){ this.forces(h); } this.bars(h); const list=this.contacts(h); this.rows=sys.n; const u=this.answer();
