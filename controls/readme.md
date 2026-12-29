@@ -22,7 +22,8 @@ A bar does one of three things:
 The strengths come from what a fit man can do:
 - shoulder and elbow 73 Nm: he holds 10 kg with a straight arm;
 - wrist and fingers 16 Nm: he hangs from his hands with a 15 kg backpack;
-- hip and knee 150 Nm: he barely stands up on one leg;
+- hip 150 Nm;
+- knee 300 Nm: looking down lifts him from sitting to straight legs;
 - ankle 150 Nm forward, 35 Nm sideways, toes 16 Nm;
 - spine 176 Nm and neck 50 Nm: measured values.
 
@@ -30,7 +31,7 @@ The weights of the body are those measured on men: each thigh 14.2 percent of th
 Each boot adds 1.5 kg.
 Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC9602786/table/healthcare-10-02054-t005
 
-The whole body together never uses more than 800 Nm: with less, he does not get up from a deep squat.
+The whole body together never uses more than 1300 Nm: both knees, both hips and the trunk can push together.
 The pieces of the belly and of the ribs count once, because one long muscle moves them.
 The pieces of the neck count once too.
 
@@ -39,7 +40,7 @@ The pieces of the spine share each turn: 80% for the neck, 20% for the trunk. Wh
 A turn to one side turns the trunk and leans the trunk to that side: looking left stretches the right abs.
 A movement to the side does not change how much the spine bends forward, and a movement up or down does not change how much the spine turns to the side.
 What the spine can not do, the abs do: they turn the pelvis over both thighs, with 176 Nm for each hip, in the direction of the look.
-What the abs can not do, the knees do: they open, with 150 Nm each, and stay tense while the look asks for it.
+What the abs can not do, the knees do: they open, with 300 Nm each, up to straight legs, and stay tense while the look asks for it.
 While a leg is not relaxed, the leg keeps its own shape, and the look adds its turn to that shape.
 A movement in the opposite direction relaxes the knees first, then the abs, then moves the spine.
 The spine relaxes when the mouse is still for half a second.

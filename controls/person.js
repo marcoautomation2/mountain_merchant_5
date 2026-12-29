@@ -6,7 +6,7 @@ import {Angles,tune} from './angles.js';
 import * as armKit from './arm.js';
 import * as legKit from './leg.js';
 import {Planner,put,kit} from './plan.js';
-export const rules={effort:0.5,neck:0.78,share:0.8,lead:0.15,rest:0.5,sink:4,fade:1.2,wake:6,trunk:176,throat:50,leg:150,arm:73,tap:0.18,back:0.55,mark:1.1,far:20,strong:0.75,relax:1.5,elbow_late:0.2,aside:0.2,reach:0.6,soft:3e-4,cord:120000,deep:0.03,tight:0.003,damp:3000,renew:8,palm:16,fingers:16,thumb:16,stall:0.4,foot:35,toes:16,hip_late:0.6,stride:0.15,sag:0.03,step:0.11,steep:0.77};
+export const rules={effort:0.5,neck:0.78,share:0.8,lead:0.15,rest:0.5,sink:4,fade:1.2,wake:6,trunk:176,throat:50,leg:150,knee:300,arm:73,tap:0.18,back:0.55,mark:1.1,far:20,strong:0.75,relax:1.5,elbow_late:0.2,aside:0.2,reach:0.6,soft:3e-4,cord:120000,deep:0.03,tight:0.003,damp:3000,renew:8,palm:16,fingers:16,thumb:16,stall:0.4,foot:35,toes:16,hip_late:0.6,stride:0.15,sag:0.03,step:0.11,steep:0.77};
 export const names=['left hand','right hand','left foot','right foot'];
 const heavy=links.reduce((s,l)=>s+l.mass,0)*9.81,chest=part['ribs 3'],at=n=>joints.findIndex(j=>j.name===n);
 const spine=joints.map((j,i)=>[j,i]).filter(([j])=>j.kind==='ball'&&/belly|ribs|neck|head/.test(j.name)).map(([j,i])=>({j,i,neck:/neck|head/.test(j.name)}));
@@ -44,7 +44,7 @@ export class Person extends Angles{
   fold(l,e){ const now=this.shape(l.shoulder),s=k=>quat.mul(quat.exp(...mul(e,-k)),now); return s(most(k=>this.fits(l.shoulder,s(k),1e-3))); }
   bend(){ this.leaning(this.lean).forEach(([i,j,v],n)=>{ const s=k=>quat.exp(...mul(add(this.curl[n],v),k)); this.favorite[i]=s(most(k=>this.fits(j,s(k),1e-3))); }); }
   hips(){
-    for (const l of this.legs()){ const k=l.bars.knee; if (l.open!==null&&!l.path&&!l.pull&&l.open<this.favorite[k]){ this.favorite[k]=l.open; if (this.strength[k]===0){ this.strength[k]=rules.leg*this.tense; } } }
+    for (const l of this.legs()){ const k=l.bars.knee; if (l.open!==null&&!l.path&&!l.pull&&l.open<this.favorite[k]){ this.favorite[k]=l.open; if (this.strength[k]===0){ this.strength[k]=rules.knee*this.tense; } } }
     for (const l of this.legs()){ const i=l.bars.hip,limp=this.strength[i]===0,far=l.abs?dot(this.left(l,l.own),l.abs.n):0; this.only[i]=null; this.favorite[i]=l.own; if (far<=0){ continue; } this.favorite[i]=quat.mul(quat.exp(...mul(l.abs.n,-far)),l.own); if (limp){ this.strength[i]=rules.trunk*this.tense; this.only[i]=this.tree.dir(0,l.abs.n); } }
   }
   look1(H){

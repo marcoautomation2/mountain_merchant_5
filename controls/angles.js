@@ -1,7 +1,7 @@
 import {dot,len,mul} from '../body/vec.js';
 import {links,quat,dofs} from '../body/tree.js';
 import {Body,joints} from '../body/body.js';
-export const tune={pace:3,all:800,give:0.02,ease:0.2};
+export const tune={pace:3,all:1300,give:0.02,ease:0.2};
 export class Angles extends Body{
   constructor(soup){ super(soup); for (const k of ['favorite','only','flow','was']){ this[k]=joints.map(()=>null); } this.strength=joints.map(()=>0); }
   pose(...at){ super.pose(...at); this.favorite=joints.map(j=>this.shape(j)); }
