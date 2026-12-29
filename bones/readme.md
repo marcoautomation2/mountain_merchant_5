@@ -41,7 +41,7 @@ A bar is not solid.
 - A bar from the pelvis to each thigh stops the thigh at 120 degrees from hanging down, in every direction. To go higher, the spine has to bend. Both bars start straight below the hip, so the higher the leg, the longer the bar.
 - The whole spine, from the pelvis to the chest, bends at most about 90 degrees forward and twists at most about 60. The head turns at most about 125 degrees from the pelvis.
 - A bar from the pelvis to the inner side of each thigh stops the leg at about 55 degrees to its side.
-- A bar between the knees keeps them at most 82 cm apart. It stops straight legs at 80 degrees from each other.
+- A bar between the knees keeps them at most 91 cm apart. It stops straight legs at 80 degrees from each other.
 
 A joint is flat when its bars can not turn it in some direction. Then the same lengths fit two shapes.
 In the whole range that the lengths allow, no joint is ever flat: this is proved with a grid of all the rotations and a bound on the change between the points of the grid.
