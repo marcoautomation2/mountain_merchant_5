@@ -90,8 +90,6 @@ While looking down, holding the key of a leg in grab or close contracts the leg,
 The contraction ends when the leg makes no progress for 0.4 seconds.
 
 The ankle of a foot in grab turns the shin upright: this keeps the knee up.
-With two, above the middle of the two.
-A foot that arrived at its mark counts too.
 Nothing else keeps the balance.
 
 When a leg contracts, the knee goes to the chest. When it extends, the thigh goes in line with the trunk.
