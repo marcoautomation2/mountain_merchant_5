@@ -83,9 +83,17 @@ The contraction ends when the leg makes no progress for 0.4 seconds.
 
 The ankles of the feet in grab keep the center of the weight between those feet.
 When an ankle is at the end of its range, the hips lean the trunk.
-The hips move the weight sideways.
+While he stands and looks ahead, the pelvis has a wanted place: upright, and moved toward the feet that hold.
+Both legs take the shape that puts the pelvis there, with every sole on the slope of its own ground.
+The heel of the foot that leaves rises as much as that shape needs.
+The pelvis goes down up to 5 cm when the moving foot needs it to reach the ground.
+When the weight is far from the feet, the ankle of a foot in grab keeps the knee up.
 In a squat the lower leg gets longer and the other one shorter, to keep the weight in the middle.
 A foot on the ground starts a step when the weight is over the other foot, or after 1.2 seconds.
+It keeps standing until the other foot holds.
+
+A leg in close brings the knee to the chest when it contracts.
+A tap closes the foot when the sole can not reach the ground.
 
 An open leg relaxes 1.5 seconds after its movement: first the knee, then the hip.
 
