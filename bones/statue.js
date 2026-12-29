@@ -1,7 +1,7 @@
 import {sub,mul,dot,len,dist,norm,clamp,up} from '../body/vec.js';
 import {Tree,links,part,quat,dofs} from '../body/tree.js';
 import {Body,joints,ties,poses,span} from '../body/body.js';
-const tune={force:6000,speed:0.4,turn:1.5,pull:300};
+const tune={force:6000,speed:0.4,turn:1.5,pull:1600};
 export class Statue extends Body{
   constructor(soup){ super(soup); Object.assign(this,{drag:null,pin:null,full:true,frozen:[]}); this.goals=joints.map(()=>null); }
   pose(...at){
