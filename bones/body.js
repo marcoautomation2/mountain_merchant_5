@@ -6,7 +6,6 @@ import {System} from './system.js';
 import {height} from './field.js';
 export const tune={ground:0.7,bone:0.2,ball:0.4,hinge:0.15,force:6000,speed:0.4,turn:1.5,pull:300,near:0.004,margin:0.003,ahead:1.2};
 const skin=0.002;
-export const tendons=['left ','right '].flatMap((n,i)=>{ const s=i?1:-1,t=part[n+'thigh'],k=part[n+'knee']; return [[[s*0.11,0.05,-0.06],[0,-0.41,-0.05],0.04,0,2.27],[[s*0.06,-0.04,0.05],[0,-0.41,0.04],-0.03,1.4,0]].map(([a,b,arm,hip,knee])=>({a,b,arm,thigh:t,knee:k,most:dist(a,add([s*0.11,0,0],quat.turn(quat.exp(hip,0,0),b)))+arm*knee})); });
 const spot=(j,s,b)=>{ const l=links[j.low]; if (j.kind==='ball'){ return add(l.at,quat.turn(s,b)); } const q=quat.exp(...mul(l.hinge,s)),p=add(l.at,quat.turn(q,b)); return j.kind==='hinge'?p:add(links[j.low-1].at,quat.turn(q,p)); };
 const span=(j,s,b)=>dist(b.a,spot(j,s,b.b));
 const folds=[['left elbow',2],['right elbow',2],['left knee',0],['right knee',0]].map(([name,k])=>{ const low=part[name]+1,j={name,low,top:low-2,kind:'pair'},b=k?{a:[0,-0.19,-0.035],b:[0,-0.08,-0.035]}:{a:[0,-0.29,0.04],b:[0,-0.1,0.04]},x=links[low].range.map(s=>span(j,s,b)); return {...j,bars:[{...b,least:Math.min(...x),most:Math.max(...x)}]}; });
@@ -52,7 +51,6 @@ export class Body{
     warm.clear(); return list;
   }
   pull(r,c,n){ const {tree:T,sys}=this,o=r*dofs; T.linear(sys.J,o,caps[c.cap].link,c.px,c.py,c.pz,...n,1); if (c.kind){ T.linear(sys.J,o,caps[c.other].link,c.px,c.py,c.pz,...n,-1); } }
-  long(t){ const T=this.tree; return dist(T.at(0,t.a),T.at(t.thigh,t.b))+t.arm*(T.angle[t.knee]+T.angle[t.knee+1]); }
   shape(j){ return j.kind==='ball'?this.tree.rel[j.low].slice():this.tree.angle[j.low]; }
   fits(j,s,slack=1e-6){ return j.bars.every(b=>{ const l=span(j,s,b); return l>b.least-slack&&l<b.most+slack; }); }
   ask(i,goal){ const j=joints[i],ball=j.kind==='ball',from=this.goals[i]??this.shape(j),v=ball?quat.log(quat.mul(quat.back(from),goal)):goal-from,at=k=>ball?quat.mul(from,quat.exp(...mul(v,k))):from+v*k; let k=1; while (k>0.01 && !this.fits(j,at(k))){ k-=0.02; } this.goals[i]=k>0.01?at(k):from; return k===1; }
@@ -68,7 +66,6 @@ export class Body{
   aim(H){ this.steps=joints.map((j,i)=>{ const goal=this.goals[i],now=this.shape(j); if (goal===null){ return null; } let s; if (j.kind==='ball'){ const v=quat.log(quat.mul(quat.back(now),goal)),l=len(v); s=l<tune.turn*H?goal:quat.mul(now,quat.exp(...mul(v,tune.turn*H/l))); } else { s=now+clamp(goal-now,-tune.turn*H/(j.kind==='pair'?2:1),tune.turn*H/(j.kind==='pair'?2:1)); } return j.bars.map(b=>span(j,s,b)); }); }
   bars(h){
     this.bonds=[]; const {tree:T,sys}=this,had=this.kept,now=this.kept=new Map(),row=(key,want,lo,hi,give)=>{ const q=sys.add(want,lo,hi,give,-1,0,had.get(key)||0); now.set(key,q); return q*dofs; };
-    tendons.forEach((t,j)=>{ const gap=t.most-this.long(t); if (gap<0.03){ const o=row(j,Math.min(0,-gap/h),0,1e9,1e-6),p=T.at(0,t.a),q=T.at(t.thigh,t.b),n=norm(sub(q,p)); T.linear(sys.J,o,t.thigh,...q,...n,-1); T.linear(sys.J,o,0,...p,...n,1); sys.J[o+links[t.knee].dof]-=t.arm; sys.J[o+links[t.knee+1].dof]-=t.arm; } });
     joints.forEach((j,i)=>{
       const id=100+i*100,l=links[j.low],p=l.parent,W=T.W; if (j.kind==='pair'){ const o=row(id+99,(T.angle[p]-T.angle[j.low])*0.3/h,-1e9,1e9,1e-6); sys.J[o+l.dof]=1; sys.J[o+links[p].dof]=-1; }
       const spin=len([0,1,2].map(k=>W[j.low*3+k]-W[j.top*3+k])),all=j.bars.map((b,k)=>{ const x=T.at(j.top,b.a),y=T.at(j.low,b.b),d=sub(y,x),long=len(d); return {b,k,x,y,n:mul(d,1/long),long}; }),put=(o,q,s)=>{ T.linear(sys.J,o,j.low,...q.y,...q.n,s); T.linear(sys.J,o,j.top,...q.x,...q.n,-s); };

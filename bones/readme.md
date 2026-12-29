@@ -1,6 +1,6 @@
 # Only the bones
 
-The body: bones, joints, muscles as bars, tendons, weight, touch and friction.
+The body: bones, joints, muscles as bars, weight, touch and friction.
 
 See: https://marcoautomation2.github.io/mountain_merchant_5/bones/
 
@@ -26,7 +26,6 @@ A position with a joint that no bar lengths allow is refused, and the page names
 - A shoulder blade turns forward up to 35 degrees, and not backward.
 - The elbow and the knee are short bones with a hinge at each end. Each hinge does half of the fold.
 - The foot and the toes are two triangles. The hinge between them is along the side that they share.
-- Each thigh has two tendons. They go from the pelvis to the knee.
 
 ## Bars
 
