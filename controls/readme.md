@@ -39,8 +39,9 @@ The pieces of the spine share each turn: 80% for the neck, 20% for the trunk. Wh
 A turn to one side turns the trunk and leans the trunk to that side: looking left stretches the right abs.
 A movement to the side does not change how much the spine bends forward, and a movement up or down does not change how much the spine turns to the side.
 What the spine can not do, the abs do: they turn the pelvis over both thighs, with 176 Nm for each hip, in the direction of the look.
+What the abs can not do, the knees do: they open, with 150 Nm each, and stay tense while the look asks for it.
 While a leg is not relaxed, the leg keeps its own shape, and the look adds its turn to that shape.
-A movement in the opposite direction relaxes the abs first, then moves the spine.
+A movement in the opposite direction relaxes the knees first, then the abs, then moves the spine.
 The spine relaxes when the mouse is still for half a second.
 
 The favorite angle never gets far from the real angle: when the ground stops the spine, the rest of the mouse movement is lost.
