@@ -1,14 +1,29 @@
-# Bones and controls
+# Looking around
 
-The body of the `bones` page, commanded with the mouse and four buttons, in the world of version 2.
+The body of the bones page, belly up, in the world with the obstacles.
+The mouse bends the spine and the neck.
+The head carries the camera.
 
-Play: https://marcoautomation2.github.io/mountain_merchant_5/controls/
+## Bars
 
-- `A` and `D`: left leg and right leg. Left and right mouse button: left arm and right arm.
-- Every limb is open, grab or close. A tap changes the mode. A press moves the limb.
-- `V` side view, `C` view from behind, `T` slow motion, `R` start again, `P` copy the state.
+Every bar has a favorite angle and a strength.
+The strength is the same at any distance from the favorite angle.
+It fades only in the last 4 mm of the length of the bar, so the bar stops without overshooting.
 
-`person.js` turns the commands into one pose of the whole body for every frame.
-`pose.js` finds that pose: the grabs stay where they are, the weight goes where the balance needs it, the head looks where the mouse asks.
-`body.js` moves the bones to that pose with bars that grow and shrink.
-`strands.js` moves the ropes. A held rope only limits how far the hand goes from the ends of the rope.
+A bar does one of three things:
+- keep the favorite angle;
+- change the favorite angle over time;
+- relax: the strength fades and the favorite angle follows the real angle.
+
+The mouse changes the favorite angles of the spine.
+The spine relaxes when the mouse is still for half a second.
+Arms and legs are always relaxed.
+
+The favorite angle never gets far from the real angle: when the ground stops the spine, the rest of the mouse movement is lost.
+
+## Files
+
+- `body.js`: the bars and the movement from touch to touch.
+- `person.js`: from the mouse to the favorite angles of the spine.
+- `bars.js`, `tree.js`: the bones and the shortest and longest length of each bar.
+- `record.js`: the copied state.

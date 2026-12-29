@@ -40,7 +40,7 @@ export class System{
   settle(){
     const {n,push,lo,hi,size}=this; for (let it=0;it<100;it++){
       this.rounds++; let off=0; for (let r=0;r<n;r++){ if (size[r]<1e-12){ continue; } const p=push[r],q=Math.min(hi[r],Math.max(lo[r],p+this.need(r)/size[r])),s=q-p; if (s!==0){ push[r]=q; this.apply(r,s); off=Math.max(off,s*s*size[r]); } }
-      if (off<1e-9){ return; } this.leap(); this.leaps=(this.leaps||0)+1;
+      if (off<1e-9){ return; } this.leap();
     }
   }
   leap(){
