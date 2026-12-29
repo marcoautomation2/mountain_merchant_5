@@ -5,7 +5,7 @@ import * as armKit from './arm.js';
 import * as legKit from './leg.js';
 import {Planner,put,kit} from './plan.js';
 const {facing}=armKit;
-export const rules={effort:0.5,neck:0.78,share:0.8,lead:0.15,rest:0.5,sink:4,fade:1.2,wake:6,trunk:176,throat:50,leg:150,arm:73,tap:0.18,back:0.55,mark:2.2,far:20,strong:0.75,relax:1.5,elbow_late:0.2,aside:0.2,reach:0.6,soft:3e-4,cord:120000,deep:0.03,tight:0.003,damp:3000,renew:8,palm:16,fingers:16,thumb:16,stall:0.4,foot:35,toes:16,hip_late:0.6,stride:0.15,sag:0.03,step:0.11,steep:0.77};
+export const rules={effort:0.5,neck:0.78,share:0.8,lead:0.15,rest:0.5,sink:4,fade:1.2,wake:6,trunk:176,throat:50,leg:150,arm:73,tap:0.18,back:0.55,mark:1.1,far:20,strong:0.75,relax:1.5,elbow_late:0.2,aside:0.2,reach:0.6,soft:3e-4,cord:120000,deep:0.03,tight:0.003,damp:3000,renew:8,palm:16,fingers:16,thumb:16,stall:0.4,foot:35,toes:16,hip_late:0.6,stride:0.15,sag:0.03,step:0.11,steep:0.77};
 export const names=['left hand','right hand','left foot','right foot'];
 const heavy=links.reduce((s,l)=>s+l.mass,0)*9.81,chest=part['ribs 3'],at=n=>joints.findIndex(j=>j.name===n);
 const spine=joints.map((j,i)=>[j,i]).filter(([j])=>j.kind==='ball'&&/belly|ribs|neck|head/.test(j.name)).map(([j,i])=>({j,i,neck:/neck|head/.test(j.name)}));
@@ -89,7 +89,7 @@ export class Person extends Body{
     if (!l.arm&&this.held(l)){ this.shin(l); }
   }
   follow(l,H){
-    const g=l.path; g.u+=H/g.time; if (g.lean){ const s=smooth(0,1,g.u); this.lean=mad(this.lean,sub(g.lean,g.old),s-g.done); g.done=s; } g.off||=!this.touching(l); if (g.u<1){ l.since=this.t; } if (!g.stop){ const goal=this.inside(l,g.to),q=[0,-1,1].map(k=>{ const w=g.w+k*tune.pace*H,s=kit(l).solve(l,goal,w,g.b); return {w,s,c:s.miss*20+s.twist}; }).reduce((a,b)=>b.c<a.c-1e-3?b:a); g.w=q.w; g.s=q.s; } this.wish(l,this.along(g,l,g.s)); if (l.arm){ this.favorite[l.bars.fingers]=g.to?.cord?1.2:0.05; this.favorite[l.bars.thumb]=g.to?.cord?0.6:0; } else { this.favorite[l.bars.toes]=0; } if (this.t-l.since>rules.relax){ l.path=null; }
+    const g=l.path; g.u+=H/g.time; if (g.lean){ const s=smooth(0,1,g.u); this.lean=mad(this.lean,sub(g.lean,g.old),s-g.done); g.done=s; } g.off||=!this.touching(l); if (g.u<1){ l.since=this.t; } if (!g.stop){ const goal=this.inside(l,g.to),q=[0,-1,1].map(k=>{ const w=g.w+k*tune.pace*H,s=kit(l).solve(l,goal,w,g.b); return {w,s,c:s.miss*20+s.twist}; }).reduce((a,b)=>b.c<a.c-1e-3?b:a); g.w=q.w; g.s=q.s; } this.wish(l,this.along(g,l,g.s)); if (l.arm){ this.favorite[l.bars.fingers]=g.to?.cord?1.2:0.05; this.favorite[l.bars.thumb]=g.to?.cord?0.6:0; } else { this.favorite[l.bars.toes]=0; } g.there||=!!g.to&&dist(this.tree.at(l.end,l.mid),g.to.p)<0.02; if (this.t-l.since>rules.relax){ l.path=null; }
   }
   shin(l){ const T=this.tree,f=norm(onPlane(T.dir(l.end,[0,0,-1]),up)),r=cross(f,up),shin=norm(sub(T.joint(l.root+2),T.joint(l.end-1))),put=(k,i,x)=>{ const [a,b]=links[i].range; this.favorite[l.bars[k]]=clamp(T.angle[i]+x,a+0.03,b-0.03); this.was[l.bars[k]]=null; }; put('ankle',l.end-1,-Math.asin(clamp(dot(shin,f),-1,1))); put('foot',l.end,l.s*Math.asin(clamp(dot(shin,r),-1,1))); }
   bow(l,H,most,least){ const T=this.tree,a=(T.angle[l.root+1]+T.angle[l.root+2])/2,g=l.pull,lead=rules.lead/2; g.a=clamp(g.a-g.way*tune.pace/2*H,Math.max(least,a-lead),Math.min(most,a+lead)); if (g.way<0){ if (a>(g.best??-9)+0.02){ g.best=a; g.stall=0; } else { g.stall+=H; } if (g.stall>rules.stall){ g.way=1; } } return g.a; }
