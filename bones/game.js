@@ -9,7 +9,7 @@ const state=()=>{ $('free').textContent=free?'Stop time':'Let go'; $('weight').t
 const start=()=>{ const [x,y,z,yaw]=places[place]; b.pose(pose,[x,y,z],yaw,lift); free=false; view.at=b.tree.centre().c.slice(); state(); };
 const tell=t=>{ $('copied').textContent=t; };
 const copy=async()=>{ const t=b.text(); $('position').value=t; try{ await navigator.clipboard.writeText(t); tell('Copied. Paste it anywhere.'); } catch{ $('position').select(); tell('Press Ctrl and C to copy.'); } };
-const load=()=>{ if (!b.read($('position').value.trim())){ tell('This is not a position.'); return; } free=false; view.at=b.tree.centre().c.slice(); tell('Position shown.'); state(); };
+const load=()=>{ const wrong=b.read($('position').value.trim()); if (!wrong){ tell('This is not a position.'); return; } if (wrong.length>0){ tell('Refused. No bars have the lengths for: '+wrong.join(', ')+'.'); return; } free=false; view.at=b.tree.centre().c.slice(); tell('Position shown.'); state(); };
 const make=(id,names,data,act)=>{ $(id).innerHTML=names.map(n=>`<button data-${data}="${n}">${n}</button>`).join(''); $(id).onclick=e=>{ const n=e.target.dataset[data]; if (n){ act(n); start(); } }; };
 make('poses',Object.keys(poses),'pose',n=>{ pose=n; }); make('places',Object.keys(places),'place',n=>{ place=n; });
 $('lift').oninput=()=>{ lift=+$('lift').value; $('high').textContent=Math.round(lift*100)+' cm'; start(); };

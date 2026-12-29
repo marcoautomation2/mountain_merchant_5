@@ -10,6 +10,7 @@ A 'bone' is one rigid piece. A bone is made of one or more 'tubes', fixed to eac
 
 `P` or the button copies the position: one line with the place of the hips, then the rotation of each joint in radians.
 The same text pasted in the box shows that position again, with the time stopped and all the bars holding.
+A position with a joint that no bar lengths allow is refused, and the page names the joints.
 
 ## Bones
 
@@ -29,13 +30,13 @@ The same text pasted in the box shows that position again, with the time stopped
 
 ## Bars
 
-A 'bar' is a muscle: it goes from a point of one bone to a point of another bone. The body has 106 bars.
+A 'bar' is a muscle: it goes from a point of one bone to a point of another bone. The body has 110 bars.
 A bar has a shortest and a longest length. The joints have no other limits.
 A bar that holds keeps its length. When all the bars hold, the body is one solid piece.
 A loose bar is two bars with a joint between them. Stretched out they are the longest length, folded back they are the shortest.
 A bar is not solid.
 
-- A joint that turns every way has 4 bars in the belly and the ribs, 6 in the neck and the wrist, 8 in the hip and the shoulder.
+- A joint that turns every way has 4 bars in the belly and the ribs, 6 in the neck and the wrist, 10 in the hip and the shoulder.
 - A hinge has 1 bar. The two hinges of an elbow or a knee share 1 bar.
 
 A joint is flat when its bars can not turn it in some direction. Then the same lengths fit two shapes.

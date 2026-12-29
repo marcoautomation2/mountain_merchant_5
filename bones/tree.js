@@ -3,7 +3,7 @@ const deg=Math.PI/180;
 const turn=(a,b)=>[a*deg,b*deg],pair=(a,b,r)=>[[a,b,r],[[-a[0],a[1],a[2]],[-b[0],b[1],b[2]],r]];
 const ring=(y,front,wide,back,r)=>[[[-wide*0.5,y,-front],[wide*0.5,y,-front],r],...pair([wide*0.5,y,-front],[wide,y,-front*0.2],r),...pair([wide,y,-front*0.2],[0.03,y,back],r),[[-0.03,y,back],[0.03,y,back],r]];
 const piece=(name,at,mass,gyr,caps)=>({name,at,mass,com:[0,0.02,name.startsWith('neck')?0:-0.03],gyr,caps});
-const belly=(n,rise)=>piece('belly '+n,n===1?[0,rise,0.03]:[0,rise,0],3.2,0.09,ring(0.0275,0.1,0.11,0.015,0.014));
+const belly=(n,rise)=>piece('belly '+n,n===1?[0,rise,0.03]:[0,rise,0],3.2,0.09,ring(0.0275,0.092,0.11,0.015,0.011));
 const ribs=(n,rise)=>piece('ribs '+n,[0,rise,0],n===3?5:4.5,0.1,ring(n===3?0.012:0.035,0.115,0.118,0.015,0.015));
 const neck=(n,rise)=>piece('neck '+n,[0,rise,n===1?-0.02:0],0.6,0.04,[[[-0.025,0.02,0.015],[0.025,0.02,0.015],0.014],[[-0.02,0.02,-0.025],[0.02,0.02,-0.025],0.014]]);
 const arm=s=>{ const n=s<0?'left ':'right '; return [

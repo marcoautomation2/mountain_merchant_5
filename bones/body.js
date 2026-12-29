@@ -28,7 +28,7 @@ export class Body{
     while (this.near()>lift+0.004){ T.pos[1]-=0.002; T.place(); } this.look(this.touch,1/60); this.goals=joints.map(j=>this.full?this.shape(j):null);
   }
   text(){ const T=this.tree,n=v=>v.map(x=>+x.toFixed(4)).join(','); return 'bones '+[n(T.pos),n(quat.log(T.rel[0])),...links.slice(1).map((l,i)=>l.hinge?n([T.angle[i+1]]):n(quat.log(T.rel[i+1])))].join(' '); }
-  read(t){ const [word,pos,...rest]=t.split(/\s+/),v=[pos,...rest].map(x=>(x||'').split(',').map(Number)); if (word!=='bones'||v.length!==links.length+1||v.some((x,i)=>x.length!==(i>1&&links[i-1].hinge?1:3)||!x.every(isFinite))){ return false; } const T=this.tree; T.pos=v[0]; T.V.fill(0); T.W.fill(0); this.warm.clear(); this.kept.clear(); this.drag=this.pin=null; links.forEach((l,i)=>{ if (l.hinge){ T.angle[i]=v[i+1][0]; } else { T.rel[i]=quat.exp(...v[i+1]); } }); T.place(); this.look(this.touch,1/60); this.full=true; this.goals=joints.map(j=>this.shape(j)); return true; }
+  read(t){ const [word,pos,...rest]=t.split(/\s+/),v=[pos,...rest].map(x=>(x||'').split(',').map(Number)); if (word!=='bones'||v.length!==links.length+1||v.some((x,i)=>x.length!==(i>1&&links[i-1].hinge?1:3)||!x.every(isFinite))){ return null; } const wrong=joints.filter(j=>!this.fits(j,j.kind==='ball'?quat.exp(...v[j.low+1]):v[j.low+1][0],5e-4)).map(j=>j.name); if (wrong.length>0){ return wrong; } const T=this.tree; T.pos=v[0]; T.V.fill(0); T.W.fill(0); this.warm.clear(); this.kept.clear(); this.drag=this.pin=null; links.forEach((l,i)=>{ if (l.hinge){ T.angle[i]=v[i+1][0]; } else { T.rel[i]=quat.exp(...v[i+1]); } }); T.place(); this.look(this.touch,1/60); this.full=true; this.goals=joints.map(j=>this.shape(j)); return wrong; }
   near(){ const E=this.tree.ends; let low=9; caps.forEach((c,i)=>{ for (const e of [0,3]){ const q=this.soup.nearest([E[i*6+e],E[i*6+e+1],E[i*6+e+2]],2.5); if (q){ low=Math.min(low,q.d-c.r); } } }); return low; }
   look(touch,h){
     const {tree:T,soup}=this,E=T.ends; touch.clear(); touch.fast=caps.map((c,i)=>{ const f=tune.near+T.rush(i)*h*1.3+9.81*h*h; touch.world(soup,i,E,i*6,c.r,f,0); return f; });
@@ -54,7 +54,7 @@ export class Body{
   pull(r,c,n){ const {tree:T,sys}=this,o=r*dofs; T.linear(sys.J,o,caps[c.cap].link,c.px,c.py,c.pz,...n,1); if (c.kind){ T.linear(sys.J,o,caps[c.other].link,c.px,c.py,c.pz,...n,-1); } }
   long(t){ const T=this.tree; return dist(T.at(0,t.a),T.at(t.thigh,t.b))+t.arm*(T.angle[t.knee]+T.angle[t.knee+1]); }
   shape(j){ return j.kind==='ball'?this.tree.rel[j.low].slice():this.tree.angle[j.low]; }
-  fits(j,s){ return j.bars.every(b=>{ const l=span(j,s,b); return l>b.least-1e-6&&l<b.most+1e-6; }); }
+  fits(j,s,slack=1e-6){ return j.bars.every(b=>{ const l=span(j,s,b); return l>b.least-slack&&l<b.most+slack; }); }
   ask(i,goal){ const j=joints[i],ball=j.kind==='ball',from=this.goals[i]??this.shape(j),v=ball?quat.log(quat.mul(quat.back(from),goal)):goal-from,at=k=>ball?quat.mul(from,quat.exp(...mul(v,k))):from+v*k; let k=1; while (k>0.01 && !this.fits(j,at(k))){ k-=0.02; } this.goals[i]=k>0.01?at(k):from; return k===1; }
   long1(j,b){ const T=this.tree; return dist(T.at(j.top,b.a),T.at(j.low,b.b)); }
   answer(){
