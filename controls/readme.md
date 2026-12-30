@@ -160,15 +160,18 @@ While the button of the green mark is down, a limb that is not relaxed yet does 
 
 The auto player presses and releases the two leg keys, and moves the mouse. It does nothing else.
 It reads where the body is: the feet, the hips, the head, the green mark and the bars.
-Stand up: aim both feet near the butt, grab, both bars to the bottom, both bars to the top, look high up to straighten the back.
+Stand up: aim both feet near the butt with one look, grab, place again a foot that is more than 15 cm from its place, both bars to the bottom, both bars to the top, look high up to straighten the back.
 One step: tap the rear foot open, aim it 25 cm past the other foot, tap to grab, bar to the top.
 The place of the foot is never farther than the leg reaches.
+Standing: small looks to the left and to the right, no key.
+Without nails, before a step: it looks near its feet and shortens the standing leg a little with the bar, until the weight is over the standing foot.
 It can not turn over from belly down.
 
 ## Files
 
 - `angles.js`: the favorite angle and the strength of each joint.
 - `person.js`: from the mouse to the favorite angles of the spine and of the arms.
+- `foot.js`: how a foot in grab holds the ground: the nail. `../no_nails/foot.js` takes its place in the page without nails.
 - `auto.js`: the auto player.
 - `arm.js`: the shape of an arm that puts the hand at a given place.
 - `plan.js`: the search of the way of a hand or foot.
