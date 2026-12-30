@@ -89,7 +89,7 @@ The way of a hand or foot is searched, not chosen from a list:
 - 200 shapes of the limb, always the same, are the possible stops of the way, and half of those of an arm lie near the plane of the trunk;
 - first the program looks for final shapes with the hand on the mark that touch nothing, also with the trunk leaning up to 0.8 radians;
 - for a leg, the lean moves the pelvis: around the chest, or around the hip of the other leg when the foot of the other leg is in grab, so the side of the pelvis of the moving leg can go down;
-- when the foot of the other leg is in grab, that standing leg can also move: its shin leans up to 0.3 radians forward or 0.15 back, and its knee folds a little more, but only as far as three quarters of the strength of the knee can carry the body;
+- when the foot of the other leg is in grab, that standing leg can also move: its knee folds a little more, but only as far as three quarters of the strength of the knee can carry the body;
 - a foot passes at least 3 cm above the ground in the middle of its way;
 - final shapes with the same lean are tried together, starting from the best final shape; then the program takes the shortest way through the stops that touches neither the body nor the ground;
 - folding the limb a little costs less than going around;
@@ -123,23 +123,19 @@ The 10 cm of the tap are measured from the middle of the sole.
 Holding the key of a leg in grab or close contracts the leg, then extends the leg.
 The contraction ends when the leg makes no progress for 0.4 seconds.
 
-A foot in grab is nailed to the ground, and the shin, the ankle and the toes are nailed with it.
-In 2 seconds, starting slowly, the sole becomes flat on the ground and the shin goes to its place.
-The shin follows its place at most at 0.6 radians per second.
-The place of the shin depends only on the fold of the knee, the angle between the thigh and the shin.
-Straight leg: the shin is vertical. Knee folded 137.5 degrees or more: the shin leans 47.5 degrees forward, so at 137.5 the thigh is horizontal. In between, the lean grows in proportion to the fold.
-A green command of the other leg moves this place forward or back, and the place stays there when the command ends. The place goes back to normal when the key of this leg is held, or when this foot grabs again.
+A foot in grab is nailed to the ground, with the toes. The shin is free.
+In 2 seconds, starting slowly, the sole becomes flat on the ground.
+The ankle tries to keep the knee up, with its normal strength: 150 Nm forward and 35 Nm sideways.
+Straight leg: the ankle wants the shin vertical. Knee folded 137.5 degrees or more: the ankle wants the shin 47.5 degrees forward. In between, the lean grows in proportion to the fold. Sideways, the ankle wants the shin straight above the foot.
+A soft magical force pushes the knee up, away from the floor. It works only below the height of the knee in a full squat, 32 cm above the sole. It grows with the depth: 5 cm lower, it is the weight of the whole body.
 While a green command moves the other leg, the hip and the knee of the standing leg follow that command.
-An ankle bends at most 47.5 degrees, exactly what this needs on flat ground. Uphill the ankle stops the lean earlier.
-When both feet are in grab and the bar between the knees would be too long, the two places move toward each other, until the bar fits. The ankles turn as little as possible for this.
-Every step of the simulation moves the shin a little toward that place and nails it there.
-The only movement left is a turn around the vertical line through the ankle. The friction of the sole brakes that turn.
+The foot can turn around the vertical line through its joint. The friction of the sole brakes that turn.
 While the foot turns, the nail keeps every part of the foot at least 3 mm above the ground, and the ground stops a turn that would push the foot inside.
-The nails use no strength of the body.
-The speed of a nailed shin is decided once per step of the simulation.
+The nail and the soft force use no strength of the body.
+The speed of a nailed foot is decided once per step of the simulation.
 No force opens a foot in grab: only a tap, or a step, opens it.
-If the body can not follow, that small move is refused: the shin stays nailed where it is, and the next step tries again, slowly.
-The small correction that keeps a nailed shin exactly in its place is refused in the same way.
+If the body can not follow, that small move is refused: the foot stays nailed where it is, and the next step tries again, slowly.
+The small correction that keeps a nailed foot exactly in its place is refused in the same way.
 A move is impossible when a bar or a touch would need a push of more than 500 newton seconds.
 Nothing else keeps the balance.
 
