@@ -2,6 +2,7 @@ import {add,sub,mul,mad,dist,dot,cross,norm,clamp,onPlane,lerp,facing,up} from '
 import {links,caps,quat} from './tree.js';
 import {ties} from './body.js';
 const rise=1.5,start=2,pace=0.5,swing=0.6,full=2.4,most=full-Math.PI/2,between=ties.find(j=>j.name==='knee to knee'),bend=(q,i,a)=>quat.mul(q,quat.exp(...mul(links[i].hinge,a)));
+export const tilt=most/full,quick=a=>1.5*a/swing+swing/start;
 export const sole=[0,-0.018,-0.08];
 export const nail=({tree:T,soup},{end:e},m)=>{
   const fit=(x,[a,b])=>clamp(x,a,b),back=norm(onPlane(T.dir(e,[0,0,1]),up)),shin=facing(cross(up,back),up,back),u=quat.turn(quat.back(shin),m.n),pitch=fit(Math.atan2(u[2],u[1]),links[e-1].range),q0=bend(shin,e-1,pitch),v=quat.turn(quat.back(q0),m.n),roll=fit(-links[e].hinge[2]*Math.atan2(v[0],v[1]),links[e].range),q=bend(q0,e,roll); let p=sub(m.p,quat.turn(q,sole));
@@ -17,7 +18,7 @@ export const nailed=(b,legs,H)=>{
 };
 const plan=(b,{end:e,root},g,H)=>{
   const T=b.tree,i=root+2; g.i=i; g.at??=b.here(i); if (g.goes){ if (b.off(i,g.goes).every(x=>Math.abs(x)<1e-3)){ g.at=g.goes; g.u=g.v; g.lean=g.goal; } else { g.w=g.s=0; } g.goes=g.next=null; }
-  const lean=most*(T.angle[i-1]+T.angle[i])/full; g.lean??=lean; g.s=Math.min(swing,(g.s??0)+start*H); g.goal=g.lean+clamp((lean-g.lean)*0.2,-g.s*H,g.s*H); g.v=g.u; if (g.u<1){ g.w=Math.min(1,g.w+start*H,Math.sqrt(2*start*(1-g.u)*g.time)+0.01); g.v=Math.min(1,g.u+g.w*H/g.time); }
+  const lean=most*(T.angle[i-1]+T.angle[i])/full+(g.lead??0); g.lean??=lean; g.s=Math.min(swing,(g.s??0)+start*H); g.goal=g.lean+clamp((lean-g.lean)*0.2,-g.s*H,g.s*H); g.v=g.u; if (g.u<1){ g.w=Math.min(1,g.w+start*H,Math.sqrt(2*start*(1-g.u)*g.time)+0.01); g.v=Math.min(1,g.u+g.w*H/g.time); }
   const {from,to,n,goal}=g,down=Math.min(1,g.v/g.land),s=Math.max(0,(g.v-g.land)/(1-g.land)),turns=from.turns.map((a,k)=>a+((k===0?clamp(to.turns[0]+goal,...links[e-1].range):to.turns[k])-a)*s),held=quat.mul(from.q,quat.exp(...mul(quat.log(quat.mul(quat.back(from.q),to.q)),s))),d=quat.mul(T.world[e],quat.back(held)),foot=quat.mul(quat.exp(0,2*Math.atan2(d[2],d[0]),0),held);
   return {g,e,foot,turns,at:clear(b.soup,e,s>0?lerp(from.low,to.p,s):lerp(from.p,from.low,down),foot,turns[2],n)};
 };

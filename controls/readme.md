@@ -53,6 +53,7 @@ A movement to the side does not change how much the spine bends forward, and a m
 The abs hold the pelvis from the moment they work, or from the moment the back goes straight. From the moment the abs turn the pelvis, the knees hold against folding. All of them relax with the spine.
 While a leg is not relaxed, the leg keeps its own shape, and the look turns that shape together with the pelvis.
 The spine relaxes when the mouse is still for half a second.
+A green command wins over the mouse: while a limb follows a green command, the mouse moves only the neck.
 
 The trunk adjusts itself while the mouse moves, using the hips.
 The 'trunk line' goes from the pelvis to the start of the neck. Its uprightness is the sine of its angle with the ground, 0 when it is horizontal or upside down.
@@ -74,7 +75,7 @@ A favorite angle does not go further than 0.15 radians from the real angle: the 
 
 An arm is open, grab or close.
 A tap changes open to grab, or to close when the hand finds nothing to grab within 10 cm.
-When the hand does not touch that thing yet, the tap starts the same movement as a green mark on the nearest point of that thing, and the hand grabs as soon as the palm touches. If the palm can not get there, the arm stays open.
+When the hand does not touch that thing yet, the tap starts the same movement as a green mark on the nearest point of that thing, and the hand grabs as soon as the palm touches. If the palm can not get there, the tap tries points 5, 10, 15 and 20 cm nearer to the body. If the palm can not get there either, the arm stays open.
 A tap changes grab and close to open.
 
 Holding the button of an open arm for more than 0.18 seconds, longer than a tap, shows the green mark.
@@ -88,6 +89,8 @@ The way of a hand or foot is searched, not chosen from a list:
 - 200 shapes of the limb, always the same, are the possible stops of the way, and half of those of an arm lie near the plane of the trunk;
 - first the program looks for final shapes with the hand on the mark that touch nothing, also with the trunk leaning up to 0.8 radians;
 - for a leg, the lean moves the pelvis: around the chest, or around the hip of the other leg when the foot of the other leg is in grab, so the side of the pelvis of the moving leg can go down;
+- when the foot of the other leg is in grab, that standing leg can also move: its shin leans up to 0.3 radians forward or 0.15 back, and its knee folds a little more, but only as far as three quarters of the strength of the knee can carry the body;
+- a foot passes at least 3 cm above the ground in the middle of its way;
 - final shapes with the same lean are tried together, starting from the best final shape; then the program takes the shortest way through the stops that touches neither the body nor the ground;
 - folding the limb a little costs less than going around;
 - another open limb in the way is moved aside, unless a way around it is about as short;
@@ -125,6 +128,8 @@ In 2 seconds, starting slowly, the sole becomes flat on the ground and the shin 
 The shin follows its place at most at 0.6 radians per second.
 The place of the shin depends only on the fold of the knee, the angle between the thigh and the shin.
 Straight leg: the shin is vertical. Knee folded 137.5 degrees or more: the shin leans 47.5 degrees forward, so at 137.5 the thigh is horizontal. In between, the lean grows in proportion to the fold.
+A green command of the other leg moves this place forward or back, and the place stays there when the command ends. The place goes back to normal when the key of this leg is held, or when this foot grabs again.
+While a green command moves the other leg, the hip and the knee of the standing leg follow that command.
 An ankle bends at most 47.5 degrees, exactly what this needs on flat ground. Uphill the ankle stops the lean earlier.
 When both feet are in grab and the bar between the knees would be too long, the two places move toward each other, until the bar fits. The ankles turn as little as possible for this.
 Every step of the simulation moves the shin a little toward that place and nails it there.
