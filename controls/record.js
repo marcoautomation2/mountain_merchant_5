@@ -1,5 +1,5 @@
-import {names} from './person.js';
-const fixed=new Set(['i','name','arm','s','end','root','shoulder','wrist','bars','keys','hip','slack','wide','mid','corners','back','rows','sum','load']),f=v=>v.toFixed(2),copy=x=>JSON.parse(JSON.stringify(x)),own=['t','still','seen','curl','lean','stuck','chest','tense','favorite','strength','was','lift'];
+import {names,own} from './person.js';
+const fixed=new Set(['i','name','arm','s','end','root','shoulder','wrist','bars','keys','hip','slack','wide','mid','corners','back','rows','sum','load']),f=v=>v.toFixed(2),copy=x=>JSON.parse(JSON.stringify(x));
 export const rate=60;
 export const photo=(b,n)=>({n,tree:b.tree.save(),V:Array.from(b.tree.V),W:Array.from(b.tree.W),warm:[...b.warm],kept:[...b.kept],own:Object.fromEntries(own.map(k=>[k,b[k]])),limbs:b.limbs.map(l=>copy(Object.fromEntries(Object.entries(l).filter(([k])=>!fixed.has(k)))))});
 export const show=(b,s)=>{ s=copy(s); const T=b.tree; T.load(s.tree); T.V.set(s.V); T.W.set(s.W); b.warm=new Map(s.warm); b.kept=new Map(s.kept); Object.assign(b,s.own); b.limbs.forEach((l,i)=>{ Object.assign(l,s.limbs[i]); if (l.think){ l.think=b.planner.plan(l,l.goal); } }); b.look(b.touch,1/rate); return s.n; };
@@ -9,7 +9,7 @@ export class Record{
   page(){ const p=this.pages; if (p.length>20){ p.shift(); } const s=photo(this.b,this.n); show(this.b,s); p.push({photo:s,acts:[]}); }
   add(...a){ this.pages.at(-1).acts.push([this.n,...a]); }
   turn(x,y){ x=Math.round(x*1e4)/1e4; y=Math.round(y*1e4)/1e4; this.add('turn',x,y); this.b.turn(x,y); }
-  act(kind,i){ if (kind!=='press'&&this.b.limbs[i].press===null){ return; } this.add(kind,i); this.b[kind](i); }
+  act(kind,i){ if ((kind==='release'||kind==='cancel')&&this.b.limbs[i].press===null){ return; } this.add(kind,i); this.b[kind](i); }
   step(){ this.b.step(1/rate); this.n++; if (this.n%rate===0){ this.page(); } }
   async text(){
     const b=this.b,acts=this.pages.flatMap(p=>p.acts),bytes=new Uint8Array(await new Response(new Blob([JSON.stringify({start:this.pages[0].photo,acts,end:photo(b,this.n)})]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
