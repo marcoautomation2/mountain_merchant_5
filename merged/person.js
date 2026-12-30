@@ -8,7 +8,7 @@ import * as armKit from '../controls/arm.js';
 import {Planner,kit} from '../controls/plan.js';
 tune.pace=7;
 export const own=['t','still','seen','curl','lean','stuck','chest','tense','favorite','strength','was','magic','star','stepped','committed','view','posed'];
-export const rules={effort:0.8,lead:0.15,slow:0.2,level:4,unbend:0.5,rest:0.5,sink:4,fade:1.2,wake:6,trunk:176,throat:50,leg:250,knee:150,arm:73,tap:0.18,pair:0.12,lower:1.3,far:20,strong:0.75,slip:0.05,longest:0.9,snap:0.15,relax:1.5,elbow_late:0.2,aside:0.2,reach:0.65,soft:3e-4,cord:120000,deep:0.03,tight:0.003,damp:3000,renew:8,palm:16,fingers:16,thumb:16,stall:0.4,foot:35,ankle:35,toes:16,hip_late:0.6,stride:0.15,sag:0.03,light:0.05,straight:0.97,extend:0.5,near:0.9,settle:1,stiff:4000,wall:0.3,rope:1100,stick:20000,give:0.01,step:0.11,steep:0.77,back:[0.3,0.56],sweep:2.4,carry:{hip:60,knee:15,ankle:10,foot:10,blade:60,upper:60,elbow:60,palm:10},ahead:0.1,nod:1,arch:4,face:12,bow:20,bows:[0.3,1.2],ease:2,ahead_most:[0.6,0.05],still:0.5,widest:2.1,follow:3,close:0.6,level_to:[0.5,0.87],exact:0.03,exactly:[0.9,1.5],hang:0.5,frog:1.7,splay:1.2,splayed:0.96};
+export const rules={effort:0.8,lead:0.15,slow:0.2,level:4,unbend:0.5,rest:0.5,sink:4,fade:1.2,wake:6,trunk:176,throat:50,leg:250,knee:150,arm:73,tap:0.18,pair:0.12,lower:1.3,far:20,strong:0.75,slip:0.05,longest:0.9,snap:0.15,relax:1.5,elbow_late:0.2,aside:0.2,reach:0.65,soft:3e-4,cord:120000,deep:0.03,tight:0.003,damp:3000,renew:8,palm:16,fingers:16,thumb:16,stall:0.4,foot:35,ankle:35,toes:16,hip_late:0.6,stride:0.15,sag:0.03,light:0.05,straight:0.97,extend:0.5,near:0.9,settle:1,stiff:4000,wall:0.3,rope:1100,stick:20000,give:0.01,step:0.11,steep:0.77,back:[0.3,0.56],sweep:2.4,carry:{hip:60,knee:15,ankle:10,foot:10,blade:60,upper:60,elbow:60,palm:10},ahead:0.1,nod:1,arch:4,face:12,bow:20,bows:[0.3,1.2],ease:2,ahead_most:[0.6,0.05],still:0.5,widest:2.1,follow:3,close:0.6,level_to:[0.5,0.87],exact:0.03,exactly:[0.9,1.5],hang:0.5,frog:1.7,steady:0.13,splay:1.2,splayed:0.96};
 const solve3=(A,b)=>{ const [p,q,r]=A,x=cross(q,r),d=dot(p,x); return [dot(b,x),dot(b,cross(r,p)),dot(b,cross(p,q))].map(v=>v/d); };
 export const names=['left hand','right hand','left foot','right foot'];
 const heavy=links.reduce((s,l)=>s+l.mass,0)*9.81,chest=part['ribs 3'],at=n=>joints.findIndex(j=>j.name===n);
@@ -53,7 +53,7 @@ export class Person extends Angles{
   upheld(){ return this.lift&&this.magic.yaw!==null; }
   aim(x,y,H){
     const w=foot.stance(this),v=this.view??={g:this.gaze(),front:w.mid.yaw,turn:[0,0,0],nod:[0,0,0],rest:this.curl,p:null,moved:this.t},quiet=!this.moves(); v.front+=clamp(wrap(w.mid.yaw-v.front),-rules.follow*H,rules.follow*H); v.rest=v.rest.map(r=>mul(r,exp(-rules.ease*H))); let g=v.g;
-    if (x||y){ v.moved=this.t; const h=this.facing(g,v.front); g=quat.turn(quat.exp(...add(mul(quat.turn(h,up),x),mul(quat.turn(h,[1,0,0]),y))),g); } else if (v.p&&quiet){ g=norm(sub(v.p,this.eye())); }
+    if (x||y){ v.moved=this.t; const h=this.facing(g,v.front); g=quat.turn(quat.exp(...add(mul(quat.turn(h,up),x),mul(quat.turn(h,[1,0,0]),y))),g); } else if (v.p&&quiet){ g=norm(lerp(g,norm(sub(v.p,this.eye())),1-exp(-H/rules.steady))); }
     const f=forward(v.front),n=cross(f,g),past=atan2(len(n),dot(f,g))-rules.widest; if (past>0){ g=quat.turn(quat.exp(...mul(norm(n),-past)),g); v.p=null; }
     const far=cross(this.gaze(),g),off=atan2(len(far),dot(this.gaze(),g)); const most=mix(...rules.ahead_most,smooth(0,rules.still,this.t-v.moved)); if (off>most){ g=quat.turn(quat.exp(...mul(norm(far),most-off)),g); v.p=null; }
     const {yaw,bow,left}=this.posture(this.facing(g,v.front),v,'turn',spine.map((q,i)=>i),w); this.magic.look={yaw,bow}; g=quat.turn(quat.exp(...mul(left,-1)),g); this.posed=this.curl.slice();
@@ -61,12 +61,13 @@ export class Person extends Angles{
   }
   facing(g,yaw){ const f=forward(yaw),n=cross(f,g),h=quat.mul(quat.exp(...mul(norm(n),atan2(len(n),dot(f,g)))),quat.exp(0,yaw,0)); return quat.mul(quat.exp(...mul(g,atan2(quat.turn(h,[1,0,0])[1],quat.turn(h,up)[1])*(1-smooth(...rules.level_to,Math.abs(g[1]))))),h); }
   posture(goal,v,key,list,w=null){
-    const V=this.leaning(this.lean).map(q=>q[2]),yaw=v.front,ends=w&&[-1.5,1.5].map(d=>Math.abs(wrap(w.turn(yaw+d)-yaw))),base=(a,b)=>quat.mul(quat.exp(0,a,0),quat.exp(-b,0,0)); let l=v[key];
+    const V=this.leaning(this.lean).map(q=>q[2]),yaw=v.front,ends=w&&[-1.5,1.5].map(d=>Math.abs(wrap(w.turn(yaw+d)-yaw))),base=(a,b)=>quat.mul(quat.exp(0,a,0),quat.exp(-b,0,0)); let l=v[key],best=null,stiff=0;
     for (let n=0;;n++){
       const A=[[0.02,0,0],[0,0.02,0],[0,0,0.02]],put=(x,y,k)=>{ for (let i=0;i<3;i++){ for (let j=0;j<3;j++){ A[i][j]+=x[i]*y[j]*k; } } }; let q=this.tree.world[chest],a,b;
       if (w){ const one=(x,most)=>{ const u=x/Math.max(most,0.02),s=(1+u**4)**-0.25; return [x*s,s/(1+u**4)]; },t=dot(l,up)/rules.face,[y,dy]=one(t,ends[t<0?0:1]); a=yaw+y; const side=mul(right(a),-1),s=dot(l,side)/rules.bow,[z,dz]=one(s,rules.bows[s<0?0:1]); b=w.mid.bow+z; q=base(a,b); put(up,up,dy/rules.face); put(side,side,dz/rules.bow); }
       for (const i of list){ const {j,neck,most:m}=spine[i],c=neck?rules.nod:rules.arch,k=mul(quat.turn(quat.back(q),l),1/c),u=k.map((x,d)=>x/m[d]),z=len(u)**4,s=(1+z)**-0.25,e=norm(u),r=add(mul(k,s),v.rest[i]),fit=most(x=>this.fits(j,quat.exp(...mad(V[i],r,x)),1e-3)); this.curl[i]=mul(r,fit); const x=[0,1,2].map(d=>quat.turn(q,[d===0?1:0,d===1?1:0,d===2?1:0])); for (let d=0;d<3;d++){ for (let f=0;f<3;f++){ put(x[d],x[f],s/c*((d===f?1:0)-z/(1+z)*e[d]*e[f]*m[d]/m[f])); } } q=quat.mul(q,quat.exp(...add(this.curl[i],V[i]))); }
-      const e=quat.log(quat.mul(goal,quat.back(q))); if (n===7||len(e)<1e-3){ v[key]=l; const g=quat.turn(q,[0,0,-1]); return {yaw:a,bow:b,left:onPlane(e,g)}; } l=limit(add(l,limit(solve3(A[0].map((_,i)=>A.map(r=>r[i])),e),1)),6);
+      const e=quat.log(quat.mul(goal,quat.back(q))),far=len(e); if (!best||far<best.far){ best={far,e,l,q,a,b,A,curl:this.curl.slice()}; stiff/=4; } else { stiff=Math.max(0.5,4*stiff); }
+      if (n===7||best.far<1e-3){ v[key]=best.l; this.curl=best.curl; return {yaw:best.a,bow:best.b,left:onPlane(best.e,quat.turn(best.q,[0,0,-1]))}; } l=limit(add(best.l,limit(solve3(best.A[0].map((_,i)=>best.A.map((r,k)=>r[i]+(i===k?stiff:0))),best.e),1)),6);
     }
   }
   settle(){ if (len(this.lean)>0&&!this.limbs.some(l=>l.think||l.path?.u<1)){ this.curl=this.bent(); this.lean=[0,0,0]; } }

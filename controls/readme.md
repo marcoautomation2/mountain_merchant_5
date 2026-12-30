@@ -230,13 +230,15 @@ Magic, with one height for the legs and one for the arms:
 - Belly down with no foot in grab, the pelvis is pushed up to 28 cm over the ground, until 1.5 seconds after the last command. The shoulders do the same when no hand is in grab.
 - Holding both keys of a pair lowers its height, to the bottom in 1.3 seconds. A tap of both goes back to the top.
 - The force on the pelvis or on the shoulders is at most twice the weight.
-- While he stands, the whole body is calculated from the direction of the look, at every step, and not from where the body is: the smallest turn of all the joints from the neck to the pelvis that gives that direction. A turn of the pelvis to the side costs 12 times a turn of one neck joint, a bend of the pelvis 20 times, a turn of a back joint 4 times. A joint at its limit stays there and the others do the rest. The same look gives the same body.
+- While he stands, the whole body is calculated from the direction of the look, at every step, and not from where the body is: the smallest turn of all the joints from the neck to the pelvis that gives that direction. A turn of the pelvis to the side costs 12 times a turn of one neck joint, a bend of the pelvis 20 times, a turn of a back joint 4 times. A joint at its limit stays there and the others do the rest.
+- Each step starts from the posture calculated in the step before, and accepts only a posture nearer to the look. When the look is out of reach, the calculated posture stays at the nearest one that it finds.
+- The part of the forward bend that comes from the height follows the height with a delay of 0.17 seconds.
 - The mouse turns the look around the head's own up and side directions. The look is at most 120 degrees from the front, and never further than the joints can turn the head.
 - While the mouse moves, the look is at most 34 degrees ahead of what the head really sees. In the half second after the mouse stops, this goes down to 3 degrees.
 - The front is the front of the last step. When he stands still, each hand in grab turns the front half way toward the surface that it holds. With both hands on a wall, he turns to the wall as far as the feet allow.
 - The head is level when he looks less than 30 degrees up or down. When he looks more than 60 degrees up or down, the head has the smallest turn from the front of the feet. Between the two angles it is a mix.
 - One turn vector decides all the joints. Each joint takes its part of it, less and less near its limit.
-- When the mouse is still and no limb moves, the look stays on one point of the world. The neck corrects for the movement of the body.
+- When the mouse is still and no limb moves, the look stays on one point of the world. The look goes back to that point with a delay of 0.13 seconds. The neck corrects for the movement of the body.
 - The pelvis turns until a foot in grab points 69 degrees outward or 29 degrees inward.
 - While he stands, the back does not relax.
 - When no foot is in grab but a foot is about to land, the magic waits, with no force. It goes on when the foot lands.
