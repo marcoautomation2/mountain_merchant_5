@@ -20,7 +20,7 @@ const stand=(p,l=null)=>{
   const spot=l=>T.at(l.end,l.mid),feet=on.map(s=>s.l),swing=l??legs.find(l=>!p.held(l)&&aim(l)),k=l?1:clamp(swing?.path?.u??0,0,1); let b=mean(feet.map(spot));
   if (feet.length===1&&swing){ b=lerp(b,aim(swing).p,mix(0.12,0.5,k)); }
   b=mad(b,g.cruise,0.16); let x=[o[0]+b[0]-c[0],0,o[2]+b[2]-c[2]]; const late=on.map(s=>{ const d=flat(sub(add(x,hip(s.l)),s.p)),n=len(d); if (n>split){ x=mad(x,d,split/n-1); } const now=flat(sub(add(o,hip(s.l)),s.p)); return smooth(split*0.7,split,dot(now,norm(g.cruise))); }),high=on.map(s=>under(p,o,s.p,hip(s.l),s.long+heel*smooth(0,0.4,Math.hypot(x[0]+hip(s.l)[0]-s.p[0],x[2]+hip(s.l)[2]-s.p[2])),x)); x[1]=Math.min(...high);
-  if (swing){ const s=on[0].l,a=add(aim(swing).p,sub(T.joint(s.end-1),spot(s))); x[1]=mix(x[1],Math.min(x[1],under(p,o,a,hip(swing),kit(swing).most*tall,x)),smooth(0,1,k)); } return {x,firm:true,wish:mul(g.cruise,1-Math.max(...late))};
+  if (swing){ const s=on[0].l,a=add(aim(swing).p,sub(T.joint(s.end-1),spot(s))); x[1]=mix(x[1],Math.min(x[1],under(p,o,a,hip(swing),kit(swing).most*tall,x)),smooth(0,0.65,k)); } return {x,firm:true,wish:mul(g.cruise,1-Math.max(...late))};
 };
 const raise=(p,l=null)=>{
   const T=p.tree,m=p.magic.arms,o=T.joint(chest),on=holds(p,p.arms(),m.level).filter((s,i,all)=>s.l!==l||all.length===1),h=l=>sub(T.joint(l.root),o); if (!on[0].firm){ return {x:[o[0],on[0].y,o[2]],firm:false}; }

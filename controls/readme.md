@@ -197,6 +197,8 @@ Commands:
 - The limb grabs when it touches something after 60% of its way. It opens when it gets a new command, or when it slides 5 cm away from its grip.
 - With the magic pelvis on, the mark of a foot moves over the ground, keeps the width between the feet, and is at most 90 cm from the other foot. A mark within 15 cm of something goes onto it. The mark of a hand in the air goes down to the ground below it when the look meets the ground and the arm reaches it.
 - When the magic of a pair is on, a limb of that pair starts only when the other limb of the pair is not moving. The limb asked first goes first.
+- A standing foot waits while the other foot is in the air.
+- A and D together with no foot in grab: a foot goes to the ground 45 cm from its hip, toward the feet when he lies, under the hip when he is upright. The other foot follows.
 - With the magic pelvis on, a foot flies directly to its mark in an arc. When the foot does not arrive, the planner searches another way.
 - While he stands, a foot with no command goes back to the ground under its hip after 1.5 seconds, or at once when the other foot gets a command.
 - A foot can tilt half as much as the ground, so on a slope the front of the foot carries.
