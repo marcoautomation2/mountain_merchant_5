@@ -123,6 +123,7 @@ The shin follows its place at most at 0.6 radians per second.
 The place of the shin depends only on the fold of the knee, the angle between the thigh and the shin.
 Straight leg: the shin is vertical. Knee folded 137.5 degrees or more: the shin leans 47.5 degrees forward, so at 137.5 the thigh is horizontal. In between, the lean grows in proportion to the fold.
 An ankle bends at most 47.5 degrees, exactly what this needs on flat ground. Uphill the ankle stops the lean earlier.
+When both feet are in grab and the bar between the knees would be too long, the two places move toward each other, until the bar fits. The ankles turn as little as possible for this.
 Every step of the simulation moves the shin a little toward that place and nails it there.
 The only movement left is a turn around the vertical line through the ankle. The friction of the sole brakes that turn.
 While the foot turns, the nail keeps every part of the foot at least 3 mm above the ground, and the ground stops a turn that would push the foot inside.
@@ -130,7 +131,7 @@ The nails use no strength of the body.
 The speed of a nailed shin is decided once per step of the simulation.
 No force opens a foot in grab: only a tap, or a step, opens it.
 If the body can not follow, that small move is refused: the shin stays nailed where it is, and the next step tries again, slowly.
-The small correction that keeps a nailed shin exactly in its place is refused in the same way, for example when the bar between the knees is fully stretched.
+The small correction that keeps a nailed shin exactly in its place is refused in the same way.
 A move is impossible when a bar or a touch would need a push of more than 500 newton seconds.
 Nothing else keeps the balance.
 

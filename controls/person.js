@@ -121,6 +121,6 @@ export class Person extends Angles{
     const {solve,mix,gap,reach,swivels}=armKit,q=quat.back(T.world[chest]),S=T.joint(l.root),W=T.joint(l.end),d=quat.turn(q,sub(W,S)),turn=T.world[l.end],spot=long=>({p:add(add(S,quat.turn(T.world[chest],mul(l.pull.d,long))),quat.turn(turn,l.mid)),turn}); if (!l.pull){ l.pull={d:norm(d),a:real,way:-1,stall:0}; const b=T.angle[l.root-1]; l.pull.b=b; const mid=this.inside(l,spot(0.3)),now=this.now(l),Q=this.trial,hand=T.at(l.end,l.mid); l.pull.w=swivels.map(w=>{ const s=solve(l,mid,w,b),e=s.elbowAt; Q.load(T.save()); put(Q,l,s); Q.pos=add(Q.pos,sub(hand,Q.at(l.end,l.mid))); Q.place(); return {w,c:(this.planner.free(Q,l,s)?0:9)+s.miss*6+s.twist*1.5+dist(e,[l.s*0.2,-0.2,0.02])*4+gap(now,s)*0.2}; }).sort((a,b)=>a.c-b.c)[0].w; }
     const goal=solve(l,this.inside(l,spot(reach(this.bow(l,H,1.26,0.045)))),l.pull.w,l.pull.b),was=this.chosen(l); this.wish(l,mix(was,goal,Math.min(1,tune.pace*H/Math.max(1e-6,gap(was,goal))),l));
   }
-  step(H){ this.look1(H); this.H=H; for (const l of this.limbs){ this.limb(l,H); l.sum=[0,0,0]; l.push=0; } this.hips(); this.frozen=this.legs().filter(l=>this.held(l)).map(l=>nailed(this,l,l.hold[0],H)); super.step(H); this.t+=H; this.feel(H); }
+  step(H){ this.look1(H); this.H=H; for (const l of this.limbs){ this.limb(l,H); l.sum=[0,0,0]; l.push=0; } this.hips(); this.frozen=nailed(this,this.legs().filter(l=>this.held(l)).map(l=>[l,l.hold[0]]),H); super.step(H); this.t+=H; this.feel(H); }
 }
 export {spine};
