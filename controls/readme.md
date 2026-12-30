@@ -160,7 +160,8 @@ While the button of the green mark is down, a limb that is not relaxed yet does 
 
 The auto player presses and releases the two leg keys, and moves the mouse. It does nothing else.
 It reads where the body is: the feet, the hips, the head, the green mark and the bars.
-Stand up: aim both feet near the butt with one look, grab, place again a foot that is more than 15 cm from its place, both bars to the bottom, both bars to the top, look high up to straighten the back.
+Stand up: aim both feet near the butt with one look while the back comes up, wait until the feet are on the ground, grab, place again a foot that is more than 20 cm from its place, both bars to the bottom, both bars to the top, look up to straighten the back.
+If he is not up: open both feet, no key and no mouse for 4 seconds, then try again, at most 6 times.
 One step: tap the rear foot open, aim it 25 cm past the other foot, tap to grab, bar to the top.
 The place of the foot is never farther than the leg reaches.
 Standing: small looks to the left and to the right, no key.
