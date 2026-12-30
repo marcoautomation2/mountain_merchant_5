@@ -195,7 +195,7 @@ The page `../merged/` replaces two files of this page: `../merged/person.js` for
 Commands:
 - Holding a key shows the green mark. The mark starts behind the limb and goes forward along the look. Releasing the key sends the limb there.
 - A hand grabs when it touches something after 60% of its way. A foot on its way to the ground grabs within 3 cm of its mark, or at the end of its way. It opens when it gets a new command. A foot opens also when it slides 5 cm away from its grip.
-- With the magic pelvis on, the mark of a foot moves over the ground, keeps the width between the feet, and is at most 90 cm from the other foot. A mark within 15 cm of something goes onto it. The mark of a hand in the air goes down to the ground below it when the look meets the ground and the arm reaches it.
+- With the magic pelvis on, the mark of a foot moves over the ground, keeps the width between the feet, and is at most 90 cm from the other foot. For a place that he looks at from near, the limit is what the two legs can do: 84 cm in every direction, from the point one hip width beside the other foot. A mark within 15 cm of something goes onto it. The mark of a hand in the air goes down to the ground below it when the look meets the ground and the arm reaches it.
 - A hand grabs a surface up to 5 cm away, when the palm is turned toward it. A hand that ends its way within 15 cm of a surface goes to the nearest place on it, one time.
 - A holding hand is four corners of the palm. At every step each corner finds the nearest surface, up to 6 cm away, and pulls toward it.
 - A holding hand resists with a force that depends on the material and on the shape around the palm: more on a pole or an edge than on a flat wall. A stronger pull makes the hand slide, and the hold moves with it.
@@ -217,7 +217,8 @@ Commands:
 - With the magic pelvis on, a foot flies directly to its mark in an arc. When the foot does not arrive, the planner searches another way.
 - While he stands, a foot with no command goes back to the ground under its hip after 1.5 seconds, or at once when the other foot gets a command.
 - With the magic pelvis on, the mark of a foot starts 56 cm behind the foot. When he walks back it starts further behind, 50 cm more for each m/s. When he walks ahead it starts nearer, up to 10 cm ahead of the foot.
-- A foot goes exactly to the cross hair when that place is less than 70 cm in front of the pelvis. Further away it goes more and more to its own side, up to 11 cm at 1.4 m.
+- A foot goes exactly to the cross hair when that place is less than 90 cm from the pelvis. Further away it goes more and more to its own side, up to 11 cm at 1.5 m.
+- On its way to such a place, the foot stays in the air until the hips are near enough for the leg to reach it, at most half a second.
 - The look decides only the place of a hand or foot. A hand on a surface takes the direction with the straightest wrist. A hand in the air has a straight wrist.
 - A foot points 6 degrees outward from where he looks. A foot placed more to its own side points more outward: 7 degrees more for each 10 cm, up to 46 degrees. Where the ground is too small for the foot, it turns more, up to 69 degrees outward, or moves up to 20 cm.
 - A foot can tilt half as much as the ground, so on a slope the front of the foot carries.

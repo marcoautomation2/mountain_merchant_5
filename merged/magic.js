@@ -2,8 +2,8 @@ import {add,sub,mul,mad,dot,len,norm,clamp,atan2,exp,smooth,lerp,mix,limit,forwa
 import {links,part,quat,dofs} from '../body/tree.js';
 import {kit} from '../controls/plan.js';
 const heavy=links.reduce((s,l)=>s+l.mass,0)*9.81,chest=part['ribs 3'],mean=a=>mul(a.reduce(add),1/a.length);
-const soft=4000,strong=2,firm=250,twist=300,spring=6,rush=9,turning=6,spin=3,sit=0.4,bow=0.7,near=0.3,kneel=0.28,drag=0.3,heel=0.06,split=0.42,tall=0.975,ease=2,prone=-0.5;
-export const lean=0.25;
+const soft=4000,strong=2,firm=250,twist=300,spring=6,rush=9,turning=6,spin=3,sit=0.4,bow=0.7,near=0.3,kneel=0.28,drag=0.3,heel=0.06,tall=0.975,ease=2,prone=-0.5;
+export const lean=0.25,split=0.42;
 export const grab=(p,l,m)=>p.tie(l,m).filter(q=>q.at[2]<-0.1),sway=()=>0;
 const lying=T=>{ const f=T.dir(0,[0,0,-1]); return yawOf(add(flat(f),mul(flat(T.dir(0,up)),-f[1]))); },inward=0.5;
 export const outward=1.2;
