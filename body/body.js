@@ -58,6 +58,7 @@ export class Body{
     });
   }
   rooted(){ const all=new Set(this.frozen.flatMap(x=>[...x.at.turns.map(q=>q[0]),...x.next?[]:[x.i]])); return caps.map(c=>all.has(c.link)); }
+  here(i){ const T=this.tree; return {p:T.joint(i+1),q:T.world[i].slice(),turns:[i+1,i+2,i+3].map(k=>[k,T.angle[k]])}; }
   off(i,{p,q,turns}){ const T=this.tree,w=T.world[i],e=quat.mul(w,quat.back(q)),[x,,z]=quat.log(quat.mul(quat.mul(quat.exp(0,2*Math.atan2(e[2],e[0]),0),q),quat.back(w))); return [...sub(p,T.joint(turns[0][0])),x,z,...turns.map(([j,angle])=>angle-T.angle[j])]; }
   firm(leg,go,stay){ const {sys}=this,r=sys.add(0,-Infinity,Infinity); sys.firm.push({r,leg,go,stay}); return r*dofs; }
   freeze(h){
@@ -88,7 +89,7 @@ export class Body{
     const {tree:T,sys,warm}=this; let left=H; this.H=H; this.hits=0; this.cut=0; this.speeds=[];
     while (left>1e-9){
       if (this.hits++>=60){ this.cut=left/H; T.V.fill(0); T.W.fill(0); break; }
-      const h=left,first=this.hits===1; sys.begin(h,first&&this.heavy); if (first){ this.forces(h); } this.bars(h); const list=this.contacts(h); this.rows=sys.n; const u=this.answer();
+      const h=left,first=this.hits===1; sys.begin(h,first&&this.heavy); if (first){ this.forces(h); } this.bars(h); const list=this.contacts(h); this.rows=sys.n; const u=this.answer(); this.frozen.forEach((x,k)=>{ if (!sys.moved?.includes(k)){ x.next=null; } if (!sys.moved){ x.at=this.here(x.i); } });
       for (const c of list){ const r=c.row; if (sys.push[r]){ warm.set(c.key,[sys.push[r],sys.push[r+1],sys.push[r+2]]); } }
       for (const [k,q] of this.kept){ this.kept.set(k,sys.push[q]*0.9); }
       T.carry(u); const t=this.until(u,h); T.move(u,t); left-=t; [this.touch,this.next]=[this.next,this.touch]; this.look(this.touch,Math.max(left,H/2));

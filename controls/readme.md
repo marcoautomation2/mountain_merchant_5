@@ -130,6 +130,8 @@ The nails use no strength of the body.
 The speed of a nailed shin is decided once per step of the simulation.
 No force opens a foot in grab: only a tap, or a step, opens it.
 If the body can not follow, that small move is refused: the shin stays nailed where it is, and the next step tries again, slowly.
+The small correction that keeps a nailed shin exactly in its place is refused in the same way, for example when the bar between the knees is fully stretched.
+A move is impossible when a bar or a touch would need a push of more than 500 newton seconds.
 Nothing else keeps the balance.
 
 When a leg contracts, the knee goes to the chest. When it extends, the thigh goes in line with the trunk.

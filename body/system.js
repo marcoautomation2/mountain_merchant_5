@@ -1,5 +1,5 @@
 import {links,dofs as nd} from './tree.js';
-const most=800,g=9.81,gentle=0.3,wide=24,above=[];
+const most=800,g=9.81,gentle=0.3,broken=5e-4,wide=24,above=[];
 for (const l of links){ for (let d=l.dof;d<l.dof+l.n;d++){ above[d]=l.line.filter(k=>k<d); } }
 export class System{
   constructor(tree){
@@ -29,8 +29,8 @@ export class System{
     const {b,J,y,n,size,push,give}=this; this.factor(); y.set(b); this.lower(y,0); this.rounds=0;
     for (let r=0;r<n;r++){ const o=r*nd; this.lower(J,o); let z=0; for (let i=0;i<nd;i++){ z+=J[o+i]*J[o+i]; } size[r]=give[r]+z; } this.G.fill(NaN,0,n*(n+1)/2); this.same=0;
     this.fix(); for (let r=0;r<n;r++){ this.apply(r,push[r]); }
-    if (!this.firm.length){ return this.finish(); }
-    const first=push.slice(0,n),all=[...new Set(this.firm.filter(x=>x.go!==null).map(x=>x.leg))]; for (const on of all.length>1?[all,...all.map(x=>[x]),[]]:all.length?[all,[]]:[[]]){ const heavy=this.aim(on); if (on.length&&heavy){ continue; } for (let r=0;r<n;r++){ this.apply(r,first[r]-push[r]); push[r]=first[r]; } this.again(); if (!on.length||this.good()){ break; } } return this.u;
+    if (!this.firm.length){ this.moved=[]; return this.finish(); }
+    const first=push.slice(0,n),all=[...new Set(this.firm.filter(x=>x.go!==null).map(x=>x.leg))]; for (const on of [...all.length>1?[all]:[],...all.map(x=>[x]),[],null]){ const heavy=this.aim(on); if (on?.length&&heavy){ continue; } for (let r=0;r<n;r++){ this.apply(r,first[r]-push[r]); push[r]=first[r]; } this.trial=!!on; this.again(); this.trial=false; if (!on||this.good()){ this.moved=on; break; } } return this.u;
   }
   fix(){
     const {J,n,want,base,tie,size,give,push,firm}=this,along=(r,o)=>{ let c=0; for (let i=0;i<nd;i++){ c+=J[r*nd+i]*J[o+i]; } return c; },own=new Set(firm.map(x=>x.r)); base.set(want.subarray(0,n)); if (!firm.length){ return; }
@@ -38,10 +38,12 @@ export class System{
     firm.forEach((x,k)=>{ const z=clean(x.r,k); x.now=0; x.scale=z>0?1/Math.sqrt(z):0; for (let i=0;i<nd;i++){ J[x.r*nd+i]*=x.scale; } }); for (let r=0;r<n;r++){ if (!own.has(r)){ clean(r,firm.length); } } for (const x of firm){ size[x.r]=push[x.r]=0; const {y}=this; let c=0; for (let i=0;i<nd;i++){ c+=J[x.r*nd+i]*y[i]; } this.apply(x.r,-c); }
   }
   aim(on){
-    const {n,want,base,tie,firm}=this; let work=0; firm.forEach((x,k)=>{ const moves=on.includes(x.leg)&&x.go!==null,o=x.r*wide; let a=moves?x.go:0,b=moves?0:x.stay; for (let j=0;j<k;j++){ a-=tie[o+j]*firm[j].a; b-=tie[o+j]*firm[j].b; } x.a=a*x.scale; b*=x.scale; x.b=Math.abs(b)>gentle?0:b; work+=x.a*x.a/2; });
+    const {n,want,base,tie,firm}=this; let work=0; firm.forEach((x,k)=>{ const moves=!!on?.includes(x.leg)&&x.go!==null,o=x.r*wide; let a=moves?x.go:0,b=moves||!on?0:x.stay; for (let j=0;j<k;j++){ a-=tie[o+j]*firm[j].a; b-=tie[o+j]*firm[j].b; } x.a=a*x.scale; b*=x.scale; x.b=Math.abs(b)>gentle?0:b; work+=x.a*x.a/2; });
     for (const x of firm){ const to=x.a+x.b; this.apply(x.r,to-x.now); x.now=to; } for (let r=0;r<n;r++){ let w=base[r]; for (let k=0;k<firm.length;k++){ w-=tie[r*wide+k]*firm[k].now; } want[r]=w; } for (const x of firm){ want[x.r]=0; } return work>1.5;
   }
-  good(){ const {n,lo,hi,lead,give,push}=this,own=new Set(this.firm.map(x=>x.r)); for (let r=0;r<n;r++){ if (lead[r]<0&&lo[r]===0&&hi[r]>=1e9&&!own.has(r)&&this.need(r)+give[r]*push[r]>0.02){ return false; } } return true; }
+  hard(r){ return this.lead[r]<0&&this.lo[r]===0&&this.hi[r]>=1e9; }
+  absurd(){ const {n,give,push}=this; for (let r=0;r<n;r++){ if (this.hard(r)&&give[r]*push[r]>broken){ return true; } } return false; }
+  good(){ const {n,give,push}=this,own=new Set(this.firm.map(x=>x.r)); for (let r=0;r<n;r++){ if (this.hard(r)&&!own.has(r)&&this.need(r)+give[r]*push[r]>broken){ return false; } } return true; }
   again(){ const {n,push,lo,hi}=this; for (let r=0;r<n;r++){ const q=Math.min(hi[r],Math.max(lo[r],push[r])); this.apply(r,q-push[r]); push[r]=q; } return this.finish(); }
   finish(){
     const {A,y,u}=this; for (let pass=0;pass<2;pass++){ this.cones(); this.settle(); }
@@ -55,7 +57,7 @@ export class System{
   settle(){
     const {n,push,lo,hi,size}=this; for (let it=0;it<100;it++){
       this.rounds++; let off=0; for (let r=0;r<n;r++){ if (size[r]<1e-12){ continue; } const p=push[r],q=Math.min(hi[r],Math.max(lo[r],p+this.need(r)/size[r])),s=q-p; if (s!==0){ push[r]=q; this.apply(r,s); off=Math.max(off,s*s*size[r]); } }
-      if (off<1e-9){ return; } this.leap();
+      if (off<1e-9||this.trial&&this.absurd()){ return; } this.leap();
     }
   }
   leap(){
