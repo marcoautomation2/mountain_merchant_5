@@ -6,13 +6,14 @@ import {profile,stones,boulders,holds,wall,scramble,traverse,bridge,meadow,rubbl
 const degrees=Math.PI/180,high=60,rim=12,flatPart=(s,y,w=1.5,mat='dirt')=>({s,y,w,rough:0.03,mat});
 const slope=(rise,run,w,mat,rough)=>[[flatPart(0,0),flatPart(1.6,0,w),{s:1.7,y:0.05,w,rough,mat},{s:1.7+run,y:rise,w,rough,mat},flatPart(1.8+run,rise,w),flatPart(5+run,rise,1.6)]];
 const cliff=(...tops)=>{ const keys=[flatPart(0,0),flatPart(2.5,0,1.6),flatPart(2.51,0.02,1.6,'stone')]; let y=0; for (const [i,h] of tops.entries()){ const s=2.76+i*1.25; y+=h; keys.push(flatPart(s,y,1.6,'stone'),flatPart(s+(i<tops.length-1?0.99:0.8),y+0.02,1.6,'stone')); if (i<tops.length-1){ keys.push(flatPart(s+1,y+0.03,1.6,'stone')); } } keys.push(flatPart(keys.at(-1).s+0.4,y+0.05),flatPart(keys.at(-1).s+3.4,y+0.05,1.6)); return [keys]; };
-const ledge=(s,w,bank=0)=>({s,y:0,w,rough:0.015,mat:'wet',bank,inner:97,up:2.4}),bankOf=(s,w,bank,a)=>({s,y:0,w,rough:0.06,mat:'grass',bank,inner:a,outer:a,up:2,out:1.6});
+const ledge=(s,w,bank=0)=>({s,y:0,w,rough:0.015,mat:'wet',bank,inner:97,up:2.4}),dry=s=>({s,y:0,w:0.4,rough:0,mat:'dirt',bank:0,inner:90,up:2.4}),glide=s=>({s,y:0,w:0.3,rough:0,mat:'wet',bank:38,inner:90,up:2.4}),bankOf=(s,w,bank,a)=>({s,y:0,w,rough:0.06,mat:'grass',bank,inner:a,outer:a,up:2,out:1.6});
 const beam=({put,y,kit:{soup}},s0,s1)=>{ for (const x of [-0.09,0.09]){ pole(soup,put(s0,x,y(s0)+0.03),put(s1,x,y(s1)+0.03),0.1,0.09,'bark',[0.4,0.3,0.2],9); } };
 const courses=[
   {name:'Tall trunks',parts:[[flatPart(0,0),flatPart(4,0,1.4),flatPart(5,0,0.62),flatPart(6,0,0.62),flatPart(7.4,0,1.1),flatPart(8.4,0,0.5),flatPart(9.4,0,0.5),flatPart(11,0,1.5),flatPart(14.5,0,1.6)]],build:f=>{ for (const [s,r] of [[2.8,0.2],[5.5,0.17],[8.9,0.15]]){ trunk(f,s,0,r); } }},
   {name:'Stepping stones',parts:[[flatPart(0,0),flatPart(2.4,0,1.5)],[flatPart(8.4,0),flatPart(11.6,0,1.6)]],build:f=>stones(f,2.75,9,f.y(0)-0.1)},
   {name:'Boulders',parts:[[flatPart(0,0),{s:2,y:0,w:1.2,rough:0.08,mat:'scree'},{s:11,y:0,w:1.2,rough:0.08,mat:'scree'},flatPart(11.6,0),flatPart(14.6,0,1.6)]],build:f=>boulders(f,2.2,16)},
   {name:'Narrow ledge',parts:[[flatPart(0,0),flatPart(1.8,0,1.2),ledge(2.4,0.3,38),ledge(9.4,0.26,42),flatPart(10,0,1.2),flatPart(13.2,0,1.6)]],build:f=>holds(f,2.3,9.7,[[3.4,5.4,1.02],[6.8,8.6,1.05]])},
+  {name:'Slippery ledge',parts:[[flatPart(0,0),flatPart(1.6,0,1.2),dry(2),dry(3),glide(3.4),glide(8.6),dry(9),dry(10),flatPart(10.4,0,1.2),flatPart(13.2,0,1.6)]],build:()=>{}},
   {name:'Rope wall',both:true,parts:slope(3.2,1.9,1.5,'slab',0.05),build:f=>slung(f,4.3,0.3,1.6)},
   {name:'Rope slope',both:true,parts:slope(5.2,4.6,1.5,'slab',0.05),build:f=>slung(f,6.9,0.3,1.6)},
   {name:'Rope bridge',parts:[[flatPart(0,0),flatPart(2.4,0,1.5)],[flatPart(7.6,0),flatPart(10.8,0,1.6)]],build:f=>{ beam(f,1.9,8.1); rail(f,2.1,7.9,0.55); rail(f,2.1,7.9,-0.55); }},

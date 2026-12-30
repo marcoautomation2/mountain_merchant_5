@@ -194,8 +194,16 @@ The page `../merged/` replaces two files of this page: `../merged/person.js` for
 
 Commands:
 - Holding a key shows the green mark. The mark starts behind the limb and goes forward along the look. Releasing the key sends the limb there.
-- The limb grabs when it touches something after 60% of its way. It opens when it gets a new command, or when it slides 5 cm away from its grip.
+- The limb grabs when it touches something after 60% of its way. It opens when it gets a new command. A foot opens also when it slides 5 cm away from its grip.
 - With the magic pelvis on, the mark of a foot moves over the ground, keeps the width between the feet, and is at most 90 cm from the other foot. A mark within 15 cm of something goes onto it. The mark of a hand in the air goes down to the ground below it when the look meets the ground and the arm reaches it.
+- A hand grabs a surface up to 5 cm away, when the palm is turned toward it. A hand that ends its way within 15 cm of a surface goes to the nearest place on it, one time.
+- A holding hand is four corners of the palm. At every step each corner finds the nearest surface, up to 6 cm away, and pulls toward it.
+- A holding hand resists with a force that depends on the material and on the shape around the palm: more on a pole or an edge than on a flat wall. A stronger pull makes the hand slide, and the hold moves with it.
+- A surface opens a hand only when no surface is within 6 cm of any corner. A rope opens a hand only when the hand slides past a free end.
+- While he stands on a foot, a holding hand resists sliding with 5% of its force, so it follows him along a wall, around a pole or along a rope. Pulling toward the surface keeps its full force.
+- While he stands on a foot, a holding hand stays within 60 cm of the shoulder along the surface, and turns when the wrist bends more than 40 degrees.
+- The pelvis does not go further from a surface than the holding arm can reach.
+- A foot slides down on wet rock steeper than 5 degrees and on grass steeper than 38 degrees. It does not slide while a hand holds.
 - When the magic of a pair is on, a limb of that pair starts only when the other limb of the pair is not moving. The limb asked first goes first.
 - A standing foot waits while the other foot is in the air.
 - A and D together with no foot in grab: a foot goes to the ground 45 cm from its hip, toward the feet when he lies, under the hip when he is upright. The other foot follows.
