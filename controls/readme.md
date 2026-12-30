@@ -201,6 +201,8 @@ Commands:
 - A and D together with no foot in grab: a foot goes to the ground 45 cm from its hip, toward the feet when he lies, under the hip when he is upright. The other foot follows.
 - With the magic pelvis on, a foot flies directly to its mark in an arc. When the foot does not arrive, the planner searches another way.
 - While he stands, a foot with no command goes back to the ground under its hip after 1.5 seconds, or at once when the other foot gets a command.
+- With the magic pelvis on, the mark of a foot starts 56 cm behind the foot. When he walks back it starts further behind, 50 cm more for each m/s. When he walks ahead it starts nearer, up to 10 cm ahead of the foot.
+- The look decides only the place of a hand or foot. A foot points where the pelvis points, or up to 35 degrees away when that fits the ground better. A hand on a surface takes the direction with the straightest wrist. A hand in the air has a straight wrist.
 - A foot can tilt half as much as the ground, so on a slope the front of the foot carries.
 
 Magic, with one height for the legs and one for the arms:
@@ -209,6 +211,7 @@ Magic, with one height for the legs and one for the arms:
 - Belly down with no foot in grab, the pelvis stays 28 cm over the ground, until 1.5 seconds after the last command. The shoulders do the same when no hand is in grab.
 - Holding both keys of a pair lowers its height, to the bottom in 1.3 seconds. A tap of both goes back to the top.
 - The force on the pelvis or on the shoulders is at most twice the weight.
-- The pelvis turns to where the feet were asked to point.
+- At each step the pelvis turns toward the look, up to 43 degrees from the direction of the foot in grab.
+- When no foot is in grab but a foot is about to land, the magic waits, with no force. It goes on when the foot lands.
 
 Star: every limb with no command goes to its place in the star. While he stands, the feet make steps until they are 50 cm apart.
