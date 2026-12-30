@@ -206,7 +206,7 @@ Commands:
 - On a surface steeper than 17 degrees a hand slides sideways and up, and resists sliding down with its full force. On a rope it resists the same way when the rope goes down more than 17 degrees.
 - While he stands on a foot and a limb moves, and for 1 second after, sliding sideways or up needs only 5% of the force. When he only looks around, the hands keep their place. Pulling toward the surface keeps its full force.
 - While he stands on a foot, a holding hand turns when the wrist bends more than 40 degrees.
-- With a hand on a wall or a pole, or on its way there, the pelvis goes to the distance from the surface that a straight arm gives to the shoulder.
+- With a hand on a wall or a pole, or on its way there, the pelvis goes to the distance from the surface that a straight arm gives to the shoulder, and at least 52 cm.
 - When the target of a hand is more than 60 cm from the shoulder, the pelvis moves toward the target by the missing length, up to 25 cm. The mark of a hand goes up to 85 cm from the shoulder.
 - A foot slides down on wet rock steeper than 5 degrees and on grass steeper than 38 degrees. The pull of the holding hands is subtracted from what makes it slide.
 - The arm rules above do not hold while the magic of the shoulders is on.
@@ -223,13 +223,15 @@ Commands:
 
 Magic, with one height for the legs and one for the arms:
 - Pelvis on: both feet are in grab and he sits, or both leg keys are pressed. Shoulders on: both hand keys are pressed. Both on: a limb starts to move while he is belly down. With a hand on a wall only the pelvis.
-- With feet in grab, the pelvis goes so that the centre of mass is over the middle of the feet in grab, and during a step it goes toward the mark of the moving foot. With hands in grab, the shoulders go over the hands.
+- With feet in grab, the pelvis goes so that the centre of mass of the calculated body is over the middle of the feet in grab, and during a step it goes toward the mark of the moving foot. With hands in grab, the shoulders go over the hands.
 - Belly down with no foot in grab, the pelvis is pushed up to 28 cm over the ground, until 1.5 seconds after the last command. The shoulders do the same when no hand is in grab.
 - Holding both keys of a pair lowers its height, to the bottom in 1.3 seconds. A tap of both goes back to the top.
 - The force on the pelvis or on the shoulders is at most twice the weight.
-- While he stands, the whole body is calculated from the direction of the look, at every step: the smallest turn of all the joints from the neck to the pelvis that gives that direction. A turn of the pelvis to the side costs 12 times a turn of one neck joint, a bend of the pelvis 20 times, a turn of a back joint 4 times. A joint at its limit stays there and the others do the rest. The same look gives the same body.
-- The mouse turns the look around the head's own up and side directions. The look is at most 34 degrees ahead of what the head really sees. It stops 6 degrees after straight down.
-- When he looks down, the back leans toward the place he looks at, more when he looks more down. The head tries to stay level, less when the look is steep.
+- While he stands, the whole body is calculated from the direction of the look, at every step, and not from where the body is: the smallest turn of all the joints from the neck to the pelvis that gives that direction. A turn of the pelvis to the side costs 12 times a turn of one neck joint, a bend of the pelvis 20 times, a turn of a back joint 4 times. A joint at its limit stays there and the others do the rest. The same look gives the same body.
+- The mouse turns the look around the head's own up and side directions. The look is at most 34 degrees ahead of what the head really sees. It stops 30 degrees after straight down.
+- The head is level when he looks less than 30 degrees up or down. When he looks more than 60 degrees up or down, the head has the smallest turn from the front of the feet. Between the two angles it is a mix.
+- One turn vector decides all the joints. Each joint takes its part of it, less and less near its limit.
+- When the mouse is still and no limb moves, the look stays on one point of the world. The neck corrects for the movement of the body.
 - The pelvis turns until a foot in grab points 69 degrees outward or 29 degrees inward.
 - While he stands, the back does not relax.
 - When no foot is in grab but a foot is about to land, the magic waits, with no force. It goes on when the foot lands.
