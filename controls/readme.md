@@ -218,9 +218,10 @@ Commands:
 - While he stands, a foot with no command goes back to the ground under its hip after 1.5 seconds, or at once when the other foot gets a command.
 - With the magic pelvis on, the mark of a foot starts 56 cm behind the foot. When he walks back it starts further behind, 50 cm more for each m/s. When he walks ahead it starts nearer, up to 10 cm ahead of the foot.
 - A foot goes exactly to the cross hair when that place is less than 90 cm from the pelvis. Further away it goes more and more to its own side, up to 11 cm at 1.5 m.
-- On its way to such a place, the foot stays in the air until the hips are near enough for the leg to reach it, and until it points within 14 degrees of its direction. It waits at most half a second.
+- On its way to such a place, the foot stays in the air until the hips are near enough for the leg to reach it, until it points within 14 degrees of its direction, and until the pelvis has turned enough for the hip to keep that direction. It waits at most half a second.
 - The look decides only the place of a hand or foot. A hand on a surface takes the direction with the straightest wrist. A hand in the air has a straight wrist.
-- The front of a step is where he looks, when that place is more than 1.9 m from the hip. For a place nearer than 1.25 m, the step keeps the front that he has. Between, the front is a mix. So he turns by looking far, and he steps to the side or back by looking near.
+- The front of a step is where he looks, when that place is more than 1.9 m from the hip. For a place nearer than 1.25 m, the step keeps the front that he has. Between, the front is a mix.
+- A foot placed near, behind the other foot, opens the hips: 11 degrees for each 10 cm that it is behind the other foot. The foot points that much more outward, and the front turns by the same angle to the side of that foot. So he turns by looking far, or by placing a foot behind the other one.
 - A foot points 6 degrees outward from the front. A foot placed more to its own side points more outward: 7 degrees more for each 10 cm. For a near place, it points more outward also when he is low: 10 degrees more for each 10% of lowering. The most is 55 degrees. Where the ground is too small for the foot, it turns more, up to 69 degrees outward, or moves up to 20 cm.
 - A foot can tilt half as much as the ground, so on a slope the front of the foot carries.
 
