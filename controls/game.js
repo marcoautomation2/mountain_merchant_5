@@ -1,6 +1,6 @@
 import {makeSky} from './sky.js';
 import {Record,read,show,rate} from './record.js';
-import {Person,rules} from './person.js';
+import {Person} from './person.js';
 import {View} from './view.js';
 const $=id=>document.getElementById(id),canvas=$('scene'),view=new View(canvas),world=makeSky(),buttons={0:0,2:1},legs={KeyA:2,KeyD:3},pads=['padq','pade','pada','padd'].map($),bars=['bar0','bar1','bar2','bar3'].map($);
 let place=world.places[0],pose='Belly up',playing=false,slow=1,note='',till=0,locked=false,refused=!canvas.requestPointerLock,last=0,left=0,finger=null;
@@ -27,7 +27,7 @@ canvas.addEventListener('touchmove',e=>{ const t=[...e.changedTouches].find(t=>t
 const keys={KeyC:()=>{ view.third=!view.third; },KeyV:()=>{ view.side=view.side===1?-1:view.side===-1?0:1; document.body.classList.toggle('aside',!!view.side); },KeyR:()=>go(place),KeyP:copy,KeyT:()=>{ slow=slow===1?0.25:1; say(slow===1?'Normal speed':'Quarter speed'); },Escape:()=>{ if (!locked){ pause(); } }};
 addEventListener('keydown',e=>{ if (e.ctrlKey || e.metaKey || e.altKey || !playing || e.repeat){ return; } if (e.code in legs){ record.act('press',legs[e.code]); } keys[e.code]?.(); });
 addEventListener('keyup',e=>{ if (e.code in legs){ record.act('release',legs[e.code]); } });
-const hud=()=>{ b.limbs.forEach((l,i)=>{ const pulls=l.press!==null&&l.how==='pull'&&b.t-l.press>rules.tap; pads[i].dataset.s=l.press===null?'':l.how==='pull'?'bar':'aim'; bars[i].hidden=!pulls; if (pulls){ bars[i].style.setProperty('--level',l.level); bars[i].style.setProperty('--now',b.level(l)); } pads[i].dataset.grab=l.mode; }); $('note').textContent=performance.now()<till?note:''; };
+const hud=()=>{ b.limbs.forEach((l,i)=>{ pads[i].dataset.s=l.press===null?'':l.how==='pull'?'bar':'aim'; const now=b.level(l); bars[i].style.setProperty('--level',l.mode==='open'?now:l.level); bars[i].style.setProperty('--now',now); pads[i].dataset.grab=l.mode; }); $('note').textContent=performance.now()<till?note:''; };
 const size=()=>view.resize(innerWidth,innerHeight); addEventListener('resize',size);
 const loop=now=>{ requestAnimationFrame(loop); const passed=Math.min(0.05,(now-last)/1000||0); last=now; if (playing){ left=Math.min(left+passed*slow,2.5/rate); while (left>=1/rate){ record.step(); world.strands.swing(1/rate,b.tree.centre().c,b.grips(),world.soup); left-=1/rate; } hud(); } view.frame(b,passed); };
 document.body.classList.add('aside'); view.enter(world); size(); $('loading').remove(); $('menu').hidden=false; requestAnimationFrame(loop);

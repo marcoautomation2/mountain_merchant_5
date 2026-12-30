@@ -77,7 +77,7 @@ export class Person extends Angles{
   extend(l,level){ const {fold,least,most}=kit(l),a=this.real(l); l.since=this.t; l.pull={level,to:fold(least+(most-least)*level),a,best:9}; if (l.arm){ this.swivel(l); } }
   cancel(i){ const l=this.limbs[i]; l.press=l.how=l.mark=null; }
   open(l){ l.mode='open'; l.hold=[]; l.path=l.think=l.pull=l.how=null; }
-  tap(l){ l.since=this.t; if (l.was!=='open'){ this.open(l); return; } const m=this.touching(l),g=m??this.around(l); l.path=l.think=null; if (m){ this.grab(l,m); } else if (g){ this.take(l,g.p,0); } else { l.mode='close'; this.keep(l); } }
+  tap(l){ l.since=this.t; if (l.was!=='open'){ this.open(l); return; } const m=this.touching(l),g=m??this.around(l); l.path=l.think=null; if (m){ this.grab(l,m); } else if (g){ this.take(l,g.p,0); } else { l.mode='close'; l.level=this.level(l); this.keep(l); } }
   around(l){ const p=this.tree.at(l.end,l.mid),g=this.soup.nearest(p,rules.near),s=l.arm?this.soup.strands.nearest(p,rules.near):null; return s&&!(g&&g.d<s.d)?s:g&&(l.arm||g.n[1]>rules.steep)?g:null; }
   take(l,p,n){ const d=sub(this.tree.joint(l.root),p),way=norm([d[0],0,d[2]]); this.go(l,this.seat(l,mad(p,way,0.05*n))); l.take={p,n}; }
   touching(l){ const T=this.tree,p=T.at(l.end,l.mid),b=T.dir(l.end,l.back),g=this.soup.nearest(p,0.03),m=g&&dot(b,g.n)>0.7?g:null; if (!l.arm){ return m&&m.n[1]>rules.steep?m:null; } const s=this.soup.strands.nearest(p,0.03); return s&&dot(b,sub(p,s.p))>-0.03&&!(m&&m.d<s.d)?s:m; }
@@ -85,7 +85,7 @@ export class Person extends Angles{
   held(l){ return l.hold.length>0; }
   grips(){ return this.limbs.filter(l=>l.hold[0]?.rope).map(l=>({...l.hold[0].rope,p:this.tree.at(l.end,l.mid)})); }
   grab(l,m){
-    const T=this.tree,S=this.soup.strands; l.mode='grab'; l.take=null; l.path=l.think=null; this.keep(l); if (!l.arm){ l.hold=[nail(this,l,m)]; return; } if (m.strand&&m.strand.kind!=='branch'){ const s=m.strand,i=m.k-s.seg,far=s.length[i]+m.t*S.segs[m.k].l; l.n=T.dir(l.end,l.back); l.hold=[{at:l.mid,to:T.at(l.end,l.mid),rope:{k:m.k,t:m.t,ends:[[0,far],[s.n-1,s.length[s.n-1]-far]].filter((e,j)=>s.ends[j]).map(([j,long])=>({p:S.at(s.first+j),long:long+0.02}))}}]; return; }
+    const T=this.tree,S=this.soup.strands; l.mode='grab'; l.level=this.level(l); l.take=null; l.path=l.think=null; this.keep(l); if (!l.arm){ l.hold=[nail(this,l,m)]; return; } if (m.strand&&m.strand.kind!=='branch'){ const s=m.strand,i=m.k-s.seg,far=s.length[i]+m.t*S.segs[m.k].l; l.n=T.dir(l.end,l.back); l.hold=[{at:l.mid,to:T.at(l.end,l.mid),rope:{k:m.k,t:m.t,ends:[[0,far],[s.n-1,s.length[s.n-1]-far]].filter((e,j)=>s.ends[j]).map(([j,long])=>({p:S.at(s.first+j),long:long+0.02}))}}]; return; }
     l.n=m.n??norm(sub(T.at(l.end,l.mid),m.p)); const s=m.strand; l.hold=l.corners.map(q=>{ const p=T.at(l.end,q.out),g=s?S.nearest(p,0.12):this.soup.nearest(p,0.12)??m; return {at:q.at,out:s?null:q.out,slack:s?0.02:Math.hypot(dist(q.at,q.out),rules.deep)-rules.tight,to:s?mad(g.p,norm(sub(p,g.p)),g.r):mad(g.p,g.n,-rules.deep)}; });
   }
   bars(h){

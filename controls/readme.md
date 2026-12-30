@@ -110,6 +110,7 @@ So under a strong pull the hand slides slowly and settles.
 Holding the button of an arm in grab or close shows a bar in the box of that arm, at the bottom right of the screen. The arm does not move yet.
 The top of the bar is the fully extended arm, the bottom is the fully contracted arm. The level is the distance between shoulder and wrist.
 The bar starts from the present level of the arm, goes up, then down, then up again. From bottom to top it takes 1.5 seconds. It is slower near the two ends.
+The bar is always visible. In grab and close it shows the chosen level, in open the present level. A line shows the present level in every mode.
 The release gives the command: the arm extends or contracts to that level. Its mode, grab or close, stays the same.
 The shoulder blade is part of the arm: forward with an extended arm, back with a contracted arm.
 The grab opens at 0.75 times the weight of the body, pulling away or sideways.
