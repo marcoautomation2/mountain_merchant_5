@@ -60,6 +60,11 @@ export class System{
       if (off<1e-9||this.trial&&this.absurd()){ return; } this.leap();
     }
   }
+  drop(q,m){
+    const {M,x:w,had}=this,at=j=>j*(j+1)/2; for (let j=q+1;j<m;j++){ w[j]=M[at(j)+q]; }
+    for (let k=q+1;k<m;k++){ const d=at(k)+k,a=M[d],r=Math.hypot(a,w[k]),c=r/a,s=w[k]/a; M[d]=r; for (let j=k+1,e=at(j)+k;j<m;e+=++j){ M[e]=(M[e]+s*w[j])/c; w[j]=c*w[j]-s*M[e]; } }
+    for (let j=q+1;j<m;j++){ const a=at(j),b=at(j-1); for (let k=0;k<q;k++){ M[b+k]=M[a+k]; } for (let k=q;k<j;k++){ M[b+k]=M[a+k+1]; } had[j-1]=had[j]; }
+  }
   leap(){
     const {n,J,G,M,free,had,x,push,lo,hi,give,size}=this; let m=0; for (let r=0;r<n;r++){ if (push[r]>lo[r] && push[r]<hi[r] && size[r]>1e-12){ free[m++]=r; } }
     while (m>0){
@@ -68,7 +73,7 @@ export class System{
       for (let i=m-1,a=m*(m-1)/2;i>=0;i--){ const q=x[i]/=M[a+i]; for (let k=0;k<i;k++){ x[k]-=M[a+k]*q; } a-=i; }
       let k=1; for (let i=0;i<m;i++){ const r=free[i],q=push[r]+x[i]; if (q>hi[r]){ k=Math.min(k,(hi[r]-push[r])/x[i]); } else if (q<lo[r]){ k=Math.min(k,(lo[r]-push[r])/x[i]); } }
       let left=0; for (let i=0;i<m;i++){ const r=free[i],to=push[r]+x[i]*k,e=1e-9*(1+Math.abs(to)),q=k<1&&to>=hi[r]-e&&x[i]>0?hi[r]:k<1&&to<=lo[r]+e&&x[i]<0?lo[r]:to; this.apply(r,q-push[r]); push[r]=q; if (q>lo[r] && q<hi[r]){ free[left++]=r; } }
-      if (k===1 || left===m){ return; } m=left;
+      if (k===1 || left===m){ return; } for (let i=m-1,j=left-1;i>=0;i--){ if (j>=0&&had[i]===free[j]){ j--; } else { this.drop(i,this.same--); } } m=left;
     }
   }
 }
