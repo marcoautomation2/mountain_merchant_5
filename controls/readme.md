@@ -73,7 +73,8 @@ A favorite angle does not go further than 0.15 radians from the real angle: the 
 ## Arms
 
 An arm is open, grab or close.
-A tap changes open to grab, or to close when the hand finds nothing to grab.
+A tap changes open to grab, or to close when the hand finds nothing to grab within 10 cm.
+When the hand does not touch that thing yet, the tap starts the same movement as a green mark on the nearest point of that thing, and the hand grabs as soon as the palm touches. If the palm can not get there, the arm stays open.
 A tap changes grab and close to open.
 
 Holding the button of an open arm for more than 0.18 seconds, longer than a tap, shows the green mark.
@@ -86,7 +87,8 @@ The release starts the movement.
 The way of a hand or foot is searched, not chosen from a list:
 - 200 shapes of the limb, always the same, are the possible stops of the way, and half of those of an arm lie near the plane of the trunk;
 - first the program looks for final shapes with the hand on the mark that touch nothing, also with the trunk leaning up to 0.8 radians;
-- then the program takes the shortest way through the stops that touches neither the body nor the ground;
+- for a leg, the lean moves the pelvis: around the chest, or around the hip of the other leg when the foot of the other leg is in grab, so the side of the pelvis of the moving leg can go down;
+- final shapes with the same lean are tried together, starting from the best final shape; then the program takes the shortest way through the stops that touches neither the body nor the ground;
 - folding the limb a little costs less than going around;
 - another open limb in the way is moved aside, unless a way around it is about as short;
 - when no final shape is possible, the end is the free stop nearest to the mark.
@@ -114,6 +116,7 @@ A leg is open, grab or close, like an arm.
 The foot grabs only ground up to about 40 degrees steep.
 
 A foot grabs only with a tap, never by itself.
+The 10 cm of the tap are measured from the middle of the sole.
 Holding the key of a leg in grab or close contracts the leg, then extends the leg.
 The contraction ends when the leg makes no progress for 0.4 seconds.
 
