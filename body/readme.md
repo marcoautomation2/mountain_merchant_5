@@ -25,12 +25,13 @@ A 'bone' is one rigid piece. A bone is made of one or more 'tubes', fixed to eac
 
 ## Bars
 
-A 'bar' goes from a point of one bone to a point of another bone. The body has 129 bars.
+A 'bar' goes from a point of one bone to a point of another bone. The body has 131 bars.
 A bar has a shortest and a longest length. The joints have no other limits.
 A bar is two bars with a joint between them. Stretched out they are the longest length, folded back they are the shortest.
 A bar is not solid.
 
-- A joint that turns every way has 6 bars in the spine and the wrist, 8 in the hip, 9 in the shoulder.
+- A joint that turns every way has 6 bars in the spine and the wrist, 8 in the hip, 10 in the shoulder.
+- One bar of the shoulder stops the upper arm from lying across the front of the chest.
 - A hinge has 1 bar. The two hinges of an elbow or a knee share 1 bar.
 - A bar from the pelvis to each shin stops a straight leg at 80 degrees from hanging down, in every direction. A bent knee makes it loose.
 - A bar from the pelvis to each thigh stops the thigh at 120 degrees from hanging down, in every direction. To go higher, the spine has to bend. Both bars start straight below the hip, so the higher the leg, the longer the bar.

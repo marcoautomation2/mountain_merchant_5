@@ -5,7 +5,7 @@ import {Auto} from './auto.js';
 import {View} from './view.js';
 const $=id=>document.getElementById(id),canvas=$('scene'),view=new View(canvas),world=makeSky(),buttons={0:0,2:1},legs={KeyA:2,KeyD:3},pads=['padq','pade','pada','padd'].map($),bars=['bar0','bar1','bar2','bar3'].map($);
 let place=world.places[0],pose='Belly up',playing=false,slow=1,note='',till=0,locked=false,refused=!canvas.requestPointerLock,last=0,left=0,finger=null,auto=null;
-const b=new Person(world.soup),lie=p=>{ const g=world.soup.ray([p.p[0],p.p[1]+1,p.p[2]],[0,-1,0],4); b.start(pose,g.p,p.yaw); }; lie(place); const record=new Record(b),say=t=>{ note=t; till=performance.now()+3000; };
+const b=new Person(world.soup),lie=to=>{ const p=pose==='Upright'?to:to.lie??to,g=world.soup.ray([p.p[0],p.p[1]+1,p.p[2]],[0,-1,0],4); b.start(pose,g.p,p.yaw); }; lie(place); const record=new Record(b),say=t=>{ note=t; till=performance.now()+3000; };
 const capture=()=>{ canvas.requestPointerLock?.()?.catch?.(()=>{ refused=true; }); };
 const play=()=>{ playing=true; document.body.classList.add('playing'); canvas.focus(); capture(); };
 const drop=()=>b.limbs.forEach(l=>record.act('cancel',l.i)),manual=()=>{ if (auto){ auto=null; drop(); say('Auto off: you move him'); } document.body.classList.remove('auto'); },automatic=()=>{ if (auto){ manual(); return; } drop(); auto=new Auto(b,(k,i)=>record.act(k,i),(x,y)=>record.turn(x,y),()=>{}); document.body.classList.add('auto'); say('Auto on: tap the arrows'); },ways={ArrowUp:'ahead',ArrowDown:'back',ArrowLeft:'left',ArrowRight:'right'};

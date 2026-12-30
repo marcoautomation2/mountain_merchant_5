@@ -59,7 +59,7 @@ export const makeSky=()=>{
     const put=(s,x,y,on=0)=>{ const l=c.turned?end.s-s-on:s+on; return add(add(mul(d,rim-0.12+l),mul(r,k*x)),[0,y,0]); },lift=high-0.015-(c.turned?end.y:0),level=s=>({...at(s),y:at(s).y+lift});
     const f={wall:2.55,at:level,y:s=>level(s).y,put,ground:(s,x=0)=>{ const q=level(s); return put(s,x,q.y+Math.max(-q.w,Math.min(q.w,x))*q.bank); },kit:{soup,rnd,seeds,clumps}}; for (const p of c.parts){ slab(soup,p,level,put); } c.build(f);
     const far=c.turned?0.7:end.s-0.7,seat=f.ground(far),toward=yaw+Math.PI; log(soup,seat,yaw); rests.push({p:mad(seat,d,-0.4),yaw:toward});
-    const gate=add(mul(d,rim-0.9),[0,high,0]); signs.push({p:mad(gate,r,-1.35),to:[{text:c.name,at:gate}]}); places.push(c.stand?{name:c.name,p:f.ground(...c.stand),yaw:yaw-Math.PI/2,first:true}:{name:c.name,p:add(mul(d,rim-1.6),[0,high,0]),yaw});
+    const gate=add(mul(d,rim-0.9),[0,high,0]); signs.push({p:mad(gate,r,-1.35),to:[{text:c.name,at:gate}]}); places.push(c.stand?{name:c.name,p:f.ground(...c.stand),yaw:yaw-Math.PI/2,lie:{p:f.ground(c.stand[0],c.stand[1]-0.6),yaw},first:true}:{name:c.name,p:add(mul(d,rim-1.6),[0,high,0]),yaw});
   });
   const alone=[0.9,high,-2.2]; trunk({ground:()=>alone,kit:{soup}},0,0,0.18,9);
   for (let i=0;i<5;i++){ const a=1+i*1.23; tree(soup,[cos(a)*8.3,high,-sin(a)*8.3],8+rnd()*3,rnd); }

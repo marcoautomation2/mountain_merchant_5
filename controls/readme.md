@@ -206,8 +206,8 @@ Commands:
 - On a surface steeper than 17 degrees a hand slides sideways and up, and resists sliding down with its full force. On a rope it resists the same way when the rope goes down more than 17 degrees.
 - While he stands on a foot and a limb moves, and for 1 second after, sliding sideways or up needs only 5% of the force. When he only looks around, the hands keep their place. Pulling toward the surface keeps its full force.
 - While he stands on a foot, a holding hand turns when the wrist bends more than 40 degrees.
-- With a hand on a wall or a pole, or on its way there, the pelvis goes to the distance from the surface that a straight arm gives to the shoulder, and at least 50 cm.
-- When the target of a hand is more than 60 cm from the shoulder, the pelvis moves toward the target by the missing length, up to 25 cm. The mark of a hand goes up to 85 cm from the shoulder.
+- With a hand on a wall or a pole, or on its way there, the pelvis goes to the distance from the surface that a straight arm gives to the shoulder, and at least 54 cm.
+- When the target of a hand is more than 65 cm from the shoulder, the pelvis moves toward the target by the missing length, up to 25 cm. The mark of a hand goes up to 90 cm from the shoulder.
 - A foot slides down on wet rock steeper than 5 degrees and on grass steeper than 38 degrees. The pull of the holding hands is subtracted from what makes it slide.
 - The arm rules above do not hold while the magic of the shoulders is on.
 - When the magic of a pair is on, a limb of that pair starts only when the other limb of the pair is not moving. The limb asked first goes first.
@@ -217,6 +217,7 @@ Commands:
 - With the magic pelvis on, a foot flies directly to its mark in an arc. When the foot does not arrive, the planner searches another way.
 - While he stands, a foot with no command goes back to the ground under its hip after 1.5 seconds, or at once when the other foot gets a command.
 - With the magic pelvis on, the mark of a foot starts 56 cm behind the foot. When he walks back it starts further behind, 50 cm more for each m/s. When he walks ahead it starts nearer, up to 10 cm ahead of the foot.
+- A foot goes exactly to the cross hair when that place is less than 70 cm in front of the pelvis. Further away it goes more and more to its own side, up to 11 cm at 1.4 m.
 - The look decides only the place of a hand or foot. A hand on a surface takes the direction with the straightest wrist. A hand in the air has a straight wrist.
 - A foot points 6 degrees outward from where he looks. A foot placed more to its own side points more outward: 7 degrees more for each 10 cm, up to 46 degrees. Where the ground is too small for the foot, it turns more, up to 69 degrees outward, or moves up to 20 cm.
 - A foot can tilt half as much as the ground, so on a slope the front of the foot carries.
@@ -228,7 +229,9 @@ Magic, with one height for the legs and one for the arms:
 - Holding both keys of a pair lowers its height, to the bottom in 1.3 seconds. A tap of both goes back to the top.
 - The force on the pelvis or on the shoulders is at most twice the weight.
 - While he stands, the whole body is calculated from the direction of the look, at every step, and not from where the body is: the smallest turn of all the joints from the neck to the pelvis that gives that direction. A turn of the pelvis to the side costs 12 times a turn of one neck joint, a bend of the pelvis 20 times, a turn of a back joint 4 times. A joint at its limit stays there and the others do the rest. The same look gives the same body.
-- The mouse turns the look around the head's own up and side directions. The look is at most 34 degrees ahead of what the head really sees. It stops 30 degrees after straight down.
+- The mouse turns the look around the head's own up and side directions. The look is at most 120 degrees from the front, and never further than the joints can turn the head.
+- While the mouse moves, the look is at most 34 degrees ahead of what the head really sees. In the half second after the mouse stops, this goes down to 3 degrees.
+- The front is where he looked at the last step. When he stands still, each hand in grab turns the front half way toward the surface that it holds. With both hands on a wall, he turns to the wall as far as the feet allow.
 - The head is level when he looks less than 30 degrees up or down. When he looks more than 60 degrees up or down, the head has the smallest turn from the front of the feet. Between the two angles it is a mix.
 - One turn vector decides all the joints. Each joint takes its part of it, less and less near its limit.
 - When the mouse is still and no limb moves, the look stays on one point of the world. The neck corrects for the movement of the body.
