@@ -113,10 +113,8 @@ The release of the button stops the movement there.
 A leg is open, grab or close, like an arm.
 The foot grabs only ground up to about 40 degrees steep.
 
-'Looking ahead' is a look that needs only the neck.
-While looking ahead, holding the key of a foot in grab opens the foot and aims.
 A foot grabs only with a tap, never by itself.
-While looking down, holding the key of a leg in grab or close contracts the leg, then extends the leg.
+Holding the key of a leg in grab or close contracts the leg, then extends the leg.
 The contraction ends when the leg makes no progress for 0.4 seconds.
 
 A foot in grab is nailed to the ground, and the shin, the ankle and the toes are nailed with it.

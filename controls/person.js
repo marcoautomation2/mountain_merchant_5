@@ -6,7 +6,7 @@ import {Angles,tune} from './angles.js';
 import * as armKit from './arm.js';
 import * as legKit from './leg.js';
 import {Planner,put,kit} from './plan.js';
-export const rules={effort:0.5,neck:0.78,lead:0.15,slow:0.2,level:4,unbend:0.5,rest:0.5,sink:4,fade:1.2,wake:6,trunk:176,throat:50,leg:150,knee:300,arm:73,tap:0.18,back:0.55,mark:1.1,far:20,strong:0.75,relax:1.5,elbow_late:0.2,aside:0.2,reach:0.6,soft:3e-4,cord:120000,deep:0.03,tight:0.003,damp:3000,renew:8,palm:16,fingers:16,thumb:16,stall:0.4,foot:35,toes:16,hip_late:0.6,stride:0.15,sag:0.03,step:0.11,steep:0.77};
+export const rules={effort:0.5,lead:0.15,slow:0.2,level:4,unbend:0.5,rest:0.5,sink:4,fade:1.2,wake:6,trunk:176,throat:50,leg:150,knee:300,arm:73,tap:0.18,back:0.55,mark:1.1,far:20,strong:0.75,relax:1.5,elbow_late:0.2,aside:0.2,reach:0.6,soft:3e-4,cord:120000,deep:0.03,tight:0.003,damp:3000,renew:8,palm:16,fingers:16,thumb:16,stall:0.4,foot:35,toes:16,hip_late:0.6,stride:0.15,sag:0.03,step:0.11,steep:0.77};
 export const names=['left hand','right hand','left foot','right foot'];
 const heavy=links.reduce((s,l)=>s+l.mass,0)*9.81,chest=part['ribs 3'],at=n=>joints.findIndex(j=>j.name===n);
 const spine=joints.map((j,i)=>[j,i]).filter(([j])=>j.kind==='ball'&&/belly|ribs|neck|head/.test(j.name)).map(([j,i])=>({j,i,neck:/neck|head/.test(j.name)}));
@@ -68,8 +68,7 @@ export class Person extends Angles{
     const resting=this.t-this.still>rules.rest&&this.limbs.every(l=>l.press===null); this.tense=resting?this.tense*Math.exp(-rules.fade*H):Math.min(1,this.tense+rules.wake*H); for (const q of spine){ this.strength[q.i]=(q.neck?rules.throat:rules.trunk)*this.tense; }
     if (resting){ const k=Math.min(1,rules.sink*H); this.curl=this.curl.map((r,i)=>lerp(r,quat.log(this.shape(spine[i].j)),k)); this.lean=mul(this.lean,1-k); for (const l of this.legs()){ if (this.tense<0.05){ l.abs=l.open=null; } if (l.abs){ l.abs.to=quat.mul(quat.exp(...mul(this.left(l),k)),l.abs.to); } if (l.open!==null){ l.open+=(this.knee(l)-l.open)*k; } } } this.bend();
   }
-  ahead(){ return Math.abs(this.curl.reduce((s,r)=>s+r[0],0))<rules.neck; }
-  press(i){ const l=this.limbs[i]; l.was=l.mode; if (!l.arm&&l.mode==='grab'&&this.ahead()){ this.open(l); l.since=this.t; } l.press=this.t; l.how=l.mode==='open'?'aim':'pull'; }
+  press(i){ const l=this.limbs[i]; l.was=l.mode; l.press=this.t; l.how=l.mode==='open'?'aim':'pull'; }
   release(i){ const l=this.limbs[i],held=this.t-l.press; if (l.press===null){ return; } l.press=null; if (held<rules.tap){ this.tap(l); } else if (l.how==='aim'&&l.mark){ this.go(l,l.mark); } else if (l.how==='pull'){ this.keep(l); } l.how=l.mark=l.pull=null; }
   cancel(i){ const l=this.limbs[i]; l.press=l.how=l.mark=l.pull=null; }
   open(l){ l.mode='open'; l.hold=[]; l.path=l.think=l.pull=l.how=null; }
