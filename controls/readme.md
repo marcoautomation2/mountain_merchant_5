@@ -206,7 +206,7 @@ Commands:
 - On a surface steeper than 17 degrees a hand slides sideways and up, and resists sliding down with its full force. On a rope it resists the same way when the rope goes down more than 17 degrees.
 - While he stands on a foot and a limb moves, and for 1 second after, sliding sideways or up needs only 5% of the force. When he only looks around, the hands keep their place. Pulling toward the surface keeps its full force.
 - While he stands on a foot, a holding hand turns when the wrist bends more than 40 degrees.
-- With a hand on a wall or a pole, or on its way there, the pelvis goes to the distance from the surface that a straight arm gives to the shoulder, and at least 52 cm.
+- With a hand on a wall or a pole, or on its way there, the pelvis goes to the distance from the surface that a straight arm gives to the shoulder, and at least 50 cm.
 - When the target of a hand is more than 60 cm from the shoulder, the pelvis moves toward the target by the missing length, up to 25 cm. The mark of a hand goes up to 85 cm from the shoulder.
 - A foot slides down on wet rock steeper than 5 degrees and on grass steeper than 38 degrees. The pull of the holding hands is subtracted from what makes it slide.
 - The arm rules above do not hold while the magic of the shoulders is on.
