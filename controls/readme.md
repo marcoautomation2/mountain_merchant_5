@@ -168,11 +168,21 @@ Standing: small looks to the left and to the right, no key.
 Without nails, before a step: it looks near its feet and shortens the standing leg a little with the bar, until the weight is over the standing foot.
 It can not turn over from belly down.
 
+## Magic pelvis
+In the page `../pelvis/` a foot in grab is held by tendons, as without nails, and a force acts on the pelvis.
+The force starts when both feet are in grab and the line from the pelvis to the shoulders rises more than about 24 degrees. It stops when no foot is in grab.
+The force moves the pelvis so that the centre of mass is over the middle of the feet in grab: two feet, or one.
+The height: the highest place where the distance from hip to ankle of each leg in grab is at most the one of its bar.
+While the other foot goes to its mark, the pelvis goes down with it, just enough to reach the mark.
+The force carries the weight, plus 4000 N for each m/s of missing speed, at most 1.5 times the weight along each axis. The pelvis moves at most 0.7 m/s.
+Knee and ankle of a leg in grab are free. The hips keep the pelvis upright, bent forward by the mouse and by the squat, and turned as the feet.
+When both feet become in grab, both bars go to the top.
+
 ## Files
 
 - `angles.js`: the favorite angle and the strength of each joint.
 - `person.js`: from the mouse to the favorite angles of the spine and of the arms.
-- `foot.js`: how a foot in grab holds the ground: the nail. `../no_nails/foot.js` takes its place in the page without nails.
+- `foot.js`: how a foot in grab holds the ground: the nail. `../no_nails/foot.js` takes its place in the page without nails, `../pelvis/foot.js` in the page with the magic pelvis.
 - `auto.js`: the auto player.
 - `arm.js`: the shape of an arm that puts the hand at a given place.
 - `plan.js`: the search of the way of a hand or foot.
