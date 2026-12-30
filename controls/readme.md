@@ -200,12 +200,12 @@ Commands:
 - A holding hand is four corners of the palm. At every step each corner finds the nearest surface, up to 6 cm away, and pulls toward it.
 - A holding hand resists with a force that depends on the material and on the shape around the palm: more on a pole or an edge than on a flat wall. A stronger pull makes the hand slide, and the hold moves with it.
 - A surface opens a hand only when no surface is within 6 cm of any corner. A rope opens a hand only when the hand slides past a free end.
-- A holding arm keeps two things from the moment of the grab: the distance between shoulder and hand, and the angle between the line shoulder-hand and the line shoulders-pelvis. Each of its joints uses at most 250 Nm. While a foot moves on a command, at most 60 Nm.
-- When both hands hold, the arms also keep the distance between the two hands.
+- A holding arm is a straight arm. A bar from the hand to the shoulder grows to 97% of the full length of the arm, at most 50 cm per second. A bar from the hand to the pelvis keeps the angle that the line shoulder-hand has with the line shoulders-pelvis at the grab. Each bar pushes and pulls with at most twice the weight of the body. While a foot moves on a command, the bar to the pelvis has a quarter of that. The joints of the arm only follow.
+- When both hands hold, a third bar keeps the distance between the two hands.
 - On a surface steeper than 17 degrees a hand slides sideways and up, and resists sliding down with its full force. On a rope it resists the same way when the rope goes down more than 17 degrees.
 - While he stands on a foot, sliding sideways or up needs only 5% of the force. Pulling toward the surface keeps its full force.
 - While he stands on a foot, a holding hand turns when the wrist bends more than 40 degrees.
-- With a hand on a wall or a pole, the pelvis goes under the shoulders, at the distance from the surface that the shoulder had at the grab.
+- With a hand on a wall or a pole, the pelvis goes under the shoulders, at the distance from the surface that a straight arm gives.
 - A foot slides down on wet rock steeper than 5 degrees and on grass steeper than 38 degrees. The pull of the holding hands is subtracted from what makes it slide.
 - The arm rules above do not hold while the magic of the shoulders is on.
 - When the magic of a pair is on, a limb of that pair starts only when the other limb of the pair is not moving. The limb asked first goes first.
