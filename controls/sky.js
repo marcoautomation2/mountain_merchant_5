@@ -64,6 +64,7 @@ export const makeSky=()=>{
   const alone=[0.9,high,-2.2]; trunk({ground:()=>alone,kit:{soup}},0,0,0.18,9);
   for (let i=0;i<5;i++){ const a=1+i*1.23; tree(soup,[cos(a)*8.3,high,-sin(a)*8.3],8+rnd()*3,rnd); }
   for (let i=0;i<900;i++){ const a=rnd()*6.283,r=4.4+rnd()*5.8; tufts.push([cos(a)*r,high+0.01,sin(a)*r,rnd()]); }
+  const wide=s=>({s,y:0,w:2.5,rough:0,mat:'dirt',bank:0,inner:90,up:2.6}),plain=[wide(0),wide(16)],flatAt=profile(plain); slab(soup,plain,s=>({...flatAt(s),y:high}),(s,x,y)=>[8-s,y,44-x]); places.push({name:'Wide wall',p:[0,high,43],yaw:0}); rests.push({p:[-6,high,45],yaw:0});
   const chart={box:[-34,-41,68],land:rim,rivers:[],roads:places.slice(1).map((p,i)=>({half:1.6,pts:[p.p,rests[i+1].p]})),towns:places.slice(1).map((p,i)=>({name:p.name,p:mad(rests[i+1].p,norm([rests[i+1].p[0],0,rests[i+1].p[2]]),1.5)}))};
   soup.build(); strands.build(); return {soup,strands,tufts,clumps,folk:[],rests,signs,places,chart,low:high-22,first:0};
 };

@@ -194,22 +194,24 @@ The page `../merged/` replaces two files of this page: `../merged/person.js` for
 
 Commands:
 - Holding a key shows the green mark. The mark starts behind the limb and goes forward along the look. Releasing the key sends the limb there.
-- The limb grabs when it touches something after 60% of its way. It opens when it gets a new command. A foot opens also when it slides 5 cm away from its grip.
+- A hand grabs when it touches something after 60% of its way. A foot on its way to the ground grabs within 3 cm of its mark, or at the end of its way. It opens when it gets a new command. A foot opens also when it slides 5 cm away from its grip.
 - With the magic pelvis on, the mark of a foot moves over the ground, keeps the width between the feet, and is at most 90 cm from the other foot. A mark within 15 cm of something goes onto it. The mark of a hand in the air goes down to the ground below it when the look meets the ground and the arm reaches it.
 - A hand grabs a surface up to 5 cm away, when the palm is turned toward it. A hand that ends its way within 15 cm of a surface goes to the nearest place on it, one time.
 - A holding hand is four corners of the palm. At every step each corner finds the nearest surface, up to 6 cm away, and pulls toward it.
 - A holding hand resists with a force that depends on the material and on the shape around the palm: more on a pole or an edge than on a flat wall. A stronger pull makes the hand slide, and the hold moves with it.
 - A surface opens a hand only when no surface is within 6 cm of any corner. A rope opens a hand only when the hand slides past a free end.
 - A holding arm is a straight arm. A bar from the hand to the shoulder grows to 97% of the full length of the arm, at most 50 cm per second. A bar from the hand to the pelvis keeps the angle that the line shoulder-hand has with the line shoulders-pelvis at the grab. Each bar pushes and pulls with at most twice the weight of the body. While a foot moves on a command, the bar to the pelvis has a quarter of that. The joints of the arm only follow.
+- When no limb moves on a command and the magic holds him, the arm bars take the length that the arm has in the body calculated from the look. They go back to the straight arm when a limb moves, until 1 second after.
 - When both hands hold, a third bar keeps the distance between the two hands.
 - On a surface steeper than 17 degrees a hand slides sideways and up, and resists sliding down with its full force. On a rope it resists the same way when the rope goes down more than 17 degrees.
-- While he stands on a foot, sliding sideways or up needs only 5% of the force. Pulling toward the surface keeps its full force.
+- While he stands on a foot and a limb moves, and for 1 second after, sliding sideways or up needs only 5% of the force. When he only looks around, the hands keep their place. Pulling toward the surface keeps its full force.
 - While he stands on a foot, a holding hand turns when the wrist bends more than 40 degrees.
 - With a hand on a wall or a pole, or on its way there, the pelvis goes to the distance from the surface that a straight arm gives to the shoulder.
 - When the target of a hand is more than 60 cm from the shoulder, the pelvis moves toward the target by the missing length, up to 25 cm. The mark of a hand goes up to 85 cm from the shoulder.
 - A foot slides down on wet rock steeper than 5 degrees and on grass steeper than 38 degrees. The pull of the holding hands is subtracted from what makes it slide.
 - The arm rules above do not hold while the magic of the shoulders is on.
 - When the magic of a pair is on, a limb of that pair starts only when the other limb of the pair is not moving. The limb asked first goes first.
+- A foot in grab keeps its place on the ground when he looks around.
 - A standing foot waits while the other foot is in the air.
 - A and D together with no foot in grab: a foot goes to the ground 45 cm from its hip, toward the feet when he lies, under the hip when he is upright. The other foot follows.
 - With the magic pelvis on, a foot flies directly to its mark in an arc. When the foot does not arrive, the planner searches another way.
@@ -226,6 +228,8 @@ Magic, with one height for the legs and one for the arms:
 - Holding both keys of a pair lowers its height, to the bottom in 1.3 seconds. A tap of both goes back to the top.
 - The force on the pelvis or on the shoulders is at most twice the weight.
 - While he stands, the whole body is calculated from the direction of the look, at every step: the smallest turn of all the joints from the neck to the pelvis that gives that direction. A turn of the pelvis to the side costs 12 times a turn of one neck joint, a bend of the pelvis 20 times, a turn of a back joint 4 times. A joint at its limit stays there and the others do the rest. The same look gives the same body.
+- The mouse turns the look around the head's own up and side directions. The look is at most 34 degrees ahead of what the head really sees. It stops 6 degrees after straight down.
+- When he looks down, the back leans toward the place he looks at, more when he looks more down. The head tries to stay level, less when the look is steep.
 - The pelvis turns until a foot in grab points 69 degrees outward or 29 degrees inward.
 - While he stands, the back does not relax.
 - When no foot is in grab but a foot is about to land, the magic waits, with no force. It goes on when the foot lands.
