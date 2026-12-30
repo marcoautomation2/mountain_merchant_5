@@ -218,9 +218,10 @@ Commands:
 - While he stands, a foot with no command goes back to the ground under its hip after 1.5 seconds, or at once when the other foot gets a command.
 - With the magic pelvis on, the mark of a foot starts 56 cm behind the foot. When he walks back it starts further behind, 50 cm more for each m/s. When he walks ahead it starts nearer, up to 10 cm ahead of the foot.
 - A foot goes exactly to the cross hair when that place is less than 90 cm from the pelvis. Further away it goes more and more to its own side, up to 11 cm at 1.5 m.
-- On its way to such a place, the foot stays in the air until the hips are near enough for the leg to reach it, at most half a second.
+- On its way to such a place, the foot stays in the air until the hips are near enough for the leg to reach it, and until it points within 14 degrees of its direction. It waits at most half a second.
 - The look decides only the place of a hand or foot. A hand on a surface takes the direction with the straightest wrist. A hand in the air has a straight wrist.
-- A foot points 6 degrees outward from where he looks. A foot placed more to its own side points more outward: 7 degrees more for each 10 cm, up to 46 degrees. Where the ground is too small for the foot, it turns more, up to 69 degrees outward, or moves up to 20 cm.
+- The front of a step is where he looks, when that place is more than 1.9 m from the hip. For a place nearer than 1.25 m, the step keeps the front that he has. Between, the front is a mix. So he turns by looking far, and he steps to the side or back by looking near.
+- A foot points 6 degrees outward from the front. A foot placed more to its own side points more outward: 7 degrees more for each 10 cm. For a near place, it points more outward also when he is low: 10 degrees more for each 10% of lowering. The most is 55 degrees. Where the ground is too small for the foot, it turns more, up to 69 degrees outward, or moves up to 20 cm.
 - A foot can tilt half as much as the ground, so on a slope the front of the foot carries.
 
 Magic, with one height for the legs and one for the arms:
@@ -232,7 +233,7 @@ Magic, with one height for the legs and one for the arms:
 - While he stands, the whole body is calculated from the direction of the look, at every step, and not from where the body is: the smallest turn of all the joints from the neck to the pelvis that gives that direction. A turn of the pelvis to the side costs 12 times a turn of one neck joint, a bend of the pelvis 20 times, a turn of a back joint 4 times. A joint at its limit stays there and the others do the rest. The same look gives the same body.
 - The mouse turns the look around the head's own up and side directions. The look is at most 120 degrees from the front, and never further than the joints can turn the head.
 - While the mouse moves, the look is at most 34 degrees ahead of what the head really sees. In the half second after the mouse stops, this goes down to 3 degrees.
-- The front is where he looked at the last step. When he stands still, each hand in grab turns the front half way toward the surface that it holds. With both hands on a wall, he turns to the wall as far as the feet allow.
+- The front is the front of the last step. When he stands still, each hand in grab turns the front half way toward the surface that it holds. With both hands on a wall, he turns to the wall as far as the feet allow.
 - The head is level when he looks less than 30 degrees up or down. When he looks more than 60 degrees up or down, the head has the smallest turn from the front of the feet. Between the two angles it is a mix.
 - One turn vector decides all the joints. Each joint takes its part of it, less and less near its limit.
 - When the mouse is still and no limb moves, the look stays on one point of the world. The neck corrects for the movement of the body.
