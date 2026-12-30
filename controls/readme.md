@@ -156,10 +156,20 @@ The hip of a leg in grab or close stays where it is, until the look or a command
 A knee extends or contracts at most at 1.5 radians per second, an elbow at 3.
 While the button of the green mark is down, a limb that is not relaxed yet does not relax. The release moves the limb from there to the new target.
 
+## Auto
+
+The auto player presses and releases the two leg keys, and moves the mouse. It does nothing else.
+It reads where the body is: the feet, the hips, the head, the green mark and the bars.
+Stand up: aim both feet near the butt, grab, both bars to the bottom, both bars to the top, look high up to straighten the back.
+One step: tap the rear foot open, aim it 25 cm past the other foot, tap to grab, bar to the top.
+The place of the foot is never farther than the leg reaches.
+It can not turn over from belly down.
+
 ## Files
 
 - `angles.js`: the favorite angle and the strength of each joint.
 - `person.js`: from the mouse to the favorite angles of the spine and of the arms.
+- `auto.js`: the auto player.
 - `arm.js`: the shape of an arm that puts the hand at a given place.
 - `plan.js`: the search of the way of a hand or foot.
 - `leg.js`: the shape of a leg that puts the foot at a given place.

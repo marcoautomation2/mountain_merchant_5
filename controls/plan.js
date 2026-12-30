@@ -5,7 +5,7 @@ import {pair} from '../body/contact.js';
 import {tilt} from '../body/nail.js';
 import * as armKit from './arm.js';
 import * as legKit from './leg.js';
-const chest=part['ribs 3'],size=200,near=10,fine=0.15,touch=0.004,lift=0.005,clear=0.03,around=0.6,none=new Set(),fits=Body.prototype.fits,spots=caps.map(c=>dist(c.a,c.b)/2+c.r);
+const chest=part['ribs 3'],size=200,near=10,fine=0.15,touch=0.004,lift=0.005,clear=0.04,rise=0.7,around=0.6,none=new Set(),fits=Body.prototype.fits,spots=caps.map(c=>dist(c.a,c.b)/2+c.r);
 export const kit=l=>l.arm?armKit:legKit;
 export const put=(Q,l,s)=>{ if (!l.arm){ Q.rel[l.root]=s.hip; Q.angle[l.root+1]=Q.angle[l.root+2]=s.knee; Q.angle[l.end-1]=s.ankle; Q.angle[l.end]=s.foot; Q.place(); return; } Q.angle[l.root-1]=s.blade; Q.rel[l.root]=s.upper; Q.angle[l.root+1]=Q.angle[l.root+2]=s.elbow; Q.rel[l.end]=s.palm; Q.place(); };
 const nearest=(list,s,gap,k)=>list.map((q,i)=>[i,gap(s,q)]).sort((a,b)=>a[1]-b[1]).slice(0,k);
@@ -22,8 +22,8 @@ export class Planner{
   }
   bears(Q,o){ let m=0,c=[0,0,0]; links.forEach((k,i)=>{ if (i<o.root+2||i>o.end+1){ m+=k.mass; c=mad(c,Q.at(i,k.com??[0,0,0]),k.mass); } }); const d=sub(mul(c,1/m),Q.joint(o.root+1)); return m*9.81*Math.hypot(d[0],d[2])<this.p.carry; }
   free(Q,l,s,skip=none,ground=true,up=-touch){
-    const {soup,own}=this.p; put(Q,l,s); const E=Q.ends,mid=i=>[(E[i*6]+E[i*6+3])/2,(E[i*6+1]+E[i*6+4])/2,(E[i*6+2]+E[i*6+5])/2]; for (const [a,b] of this.pairs[l.i]){ if (skip.has(own[caps[b].link])){ continue; } if (dist(mid(a),mid(b))>spots[a]+spots[b]){ continue; } const i=a*6,j=b*6; if (pair(E[i],E[i+1],E[i+2],E[i+3],E[i+4],E[i+5],E[j],E[j+1],E[j+2],E[j+3],E[j+4],E[j+5])<caps[a].r+caps[b].r-touch){ return false; } }
-    if (ground){ for (const i of this.mine[l.i]){ const a=[E[i*6],E[i*6+1],E[i*6+2]],b=[E[i*6+3],E[i*6+4],E[i*6+5]]; for (const k of [0,0.5,1]){ const x=lerp(a,b,k),m=soup.nearest(x,0.12); if (m&&(dot(sub(x,m.p),m.n)<0?-m.d:m.d)<caps[i].r+(caps[i].link>=l.end?up:-touch)){ return false; } } } } return true;
+    const {soup,own}=this.p; put(Q,l,s); const E=Q.ends,air=typeof up==='number'?up:up(Q.at(l.end,l.mid)),mid=i=>[(E[i*6]+E[i*6+3])/2,(E[i*6+1]+E[i*6+4])/2,(E[i*6+2]+E[i*6+5])/2]; for (const [a,b] of this.pairs[l.i]){ if (skip.has(own[caps[b].link])){ continue; } if (dist(mid(a),mid(b))>spots[a]+spots[b]){ continue; } const i=a*6,j=b*6; if (pair(E[i],E[i+1],E[i+2],E[i+3],E[i+4],E[i+5],E[j],E[j+1],E[j+2],E[j+3],E[j+4],E[j+5])<caps[a].r+caps[b].r-touch){ return false; } }
+    if (ground){ for (const i of this.mine[l.i]){ const a=[E[i*6],E[i*6+1],E[i*6+2]],b=[E[i*6+3],E[i*6+4],E[i*6+5]]; for (const k of [0,0.5,1]){ const x=lerp(a,b,k),m=soup.nearest(x,0.12); if (m&&(dot(sub(x,m.p),m.n)<0?-m.d:m.d)<caps[i].r+(caps[i].link>=l.end?air:-touch)){ return false; } } } } return true;
   }
   *goals(l,to,skip,known={}){
     const {p}=this,{solve,gap}=kit(l),now=p.now(l),turns=to.free||to.cord?[0]:[0,-0.5,0.5,-1,1,-1.5,1.5],spins=k=>armKit.swivels.filter((w,i)=>i%k===0);
@@ -33,10 +33,16 @@ export class Planner{
   }
   close(l,to,skip,most=6,lean=this.p.lean,low=null){ const {p}=this,Q=this.pose(this.Q[3],l,lean,low),{gap}=kit(l),now=p.now(l),down=l.arm?-1:1,rank=s=>{ put(Q,l,s); return dist(Q.at(l.end,l.mid),to.p)*20+Math.sqrt(Math.max(0,2-2*down*dot(Q.dir(l.end,[0,1,0]),to.n)))*0.5+gap(now,s)*0.1; }; const out=[]; for (const s of [...this.maps[l.i],now].map(s=>({s,cost:rank(s)})).sort((a,b)=>a.cost-b.cost)){ if (out.length<most&&this.free(Q,l,s.s,skip)){ out.push({...s,lean,low,to,stop:true}); } } return out; }
   arcs(l,a,b){ const {mix}=kit(l),m=mix(a,b,0.5,l),more=(s,d)=>{ const t=l.arm?{...s,elbow:clamp(s.elbow+d/2,0.03,1.28)}:{...s,hip:quat.mul(quat.exp(d/2,0,0),s.hip),knee:clamp(s.knee+d/2,0.03,1.33),ankle:0.35}; return l.arm||fits(l.shoulder,t.hip)?[t]:[]; }; return [0.09,0.25,0.5,0.9,1.4].flatMap(d=>[...more(m,d),...more(mix(a,b,0.15,l),d),...more(mix(a,b,0.85,l),d)]); }
-  *way(l,goals,skip){ const apart=(a,b)=>a.stop!==b.stop||a.low!==b.low||dist(a.lean,b.lean)>1e-6; for (let rest=goals;rest.length;rest=rest.filter(g=>apart(g,rest[0]))){ const w=yield* this.route(l,rest.filter(g=>!apart(g,rest[0])),skip); if (w){ return w; } } return null; }
+  *step(l,goals,skip){
+    const {p}=this,{gap,mix,free,solve}=kit(l),o=p.legs().find(o=>o!==l&&p.held(o)),from=p.now(l),a=p.tree.at(l.end,l.mid),fwd=p.tree.dir(l.end,[0,0,-1]),air=g=>x=>Math.min(clear,...[a,g.to.p].map(q=>Math.hypot(x[0]-q[0],x[2]-q[2])*rise))-touch;
+    for (const high of [0.06,0.1,0.16,0.25]){ for (const g of goals.filter(g=>!g.stop)){ yield; const way=[[0,0.7],[0.25,1],[0.5,1],[0.75,1],[1,0.7]],tree=u=>this.pose(this.Q[2],l,lerp(p.lean,g.lean,u),g.low&&{knee:p.knee(o)+(g.low.knee-p.knee(o))*u,lead:(o.hold[0].lead??0)+(g.low.lead-(o.hold[0].lead??0))*u});
+      let us=[0.25,0.4,0.5,0.6,0.75],vias; for (let n=0;n<2;n++){ vias=way.map(([k,h],i)=>solve(l,p.inside(l,{p:mad(lerp(a,g.to.p,k),up,h*high),n:g.to.n,fwd:norm(onPlane(lerp(fwd,g.to.fwd,k),g.to.n))},tree(us[i])),g.w,0)); const d=[from,...vias,g.s].map((s,i,all)=>i?gap(all[i-1],s):0),sum=d.reduce((x,y)=>x+y); us=way.map((w,i)=>d.slice(0,i+2).reduce((x,y)=>x+y)/sum); }
+      const all=[from,...vias,g.s],at=[0,...us,1]; if (vias.every(s=>s.miss<0.02)&&all.slice(1).every((s,i)=>free(l,all[i],s)&&[0.25,0.5,0.75,1].every(k=>i===all.length-2&&k===1||this.free(tree(at[i]+(at[i+1]-at[i])*k),l,mix(all[i],s,k,l),skip,true,air(g))))){ return {...g,vias,from,rounds:0}; } } } return null;
+  }
+  *way(l,goals,skip){ const over=l.arm?null:yield* this.step(l,goals,skip); if (over){ return over; } const apart=(a,b)=>a.stop!==b.stop||a.low!==b.low||dist(a.lean,b.lean)>1e-6; for (let rest=goals;rest.length;rest=rest.filter(g=>apart(g,rest[0]))){ const w=yield* this.route(l,rest.filter(g=>!apart(g,rest[0])),skip); if (w){ return w; } } return null; }
   *route(l,goals,skip){
     const {p}=this,{gap,mix,free}=kit(l),other=p.limbs.find(q=>!q.arm&&q!==l&&p.held(q)),from=p.now(l),nodes=this.maps[l.i],extra=this.arcs(l,from,goals[0].s),all=[...nodes,...extra,...goals.map(g=>g.s),from],N=nodes.length,G=N+extra.length,start=all.length-1,links=all.map(()=>[]),good=new Map(),fit=new Map(),trees=new Map(),lean=[0,1,2,3,4,5,6,7,8,9].map(k=>lerp(p.lean,goals[0].lean,k/9));
-    const key=(a,b)=>a<b?a*4096+b:b*4096+a,tree=u=>{ const k=Math.round(u*9); if (!trees.has(k)){ trees.set(k,this.pose(new Tree(),l,lean[k],goals[0].low&&(([knee,lead])=>({knee,lead}))(lerp([p.knee(other),other.hold[0]?.lead??0,0],[goals[0].low.knee,goals[0].low.lead,0],k/9)))); } return trees.get(k); },ok=(s,u)=>this.free(tree(u),l,s,skip,true,((l.arm?lift:clear)+touch)*2*Math.min(u,1-u)-touch);
+    const key=(a,b)=>a<b?a*4096+b:b*4096+a,tree=u=>{ const k=Math.round(u*9); if (!trees.has(k)){ trees.set(k,this.pose(new Tree(),l,lean[k],goals[0].low&&(([knee,lead])=>({knee,lead}))(lerp([p.knee(other),other.hold[0]?.lead??0,0],[goals[0].low.knee,goals[0].low.lead,0],k/9)))); } return trees.get(k); },ok=(s,u)=>this.free(tree(u),l,s,skip,true,((l.arm?lift:clear)+touch)*Math.min(1,3*u,3-3*u)-touch);
     const join=(i,j,d)=>{ if (j!==i&&!links[i].some(r=>r[0]===j)){ links[i].push([j,d]); links[j].push([i,d]); } };
     for (let i=0;i<G;i++){ if (i%40===0){ yield; } fit.set(i,ok(all[i],0.5)); }
     const open=all.map((s,i)=>i).filter(i=>i>=G||fit.get(i)); for (const i of open){ for (const [k,d] of nearest(open.map(j=>all[j]),all[i],gap,near+1)){ join(i,open[k],d); } }
