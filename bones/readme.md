@@ -23,11 +23,11 @@ When something stops a bar, the bar waits.
 ## Feet
 
 `Left foot` (`A`) and `Right foot` (`D`) make that foot hold the floor, with `body/nail.js`, the same code of the controls.
-First the foot goes to the nearest floor, until the lower leg touches. Then, in 2 seconds, the knee goes above the ankle.
+First the foot goes to the nearest floor, until the lower leg touches. Then, in 2 seconds, the shin goes to its place: vertical with a straight leg, and up to 47.5 degrees forward with a fully folded knee.
 All the bars that hold become loose. The same button frees the foot.
 
 ## Frozen lower legs
 
 `Belly up, lower legs frozen` nails both lower legs to the world: shin, ankle, foot and toes.
-The shins stay vertical. They can only turn around the vertical line through the ankle, braked by the friction of the sole. The foot stays above the ground while it turns.
+The shins lean forward with the fold of the knee: vertical with a straight leg, 47.5 degrees with a fully folded knee. They can only turn around the vertical line through the ankle, braked by the friction of the sole. The foot stays above the ground while it turns.
 All the other joints start loose, so the body hangs from the knees.

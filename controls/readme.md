@@ -1,7 +1,7 @@
 # Looking, arms and legs
 
 The body of the folder `body`, the same as in the bones page with all the joints loose, in the world with the obstacles.
-The game starts belly down, with arms and legs straight along the body.
+The game starts belly up.
 The start 'Upright' has both feet in grab, and the abs and the knees tense as after standing up with the mouse.
 The mouse bends the spine and the neck, then folds the hips.
 The head carries the camera.
@@ -114,13 +114,17 @@ A leg is open, grab or close, like an arm.
 The foot grabs only ground up to about 40 degrees steep.
 
 'Looking ahead' is a look that needs only the neck.
-While looking ahead, an open foot that touches the ground grabs, and holding the key of a foot in grab opens the foot and aims.
-After a tap opens a foot, the foot does not grab by itself for 1.5 seconds.
+While looking ahead, holding the key of a foot in grab opens the foot and aims.
+A foot grabs only with a tap, never by itself.
 While looking down, holding the key of a leg in grab or close contracts the leg, then extends the leg.
 The contraction ends when the leg makes no progress for 0.4 seconds.
 
 A foot in grab is nailed to the ground, and the shin, the ankle and the toes are nailed with it.
-In 2 seconds, starting slowly, the sole becomes flat on the ground and the knee goes above the ankle.
+In 2 seconds, starting slowly, the sole becomes flat on the ground and the shin goes to its place.
+The shin follows its place at most at 0.6 radians per second.
+The place of the shin depends only on the fold of the knee, the angle between the thigh and the shin.
+Straight leg: the shin is vertical. Knee folded 137.5 degrees or more: the shin leans 47.5 degrees forward, so at 137.5 the thigh is horizontal. In between, the lean grows in proportion to the fold.
+An ankle bends at most 47.5 degrees, exactly what this needs on flat ground. Uphill the ankle stops the lean earlier.
 Every step of the simulation moves the shin a little toward that place and nails it there.
 The only movement left is a turn around the vertical line through the ankle. The friction of the sole brakes that turn.
 While the foot turns, the nail keeps every part of the foot at least 3 mm above the ground, and the ground stops a turn that would push the foot inside.
