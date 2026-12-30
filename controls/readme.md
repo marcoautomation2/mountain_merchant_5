@@ -196,14 +196,15 @@ Commands:
 - Holding a key shows the green mark. The mark starts behind the limb and goes forward along the look. Releasing the key sends the limb there.
 - The limb grabs when it touches something after 60% of its way. It opens when it gets a new command, or when it slides 5 cm away from its grip.
 - With the magic pelvis on, the mark of a foot moves over the ground, keeps the width between the feet, and is at most 90 cm from the other foot. A mark within 15 cm of something goes onto it. The mark of a hand in the air goes down to the ground below it when the look meets the ground and the arm reaches it.
-- When the magic of a pair is on, a limb of that pair starts only when the other limb of the pair is not moving.
+- When the magic of a pair is on, a limb of that pair starts only when the other limb of the pair is not moving. The limb asked first goes first.
+- With the magic pelvis on, a foot flies directly to its mark in an arc. When the foot does not arrive, the planner searches another way.
 - While he stands, a foot with no command goes back to the ground under its hip after 1.5 seconds, or at once when the other foot gets a command.
 - A foot can tilt half as much as the ground, so on a slope the front of the foot carries.
 
 Magic, with one height for the legs and one for the arms:
-- Pelvis on: both feet are in grab and he sits, or both leg keys are pressed, or a leg moves while he is belly down. Shoulders on: both hand keys are pressed, or an arm moves while he is belly down.
+- Pelvis on: both feet are in grab and he sits, or both leg keys are pressed. Shoulders on: both hand keys are pressed. Both on: a limb starts to move while he is belly down.
 - With feet in grab, the pelvis goes so that the centre of mass is over the middle of the feet in grab, and during a step it goes toward the mark of the moving foot. With hands in grab, the shoulders go over the hands.
-- Belly down with nothing in grab, the pelvis and the shoulders stay 45% of the length of the limb over the ground, until 1.5 seconds after the last command.
+- Belly down with no foot in grab, the pelvis stays 28 cm over the ground, until 1.5 seconds after the last command. The shoulders do the same when no hand is in grab.
 - Holding both keys of a pair lowers its height, to the bottom in 1.3 seconds. A tap of both goes back to the top.
 - The force on the pelvis or on the shoulders is at most twice the weight.
 - The pelvis turns to where the feet were asked to point.
