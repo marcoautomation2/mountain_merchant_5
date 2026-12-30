@@ -107,7 +107,7 @@ The hand can move and turn a little while it holds.
 At every step each tendon moves a small part of the way to where a new grab would put it.
 So under a strong pull the hand slides slowly and settles.
 
-Holding the button of an arm in grab or close shows a bar on the screen. The arm does not move yet.
+Holding the button of an arm in grab or close shows a bar in the box of that arm, at the bottom right of the screen. The arm does not move yet.
 The top of the bar is the fully extended arm, the bottom is the fully contracted arm. The level is the distance between shoulder and wrist.
 The bar starts from the present level of the arm, goes up, then down, then up again. From bottom to top it takes 1.5 seconds. It is slower near the two ends.
 The release gives the command: the arm extends or contracts to that level. Its mode, grab or close, stays the same.
@@ -123,7 +123,7 @@ The foot grabs only ground up to about 40 degrees steep.
 
 A foot grabs only with a tap, never by itself.
 The 10 cm of the tap are measured from the middle of the sole.
-Holding the key of a leg in grab or close shows the same bar, and the release gives the same command. The level is the distance between hip and ankle.
+Holding the key of a leg in grab or close shows the same bar in the box of that leg, and the release gives the same command. The level is the distance between hip and ankle.
 The hip is part of the leg: a contracted leg folds the hip, an extended leg opens it. After the command, the abs keep that fold, until the mouse changes it.
 
 A foot in grab is nailed to the ground, and the shin, the ankle and the toes are nailed with it.
