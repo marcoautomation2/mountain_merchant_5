@@ -1,4 +1,4 @@
-import {atan2,add,sub,mul,mad,dot,cross,len,dist,norm,clamp,onPlane,lerp,mix,limit,smooth,facing,flat,right,forward,yawOf,up} from '../body/vec.js';
+import {atan2,add,sub,mul,mad,dot,cross,len,dist,norm,clamp,onPlane,lerp,mix,limit,smooth,exp,facing,flat,right,forward,yawOf,wrap,up} from '../body/vec.js';
 import {Tree,links,caps,part,quat,dofs} from '../body/tree.js';
 import {Body,joints} from '../body/body.js';
 import * as foot from '../controls/foot.js';
@@ -8,7 +8,8 @@ import * as armKit from '../controls/arm.js';
 import {Planner,kit} from '../controls/plan.js';
 tune.pace=7;
 export const own=['t','still','seen','curl','lean','stuck','chest','tense','favorite','strength','was','magic','star','stepped','committed'];
-export const rules={effort:0.8,lead:0.15,slow:0.2,level:4,unbend:0.5,rest:0.5,sink:4,fade:1.2,wake:6,trunk:176,throat:50,leg:250,knee:150,arm:73,tap:0.18,pair:0.12,lower:1.3,far:20,strong:0.75,slip:0.05,longest:0.9,snap:0.15,relax:1.5,elbow_late:0.2,aside:0.2,reach:0.6,soft:3e-4,cord:120000,deep:0.03,tight:0.003,damp:3000,renew:8,palm:16,fingers:16,thumb:16,stall:0.4,foot:35,ankle:35,toes:16,hip_late:0.6,stride:0.15,sag:0.03,light:0.05,straight:0.97,extend:0.5,near:0.7,stiff:4000,yield:0.25,wall:0.3,rope:1100,stick:20000,give:0.01,step:0.11,steep:0.77,back:[0.3,0.56],sweep:2.4,carry:{hip:60,knee:15,ankle:10,foot:10,blade:60,upper:60,elbow:60,palm:10},ahead:0.1};
+export const rules={effort:0.8,lead:0.15,slow:0.2,level:4,unbend:0.5,rest:0.5,sink:4,fade:1.2,wake:6,trunk:176,throat:50,leg:250,knee:150,arm:73,tap:0.18,pair:0.12,lower:1.3,far:20,strong:0.75,slip:0.05,longest:0.9,snap:0.15,relax:1.5,elbow_late:0.2,aside:0.2,reach:0.6,soft:3e-4,cord:120000,deep:0.03,tight:0.003,damp:3000,renew:8,palm:16,fingers:16,thumb:16,stall:0.4,foot:35,ankle:35,toes:16,hip_late:0.6,stride:0.15,sag:0.03,light:0.05,straight:0.97,extend:0.5,near:0.7,stiff:4000,yield:0.25,wall:0.3,rope:1100,stick:20000,give:0.01,step:0.11,steep:0.77,back:[0.3,0.56],sweep:2.4,carry:{hip:60,knee:15,ankle:10,foot:10,blade:60,upper:60,elbow:60,palm:10},ahead:0.1,nod:1,arch:4,face:12,bow:20,bows:[-0.3,1.2],ease:2,wind:0.1,splay:1.2,splayed:0.8};
+const solve3=(A,b)=>{ const [p,q,r]=A,x=cross(q,r),d=dot(p,x); return [dot(b,x),dot(b,cross(r,p)),dot(b,cross(p,q))].map(v=>v/d); };
 export const names=['left hand','right hand','left foot','right foot'];
 const heavy=links.reduce((s,l)=>s+l.mass,0)*9.81,chest=part['ribs 3'],at=n=>joints.findIndex(j=>j.name===n);
 const spine=joints.map((j,i)=>[j,i]).filter(([j])=>j.kind==='ball'&&/belly|ribs|neck|head/.test(j.name)).map(([j,i])=>({j,i,neck:/neck|head/.test(j.name)}));
@@ -24,7 +25,8 @@ export class Person extends Angles{
     super(soup); this.t=0; this.trial=new Tree(); this.limbs=names.slice(0,2).map((name,i)=>{ const side=i?'right':'left',s=i?1:-1,x=-0.016*s,j=n=>at(side+' '+n); return {i,name,arm:true,s,end:part[side+' palm'],root:part[side+' upper arm'],shoulder:joints[j('upper arm')],wrist:joints[j('palm')],bars:{blade:j('shoulder blade'),upper:j('upper arm'),elbow:j('elbow'),palm:j('palm'),fingers:j('fingers'),thumb:j('thumb')},mid:[x,-0.06,0],keys:['blade','upper','elbow','palm'],wide:rules.aside,corners:[[-0.03,-0.032],[-0.03,0.03],[-0.09,-0.032],[-0.09,0.03]].map(([y,z])=>({at:[x,y,z],out:[x,y-0.021*Math.sign(y===-0.03?-1:1),z+0.021*Math.sign(z)]})),back:[s,0,0]}; }).concat(hips.map((hip,k)=>{ const side=k?'right':'left',s=k?1:-1,j=n=>at(side+' '+n),y=legKit.sole[1]; return {i:2+k,name:names[2+k],arm:false,s,hip,end:part[side+' foot'],root:part[side+' thigh'],shoulder:joints[j('thigh')],bars:{hip:j('thigh'),knee:j('knee'),ankle:j('ankle'),foot:j('foot'),toes:j('toes')},keys:['hip','knee','ankle','foot'],wide:rules.step,mid:legKit.sole,corners:[[-0.03,0],[0.03,0],[-0.042,-0.15],[0.042,-0.15]].map(([x,z])=>({at:[x,y,z],out:[x+0.021*Math.sign(x),y,z+(z<0?-0.021:0.021)]})),back:[0,1,0]}; }));
     this.own=links.map((q,i)=>{ for (let k=i;k>=0;k=links[k].parent){ const l=this.limbs.findIndex(l=>k===(l.arm?l.root-1:l.root)); if (l>=0){ return l; } } return -1; }); this.planner=new Planner(this);
   }
-  start(name,p,yaw){ this.pose(name,p,yaw,0.001); this.t=0; this.magic=foot.fresh(); this.star=false; this.stepped=this.committed=-9; this.was.fill(null); this.still=0; this.seen=this.gaze(); this.curl=spine.map(()=>[0,0,0]); this.lean=[0,0,0]; this.stuck=[0,1,2].map(()=>({t:0,time:0})); this.chest=null; this.tense=1; this.strength.fill(0); for (const l of this.limbs){ Object.assign(l,{own:l.arm?null:this.shape(l.shoulder),mode:'open',press:null,how:null,since:-9,planted:-9,abs:null,open:null,to:null,path:null,think:null,goal:null,hold:[],mark:null,energy:0,turn:0}); } for (const l of this.legs()){ const m=this.touching(l); if (m){ this.grab(l,m); } } }
+  start(name,p,yaw){ this.pose(name,p,yaw,0.001); this.t=0; this.magic=foot.fresh(); this.star=false; this.stepped=this.committed=-9; this.was.fill(null); this.still=0; this.seen=this.gaze(); this.view=this.rest=null; this.curl=spine.map(()=>[0,0,0]); this.lean=[0,0,0]; this.stuck=[0,1,2].map(()=>({t:0,time:0})); this.chest=null; this.tense=1; this.strength.fill(0); for (const l of this.limbs){ Object.assign(l,{own:l.arm?null:this.shape(l.shoulder),mode:'open',press:null,how:null,since:-9,planted:-9,abs:null,open:null,to:null,path:null,think:null,goal:null,hold:[],mark:null,energy:0,turn:0}); } for (const l of this.legs()){ const m=this.touching(l); if (m){ this.grab(l,m); } } }
+  get reach(){ return rules.reach; }
   get lift(){ return this.magic.legs.on; }
   gaze(){ return this.tree.dir(part.head,[0,0,-1]); }
   eye(){ return this.tree.at(part.head,[0,0.13,-0.075]); }
@@ -33,7 +35,7 @@ export class Person extends Angles{
   legs(){ return this.limbs.filter(l=>!l.arm); }
   arms(){ return this.limbs.filter(l=>l.arm); }
   turn(x,y){
-    this.still=this.t; const T=this.tree,V=this.leaning(this.lean).map(q=>q[2]),pelvis=T.world[0],up0=[0,1,0],chain=()=>this.chain(),move=(i,d)=>this.move(i,d),{W,head}=chain(),top=quat.turn(head,up0),ask=add(mul(top,x),mul(quat.turn(head,[1,0,0]),y)),size=len(ask); if (size<1e-9){ return; }
+    this.still=this.t; if (this.upheld()){ this.aim(x,y,0); return; } const T=this.tree,V=this.leaning(this.lean).map(q=>q[2]),pelvis=T.world[0],up0=[0,1,0],chain=()=>this.chain(),move=(i,d)=>this.move(i,d),{W,head}=chain(),top=quat.turn(head,up0),ask=add(mul(top,x),mul(quat.turn(head,[1,0,0]),y)),size=len(ask); if (size<1e-9){ return; }
     const lead=(q,v)=>{ const k=dot(v,top); return add(mul(abs,k),quat.turn(quat.back(q),mad(v,top,-k))); },local=(i,w,v)=>spine[i].neck?quat.turn(quat.back(w),v):lead(w,v);
     let e=[0,0,0]; this.curl.forEach((r,i)=>{ const v=norm(local(i,W[i],mul(ask,1/size))),d=mul(mad(r,v,-dot(r,v)),-Math.min(0.1,0.4*size)); e=mad(e,quat.turn(W[i],d),move(i,d)); });
     const task=sub(ask,onPlane(e,quat.turn(head,[0,0,-1]))),way=norm(task),pass=(k,left,lag,speed,give)=>{ const s=this.stuck[k],dt=this.t-s.t; s.time=clamp(s.time+(lag<0.9*rules.lead||speed>rules.slow?-dt:dt),0,rules.stall); s.t=this.t; const go=clamp(rules.lead-lag,0,left),stuck=s.time/rules.stall; return go-give(go)+(left-go)*stuck; }; let left=len(task);
@@ -47,6 +49,21 @@ export class Person extends Angles{
     for (const l of legs){ const a=this.knee(l),was=l.open??a; if (left>=1e-6&&!busy&&l.mode==='open'){ l.open=Math.min(was,Math.max(legKit.straight,a-rules.lead/2,was-left/2)); } }
     if (!busy){ this.unbend(rules.unbend*size); } const g=quat.turn(chain().head,[0,0,-1]); this.tip(mul(cross(way,g),dot(g,way))); this.upright(rules.level*size,true);
   }
+  upheld(){ return this.lift&&this.magic.yaw!==null; }
+  aim(x,y,H){
+    if (!this.view){ this.view=this.chain().head; this.rest=this.curl; } const h=this.view,top=quat.turn(h,up),side=quat.turn(h,[1,0,0]); this.view=quat.mul(quat.exp(...add(mul(top,x),mul(side,y))),h);
+    const t=quat.turn(this.view,up),r=quat.turn(this.view,[1,0,0])[1],go=Math.min(Math.abs(r),rules.level*Math.hypot(x,y)*Math.max(0,t[1])); this.view=quat.mul(quat.exp(...mul(quat.turn(this.view,[0,0,-1]),Math.sign(r)*go)),this.view);
+    this.rest=this.rest.map(r=>mul(r,exp(-rules.ease*H))); const P=this.tree.world[0],{yaw,bow,left}=this.bends(P,foot.stance(this)); this.magic.look={yaw,bow}; if (len(left)>rules.wind){ this.view=quat.mul(quat.exp(...mul(left,rules.wind/len(left)-1)),this.view); } this.bends(P,null);
+  }
+  bends(P,w){
+    const V=this.leaning(this.lean).map(q=>q[2]),free=spine.map(()=>true),cost=q=>q.neck?rules.nod:rules.arch,base=(a,b)=>quat.mul(quat.exp(0,a,0),quat.exp(-b,0,0)),off=w&&quat.mul(quat.back(base(w.yaw,w.bow)),P); let a=w?.at.yaw,b=w?.at.bow,turns=!!w,bows=!!w,left;
+    for (let n=0;n<5;n++){
+      const {W,head}=this.chain(w?quat.mul(base(a,b),off):P),e=quat.log(quat.mul(this.view,quat.back(head))),x=w&&mul(right(a),-1); left=e; if (n===4){ break; } let k=1e-4,s=e; const outer=[]; spine.forEach((q,i)=>{ if (free[i]){ k+=1/cost(q); s=add(s,quat.turn(W[i],sub(this.curl[i],this.rest[i]))); } }); if (turns){ outer.push([up,rules.face]); s=mad(s,up,wrap(a-w.mid.yaw)); } if (bows){ outer.push([x,rules.bow]); s=mad(s,x,b-w.mid.bow); }
+      const l=solve3([0,1,2].map(i=>[0,1,2].map(j=>(i===j?k:0)+outer.reduce((z,[v,c])=>z+v[i]*v[j]/c,0))),s);
+      spine.forEach((q,i)=>{ if (!free[i]){ return; } const r=mad(this.rest[i],quat.turn(quat.back(W[i]),l),1/cost(q)),u=most(u=>this.fits(q.j,quat.exp(...mad(V[i],r,u)),1e-3)); this.curl[i]=mul(r,u); free[i]=u===1; });
+      if (turns){ const to=a+wrap(w.mid.yaw+dot(l,up)/rules.face-a); a=w.turn(to); turns=a===to; } if (bows){ const to=w.mid.bow+dot(l,x)/rules.bow; b=clamp(to,...rules.bows); bows=b===to; }
+    } return {yaw:a,bow:b,left};
+  }
   settle(){ if (len(this.lean)>0&&!this.limbs.some(l=>l.think||l.path?.u<1)){ this.curl=this.bent(); this.lean=[0,0,0]; } }
   chain(q=this.tree.world[0]){ const V=this.leaning(this.lean); const W=spine.map((s,i)=>{ const w=q; q=quat.mul(q,quat.exp(...add(this.curl[i],V[i][2]))); return w; }); return {W,head:q}; }
   move(i,d){ const r=this.curl[i],v=this.leaning(this.lean)[i][2],u=most(u=>this.fits(spine[i].j,quat.exp(...add(mad(r,d,u),v)),1e-3)); this.curl[i]=mad(r,d,u); return u; }
@@ -59,7 +76,7 @@ export class Person extends Angles{
     const from=this.chain().head; this.curl=this.curl.map((r,i)=>[r[0]-bent(r,i)*go/all,r[1],r[2]]); const d=quat.turn(quat.back(T.world[0]),quat.log(quat.mul(from,quat.back(this.chain().head))));
     for (const l of legs){ l.abs??={to:this.shape(l.shoulder),part:0}; l.abs.part=Math.max(l.abs.part,high); l.open??=this.knee(l); this.swing(l,mul(d,-1)); }
   }
-  swing(l,v){ if (this.lift){ this.magic.bow=clamp(this.magic.bow+v[0]/2,-0.4,2); } const q=quat.exp(...v); l.abs.to=quat.mul(q,l.abs.to); const e=this.left(l); l.abs.to=quat.mul(quat.exp(...mul(e,-Math.min(1,rules.lead/Math.max(1e-9,len(e))))),this.shape(l.shoulder)); l.own=quat.mul(q,l.own); }
+  swing(l,v){ const q=quat.exp(...v); l.abs.to=quat.mul(q,l.abs.to); const e=this.left(l); l.abs.to=quat.mul(quat.exp(...mul(e,-Math.min(1,rules.lead/Math.max(1e-9,len(e))))),this.shape(l.shoulder)); l.own=quat.mul(q,l.own); }
   tip(v){ const {W}=this.chain(); spine.forEach((q,i)=>{ if (q.neck){ this.move(i,quat.turn(quat.back(W[i]),mul(v,1/3))); } }); }
   speed(j,v){ const d=links[j.low].dof,w=this.tree.V; return w[d]*v[0]+w[d+1]*v[1]+w[d+2]*v[2]; }
   knee(l){ return this.shape(joints[l.bars.knee]); }
@@ -68,6 +85,7 @@ export class Person extends Angles{
   bend(){ this.bent().forEach((r,n)=>{ this.favorite[spine[n].i]=quat.exp(...r); }); }
   hips(){ for (const l of this.legs()){ const i=l.bars.hip,k=l.bars.knee; if (this.lift&&this.held(l)){ l.own=this.shape(l.shoulder); l.abs={to:l.own,part:1}; l.open=null; continue; } if (l.open!==null&&!l.path&&l.open<this.favorite[k]){ this.favorite[k]=l.open; this.strength[k]=Math.max(this.strength[k],rules.knee*this.tense*l.abs.part); } this.favorite[i]=l.abs?l.abs.to:l.own; if (l.abs&&this.strength[i]===0){ this.strength[i]=rules.trunk*this.tense*l.abs.part; } } }
   look1(H){
+    if (this.upheld()){ this.tense=Math.min(1,this.tense+rules.wake*H); this.still=this.t; this.aim(0,0,H); for (const q of spine){ this.strength[q.i]=(q.neck?rules.throat:rules.trunk)*this.tense; } this.bend(); this.chest=this.tree.world[chest].slice(); this.seen=this.gaze(); return; } this.view=null;
     const now=this.tree.world[chest].slice(),turned=len(quat.log(quat.mul(now,quat.back(this.chest??now)))); this.chest=now; if (this.still<this.t){ this.upright(rules.level/2*turned*this.tense,false); }
     const g=this.gaze(); if (this.t-this.still<=rules.rest){ this.seen=g; } else if (dist(g,this.seen)>rules.sag){ this.still=this.t; }
     const resting=!this.star&&this.t-this.still>rules.rest&&this.limbs.every(l=>l.press===null); this.tense=resting?this.tense*Math.exp(-rules.fade*H):Math.min(1,this.tense+rules.wake*H); for (const q of spine){ this.strength[q.i]=(q.neck?rules.throat:rules.trunk)*this.tense; }
@@ -98,10 +116,10 @@ export class Person extends Angles{
     if (!this.held(o)){ l.apart=null; } else { o.apart=l.apart??=o.apart??dist(h,at(o)); } const soft=this.lift&&this.legs().some(q=>q.path?.u<1.3)?rules.yield:1;
     return [[l.root,S,full,1],[0,P,l.line.low,soft],...(l.apart&&l.i===0?[[o.end,at(o),l.apart,1]]:[])].map(([i,p,want,k])=>({i,p,h,want,k}));
   }
-  away(l){ return l.line.out*Math.max(rules.near,-dot(norm(flat(sub(this.tree.at(l.end,l.mid),this.tree.joint(l.root)))),norm(flat(l.n)))); }
+  away(l,p,n){ return (l.line?.out??armKit.most*rules.straight)*Math.max(rules.near,-dot(norm(flat(sub(p,this.tree.joint(l.root)))),norm(flat(n)))); }
   carried(){ return this.lift&&!this.magic.arms.on&&this.legs().some(l=>this.held(l)); }
   slips(l){ return Math.acos(clamp(l.n[1],-1,1))*180/Math.PI>(slick[l.mat]??90); }
-  wall(l){ return Math.hypot(l.n[0],l.n[2])>rules.wall; }
+  wall(l,n=l.n){ return Math.hypot(n[0],n[2])>rules.wall; }
   palms(l,used){
     const {tree:T,sys,H}=this,wall=this.wall(l),z=norm(onPlane(wall?up:T.dir(l.end,up),l.n)),x=cross(z,l.n),light=this.carried()?rules.light:1,give=1/(H*rules.stick); this.feels(l); l.ns=[]; return l.hold.flatMap((q,i)=>{ const p=T.at(l.end,q.at),g=this.skin(l,p); if (!g){ return [null,null,null]; } q.to??=g.p; return [[l.n,sub(g.p,p)],[x,sub(q.to,p)],[z,sub(q.to,p)]].map(([n,e],k)=>{ const u=used(l,i*3+k),f=H/l.hold.length,hi=k?this.holding(l,n)*f*(k===2&&wall?1:light):0,lo=this.holding(l,mul(n,-1))*f*(k?light:1),r=sys.add(clamp(dot(e,n)*12,-0.6,0.6)-give*u,-lo-u,hi-u,give); T.linear(sys.J,r*dofs,l.end,...p,...n,1); l.ns[i*3+k]=n; return [r]; }); });
   }
@@ -126,21 +144,20 @@ export class Person extends Angles{
   feel(H){ for (const l of this.limbs){ if (!l.rows){ continue; } const k=1/H/heavy; let load; if (l.hold[0].rope){ load=Math.max(...l.sum)*k; l.hold[0].to=this.tree.at(l.end,l.mid); } else { const f=mul(l.sum,k),away=mul(l.n,Math.min(0,dot(f,l.n)+l.push*k)); load=len(add(onPlane(f,l.n),away)); } l.load=load; if (l.arm){ if (l.hold[0].rope){ this.pays(l,H); } else { this.drag(l); } continue; } if (!l.arm){ this.slip(l,H); if (!this.held(l)){ continue; } } if (l.hold.some(q=>dist(this.tree.at(l.end,q.at),q.to)>(q.far??=dist(this.tree.at(l.end,q.at),q.to))+rules.slip)){ this.open(l); } } }
   far(l){ return this.soup.ray(mad(this.eye(),norm(cross(this.gaze(),this.tree.dir(part.head,up))),l.s*l.wide),this.gaze(),rules.far); }
   target(l){
-    const back=rules.back[l.arm?0:1],T=this.tree,at=T.at(l.end,l.mid),d=this.gaze(),o=mad(this.eye(),norm(cross(d,T.dir(part.head,up))),l.s*l.wide),hit=this.soup.ray(o,d,rules.far),cord=l.arm?this.soup.strands.ray(o,d,Math.min(4,hit?.d??4)):null,hip=T.joint(l.root),reach=l.arm?rules.reach:legKit.most+rules.stride,e=sub(o,hip),k=dot(e,d),end=-k+Math.sqrt(Math.max(0,k*k-dot(e,e)+reach**2)),v=sub(mad(o,d,Math.min(cord??hit?.d??rules.far,end)),at),long=len(v),n=mul(v,1/long),go=Math.min(long,-back+rules.sweep*(this.t+this.H-l.press)),s=sub(at,hip),b=dot(s,n),c=b*b-dot(s,s)+reach**2; const q=mad(at,n,c>0?clamp(go,-b-Math.sqrt(c),-b+Math.sqrt(c)):-b),low=l.arm&&hit&&!cord&&this.soup.ray(q,[0,-1,0],reach); if (!low){ return q; } const side=flat(sub(low.p,hip)),far=reach**2-(low.p[1]-hip[1])**2; return far>0?mad(low.p,side,Math.min(1,Math.sqrt(far)/len(side))-1):q;
+    const back=rules.back[l.arm?0:1],T=this.tree,at=T.at(l.end,l.mid),d=this.gaze(),o=mad(this.eye(),norm(cross(d,T.dir(part.head,up))),l.s*l.wide),hit=this.soup.ray(o,d,rules.far),cord=l.arm?this.soup.strands.ray(o,d,Math.min(4,hit?.d??4)):null,hip=T.joint(l.root),reach=l.arm?rules.reach+(this.carried()?foot.lean:0):legKit.most+rules.stride,e=sub(o,hip),k=dot(e,d),end=-k+Math.sqrt(Math.max(0,k*k-dot(e,e)+reach**2)),v=sub(mad(o,d,Math.min(cord??hit?.d??rules.far,end)),at),long=len(v),n=mul(v,1/long),go=Math.min(long,-back+rules.sweep*(this.t+this.H-l.press)),s=sub(at,hip),b=dot(s,n),c=b*b-dot(s,s)+reach**2; const q=mad(at,n,c>0?clamp(go,-b-Math.sqrt(c),-b+Math.sqrt(c)):-b),low=l.arm&&hit&&!cord&&this.soup.ray(q,[0,-1,0],reach); if (!low){ return q; } const side=flat(sub(low.p,hip)),far=reach**2-(low.p[1]-hip[1])**2; return far>0?mad(low.p,side,Math.min(1,Math.sqrt(far)/len(side))-1):q;
   }
   pace(){ return dot(this.magic.cruise,norm(flat(this.ahead()))); }
   ahead(){ const q=this.tree.world[part.head],g=quat.turn(q,[0,0,-1]); return add(g,mul(quat.turn(q,up),Math.max(0,-g[1]))); }
-  untwist(by){ const {W}=this.chain(),axis=W.map(q=>quat.turn(quat.back(q),up)),all=this.curl.map((r,i)=>dot(r,axis[i])),sum=all.reduce((a,b)=>a+b); if (sum*by>0){ const k=Math.min(1,by/sum); this.curl=this.curl.map((r,i)=>mad(r,axis[i],-all[i]*k)); } }
   stride(l){
     const T=this.tree,held=this.t+this.H-l.press,o=this.limbs[l.i^1],hit=this.far(l),hip=T.joint(l.root),spot=l=>T.at(l.end,l.mid),p=spot(l),head=norm(flat(this.ahead())),to=hit?sub(hit.p,p):head,near=hit?1-smooth(1.25,1.9,dist(hit.p,hip)):0,speed=clamp(this.pace(),-1.2,1.8),dir=norm(lerp(head,norm(to),near)),d=Math.min(mix(-rules.back[1]+0.5*Math.min(0,speed),0.1,smooth(0.25,0.95,speed)*(1-near))+(rules.sweep+1.2*Math.max(0,speed))*held,near>0.5?Math.max(0.02,len(to)):9); let q=mad(p,dir,d);
     const ref=this.held(o)?spot(o):o.goal&&!o.goal.shape&&o.path?o.goal.p:mad(T.joint(o.root),up,-0.9),side=norm(cross(head,up)),off=dot(sub(q,ref),side); q=mad(q,side,(l.s*2*rules.step-off)*clamp(Math.abs(d)/0.3,0,1)*(1-near)); const r=flat(sub(q,ref)),long=len(r),most=Math.min(rules.longest,0.65+0.25*Math.abs(speed)); if (long>most){ q=[ref[0]+r[0]*most/long,q[1],ref[2]+r[2]*most/long]; }
     if (near<0.5){ const ys=this.soup.supports(q[0],q[2]).map(s=>s.y).filter(y=>y<ref[1]+0.55&&y>ref[1]-0.6); if (ys.length){ q[1]=ys.reduce((a,b)=>Math.abs(b-ref[1])<Math.abs(a-ref[1])?b:a); } } return this.foothold(l,q);
   }
-  toes(l){ return foot.facing(this,l,yawOf(flat(this.ahead())))-l.s*0.1; }
-  foothold(l,q){ let best=null,score=9; const yaw=this.toes(l); for (const r of [0,0.05,0.1,0.15,0.2]){ for (let k=0;k<(r?40:5)&&score>=0.1;k++){ const y=[0,0.3,-0.3,0.6,-0.6][k%5],e=Math.floor(k/5)*Math.PI/4,s=this.seat(l,mad(mad(q,[1,0,0],Math.cos(e)*r),[0,0,1],Math.sin(e)*r),yaw+y); if (s.free){ continue; } const x=cross(s.n,s.fwd),bad=[[-0.04,-0.06],[0.04,-0.06],[-0.04,0.08],[0.04,0.08]].reduce((b,[a,c])=>{ const g=this.soup.ray(mad(mad(mad(s.p,x,a),s.fwd,c),s.n,0.08),mul(s.n,-1),0.2); return b+Math.min(0.1,g?Math.abs(g.d-0.08):0.1); },0),c=bad*3+dist(s.p,q)+Math.abs(y)*0.1; if (c<score){ score=c; best=s; } } if (score<0.1){ break; } } return best??this.seat(l,q); }
+  toes(l,p){ const yaw=foot.facing(this,l,yawOf(flat(this.ahead()))),off=l.s*dot(sub(p,this.tree.joint(0)),right(yaw))-rules.step; return {yaw,out:clamp(0.1+rules.splay*off,0,rules.splayed)}; }
+  foothold(l,q){ let best=null,score=9; const {yaw,out}=this.toes(l,q),turns=[0,0.3,-0.3,0.6,-0.6,0.9,1.2].filter(y=>out+y<=foot.outward),n=turns.length; for (const r of [0,0.05,0.1,0.15,0.2]){ for (let k=0;k<(r?8*n:n)&&score>=0.1;k++){ const y=turns[k%n],e=Math.floor(k/n)*Math.PI/4,s=this.seat(l,mad(mad(q,[1,0,0],Math.cos(e)*r),[0,0,1],Math.sin(e)*r),yaw-l.s*(out+y)); if (s.free){ continue; } const x=cross(s.n,s.fwd),bad=[[-0.04,-0.06],[0.04,-0.06],[-0.04,0.08],[0.04,0.08]].reduce((b,[a,c])=>{ const g=this.soup.ray(mad(mad(mad(s.p,x,a),s.fwd,c),s.n,0.08),mul(s.n,-1),0.2); return b+Math.min(0.1,g?Math.abs(g.d-0.08):0.1); },0),c=bad*3+dist(s.p,q)+Math.abs(y)*0.1; if (c<score){ score=c; best=s; } } if (score<0.1){ break; } } return best??this.seat(l,q); }
   easy(l,p,n){ const from=onPlane(sub(p,this.tree.joint(l.root)),n),f=norm(len(from)>0.05?from:onPlane(this.tree.dir(chest,up),n)); return [0,1,-1,2,-2,3,-3,4].map(k=>{ const fwd=quat.turn(quat.exp(...mul(n,k*Math.PI/4)),f),goal=this.inside(l,{p,n,fwd}); return {fwd,c:Math.min(...armKit.swivels.filter((_,i)=>i%4===0).map(w=>{ const s=armKit.solve(l,goal,w,0); return len(quat.log(s.palm))+s.twist*3+s.miss*3; }))}; }).reduce((a,b)=>b.c<a.c-0.05?b:a).fwd; }
-  seat(l,p,yaw=l.arm?0:this.toes(l)){
-    if (!l.arm){ const m=this.soup.nearest(p,rules.snap),n=m&&m.n[1]>rules.steep?m.n:norm(sub(this.tree.joint(l.root),p)),s=m?norm(lerp(n,up,0.5)):n,f=onPlane(forward(yaw),s),fwd=len(f)>0.2?norm(f):norm(onPlane(this.tree.dir(0,up),s)); return {p:m?mad(m.p,n,0.002+0.15*Math.abs(dot(n,fwd))+0.04*Math.abs(dot(n,cross(fwd,s)))):p,n:s,fwd,free:!m}; }
+  seat(l,p,yaw=null){
+    if (!l.arm){ if (yaw===null){ const t=this.toes(l,p); yaw=t.yaw-l.s*t.out; } const m=this.soup.nearest(p,rules.snap),n=m&&m.n[1]>rules.steep?m.n:norm(sub(this.tree.joint(l.root),p)),s=m?norm(lerp(n,up,0.5)):n,f=onPlane(forward(yaw),s),fwd=len(f)>0.2?norm(f):norm(onPlane(this.tree.dir(0,up),s)); return {p:m?mad(m.p,n,0.002+0.15*Math.abs(dot(n,fwd))+0.04*Math.abs(dot(n,cross(fwd,s)))):p,n:s,fwd,free:!m}; }
     const T=this.tree,S=this.soup.strands,g=this.soup.nearest(p,rules.snap),c=S.nearest(p,0.09),s=c&&!(g&&g.d<c.d)?c:null,m=s?null:g,out=norm(sub(p,T.joint(l.root))); if (s){ const n=norm(onPlane(mul(out,-1),s.along)),x=norm(cross(n,s.along)); return {p:mad(s.p,n,s.r+0.004),n,fwd:mul(x,Math.sign(dot(x,cross(up,n)))*l.s||1),cord:true}; }
     if (m){ return {p:mad(m.p,m.n,0.002),n:m.n,fwd:this.easy(l,p,m.n)}; } return {p,n:T.dir(chest,[l.s,0,0]),fwd:out,free:true};
   }
