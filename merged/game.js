@@ -1,5 +1,5 @@
 import {makeSky} from '../controls/sky.js';
-import {Record,read,show,rate} from '../controls/record.js';
+import {Record,read,show,replay,rate} from '../controls/record.js';
 import {Person} from '../controls/person.js';
 import {View} from '../controls/view.js';
 const $=id=>document.getElementById(id),canvas=$('scene'),view=new View(canvas),world=makeSky(),buttons={0:0,2:1},legs={KeyA:2,KeyD:3},pads=['padq','pade','pada','padd'].map($),bars=['bar0','bar1','bar2','bar3'].map($);
@@ -11,9 +11,9 @@ const drop=()=>b.limbs.forEach(l=>record.act('cancel',l.i));
 const pause=()=>{ playing=false; drop(); document.body.classList.remove('playing'); if (document.pointerLockElement){ document.exitPointerLock(); } };
 const go=p=>{ place=p; lie(p); record.restart(); };
 $('play').onclick=play; $('places').innerHTML=world.places.map((p,i)=>`<button id="place${i}">${p.name}</button>`).join(''); world.places.forEach((p,i)=>{ $('place'+i).onclick=()=>{ go(p); play(); }; });
-const copy=async()=>{ const t=$('state'); t.value=await record.text(); try{ await navigator.clipboard.writeText(t.value); say('State copied'); $('stated').textContent='Copied. Paste it in the chat.'; } catch{ pause(); $('stated').textContent='Press Ctrl and C to copy this text.'; t.focus(); t.select(); t.scrollIntoView({block:'center'}); } };
+const copy=async last=>{ const t=$('state'); t.value=await record.text(last); try{ await navigator.clipboard.writeText(t.value); say('State copied'); $('stated').textContent='Copied. Paste it in the chat.'; } catch{ pause(); $('stated').textContent='Press Ctrl and C to copy this text.'; t.focus(); t.select(); t.scrollIntoView({block:'center'}); } };
 for (const [id,kind] of [['up','Belly up'],['down','Belly down'],['soldier','Soldier, belly down'],['tall','Upright']]){ $(id).onclick=()=>{ pose=kind; lie(place); record.restart(); play(); }; }
-$('copy').onclick=copy; $('recall').onclick=async()=>{ let s; try{ s=await read($('state').value); } catch{ $('stated').textContent='This text is not a state.'; return; } show(b,s.end); record.restart(); drop(); play(); };
+$('copy').onclick=()=>copy(20); $('short').onclick=()=>copy(10); $('recall').onclick=async()=>{ let s; try{ s=await read($('state').value); } catch{ $('stated').textContent='This text is not a state.'; return; } if (s.end.tree){ show(b,s.end); } else { replay(b,s); } record.restart(); drop(); play(); };
 document.addEventListener('pointerlockchange',()=>{ const now=!!document.pointerLockElement; if (locked && !now && playing){ pause(); } locked=now; });
 const turn=(dx,dy,k)=>{ record.turn(-dx*k,-dy*k); };
 canvas.addEventListener('mousemove',e=>{ if (playing){ turn(e.movementX,e.movementY,0.0021); } });
@@ -24,7 +24,7 @@ pads.forEach((p,i)=>{ p.addEventListener('pointerdown',e=>{ if (playing){ record
 addEventListener('contextmenu',e=>{ if (playing){ e.preventDefault(); } });
 canvas.addEventListener('touchstart',e=>{ finger=e.changedTouches[0]; e.preventDefault(); },{passive:false});
 canvas.addEventListener('touchmove',e=>{ const t=[...e.changedTouches].find(t=>t.identifier===finger?.identifier); if (t){ turn(t.clientX-finger.clientX,t.clientY-finger.clientY,0.005); finger=t; } e.preventDefault(); },{passive:false});
-const keys={Space:()=>{ record.act('toggle'); say(b.star?'Star: Space again to stop':'Star off'); },KeyC:()=>{ view.third=!view.third; },KeyV:()=>{ view.side=view.side===1?-1:view.side===-1?0:1; document.body.classList.toggle('aside',!!view.side); },KeyR:()=>go(place),KeyP:copy,KeyT:()=>{ slow=slow===1?0.25:1; say(slow===1?'Normal speed':'Quarter speed'); },Escape:()=>{ if (!locked){ pause(); } }};
+const keys={Space:()=>{ record.act('toggle'); say(b.star?'Star: Space again to stop':'Star off'); },KeyC:()=>{ view.third=!view.third; },KeyV:()=>{ view.side=view.side===1?-1:view.side===-1?0:1; document.body.classList.toggle('aside',!!view.side); },KeyR:()=>go(place),KeyP:()=>copy(20),KeyO:()=>copy(10),KeyT:()=>{ slow=slow===1?0.25:1; say(slow===1?'Normal speed':'Quarter speed'); },Escape:()=>{ if (!locked){ pause(); } }};
 addEventListener('keydown',e=>{ if (playing&&e.code==='Space'){ e.preventDefault(); } if (e.ctrlKey || e.metaKey || e.altKey || !playing || e.repeat){ return; } if (e.code in legs){ record.act('press',legs[e.code]); } keys[e.code]?.(); });
 addEventListener('keyup',e=>{ if (e.code in legs){ record.act('release',legs[e.code]); } });
 const hud=()=>{ b.limbs.forEach((l,i)=>{ pads[i].dataset.s=l.press===null?'':l.how==='pair'?'bar':'aim'; const m=b.part(l); bars[i].style.setProperty('--level',m.level); bars[i].style.setProperty('--now',m.level); pads[i].dataset.grab=l.mode; pads[i].dataset.on=m.on; }); $('note').textContent=performance.now()<till?note:''; };

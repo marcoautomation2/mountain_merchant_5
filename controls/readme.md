@@ -200,10 +200,14 @@ Commands:
 - A holding hand is four corners of the palm. At every step each corner finds the nearest surface, up to 6 cm away, and pulls toward it.
 - A holding hand resists with a force that depends on the material and on the shape around the palm: more on a pole or an edge than on a flat wall. A stronger pull makes the hand slide, and the hold moves with it.
 - A surface opens a hand only when no surface is within 6 cm of any corner. A rope opens a hand only when the hand slides past a free end.
-- While he stands on a foot, a holding hand resists sliding with 5% of its force, so it follows him along a wall, around a pole or along a rope. Pulling toward the surface keeps its full force.
-- While he stands on a foot, a holding hand stays within 60 cm of the shoulder along the surface, and turns when the wrist bends more than 40 degrees.
-- The pelvis does not go further from a surface than the holding arm can reach.
-- A foot slides down on wet rock steeper than 5 degrees and on grass steeper than 38 degrees. It does not slide while a hand holds.
+- A holding arm keeps two things from the moment of the grab: the distance between shoulder and hand, and the angle between the line shoulder-hand and the line shoulders-pelvis. Each of its joints uses at most 250 Nm. While a foot moves on a command, at most 60 Nm.
+- When both hands hold, the arms also keep the distance between the two hands.
+- On a surface steeper than 17 degrees a hand slides sideways and up, and resists sliding down with its full force. On a rope it resists the same way when the rope goes down more than 17 degrees.
+- While he stands on a foot, sliding sideways or up needs only 5% of the force. Pulling toward the surface keeps its full force.
+- While he stands on a foot, a holding hand turns when the wrist bends more than 40 degrees.
+- With a hand on a wall or a pole, the pelvis goes under the shoulders, at the distance from the surface that the shoulder had at the grab.
+- A foot slides down on wet rock steeper than 5 degrees and on grass steeper than 38 degrees. The pull of the holding hands is subtracted from what makes it slide.
+- The arm rules above do not hold while the magic of the shoulders is on.
 - When the magic of a pair is on, a limb of that pair starts only when the other limb of the pair is not moving. The limb asked first goes first.
 - A standing foot waits while the other foot is in the air.
 - A and D together with no foot in grab: a foot goes to the ground 45 cm from its hip, toward the feet when he lies, under the hip when he is upright. The other foot follows.
@@ -214,9 +218,9 @@ Commands:
 - A foot can tilt half as much as the ground, so on a slope the front of the foot carries.
 
 Magic, with one height for the legs and one for the arms:
-- Pelvis on: both feet are in grab and he sits, or both leg keys are pressed. Shoulders on: both hand keys are pressed. Both on: a limb starts to move while he is belly down.
+- Pelvis on: both feet are in grab and he sits, or both leg keys are pressed. Shoulders on: both hand keys are pressed. Both on: a limb starts to move while he is belly down. With a hand on a wall only the pelvis.
 - With feet in grab, the pelvis goes so that the centre of mass is over the middle of the feet in grab, and during a step it goes toward the mark of the moving foot. With hands in grab, the shoulders go over the hands.
-- Belly down with no foot in grab, the pelvis stays 28 cm over the ground, until 1.5 seconds after the last command. The shoulders do the same when no hand is in grab.
+- Belly down with no foot in grab, the pelvis is pushed up to 28 cm over the ground, until 1.5 seconds after the last command. The shoulders do the same when no hand is in grab.
 - Holding both keys of a pair lowers its height, to the bottom in 1.3 seconds. A tap of both goes back to the top.
 - The force on the pelvis or on the shoulders is at most twice the weight.
 - At each step the pelvis turns toward the look, up to 43 degrees from the direction of the foot in grab.
