@@ -45,7 +45,7 @@ Each turn goes through a chain, from the top. A part of the body moves only when
 4. folded hips open, until the pelvis is upright;
 5. the trunk bends;
 6. the abs turn the pelvis over both thighs, with 176 Nm for each hip;
-7. the knees open, with 300 Nm each, up to straight legs.
+7. the knees of the open legs unfold, with 300 Nm each, up to straight legs. The look never moves the knee of a leg in grab or close.
 
 A part passes the turn on when its bars are at their end, or when it pushes for 0.4 seconds without moving.
 A turn to one side turns the trunk and leans the trunk to that side: looking left stretches the right abs.
@@ -109,7 +109,7 @@ So under a strong pull the hand slides slowly and settles.
 
 Holding the button of an arm in grab or close shows a bar in the box of that arm, at the bottom right of the screen. The arm does not move yet.
 The top of the bar is the fully extended arm, the bottom is the fully contracted arm. The level is the distance between shoulder and wrist.
-The bar starts from the present level of the arm, goes up, then down, then up again. From bottom to top it takes 1.5 seconds. It is slower near the two ends.
+The bar starts from the last chosen level, goes up, then down, then up again. From bottom to top it takes 1.5 seconds. It is slower near the two ends.
 The bar is always visible. In grab and close it shows the chosen level, in open the present level. A line shows the present level in every mode.
 The release gives the command: the arm extends or contracts to that level. Its mode, grab or close, stays the same.
 The shoulder blade is part of the arm: forward with an extended arm, back with a contracted arm.
@@ -149,9 +149,11 @@ A move is impossible when a bar or a touch would need a push of more than 500 ne
 Nothing else keeps the balance.
 
 A command ends when the limb makes no more progress.
-Every arm and leg relaxes 1.5 seconds after its command ends, in open, in grab and in close.
-A leg relaxes first the knee, then the hip.
-A relaxed hand or foot in grab still holds.
+A limb in open relaxes 1.5 seconds after its command ends. A leg relaxes first the knee, then the hip.
+A limb in grab or close never relaxes: it stays at the chosen level. If a weight moves it away, it goes back as soon as its strength is enough.
+A tap that closes or grabs chooses the present level.
+The hip of a leg in grab or close stays where it is, until the look or a command moves it.
+A knee extends or contracts at most at 1.5 radians per second, an elbow at 3.
 While the button of the green mark is down, a limb that is not relaxed yet does not relax. The release moves the limb from there to the new target.
 
 ## Files
