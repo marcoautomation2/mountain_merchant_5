@@ -28,7 +28,7 @@ export class Body{
   pose(name,p,yaw,lift){
     const T=this.tree,{turn,joints:put}=poses[name]; T.pos=[p[0],p[1],p[2]]; T.rel=links.map(()=>[1,0,0,0]); T.angle.fill(0.03); T.V.fill(0); T.W.fill(0); this.warm.clear(); this.kept.clear();
     T.rel[0]=quat.mul(quat.exp(0,yaw,0),quat.exp(...turn)); for (const [n,v] of Object.entries(put)){ if (Array.isArray(v)){ T.rel[part[n]]=quat.exp(...v); } else { T.angle[part[n]]=v; } } T.place(); T.pos[1]+=2; T.place();
-    for (let d;(d=this.near()-lift)>0.004;){ T.pos[1]-=Math.max(0.002,d*0.9); T.place(); } this.look(this.touch,1/60);
+    for (let d;(d=this.near()-lift)>0.004;){ T.pos[1]-=Math.max(0.002,d*0.9); T.place(); } const deep=()=>{ this.look(this.touch,1/60); return lift-Math.min(lift,...this.touch.list.slice(0,this.touch.n).filter(c=>c.kind===0).map(c=>c.d)); }; for (let d;(d=deep())>lift/2;){ T.pos[1]+=d; T.place(); }
   }
   text(){ const T=this.tree,n=v=>v.map(x=>+x.toFixed(4)).join(','); return 'bones '+[n(T.pos),n(quat.log(T.rel[0])),...links.slice(1).map((l,i)=>l.hinge?n([T.angle[i+1]]):n(quat.log(T.rel[i+1])))].join(' '); }
   near(){ const E=this.tree.ends; let low=9; caps.forEach((c,i)=>{ for (const e of [0,3]){ const q=this.soup.nearest([E[i*6+e],E[i*6+e+1],E[i*6+e+2]],2.5); if (q){ low=Math.min(low,q.d-c.r); } } }); return low; }

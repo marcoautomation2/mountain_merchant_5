@@ -47,11 +47,11 @@ export class Soup{
     const n=this.mat.length,p=this.pos,N=this.normal,ids=new Map(),v=new Int32Array(n*3),sides=new Map(); this.low=new Float32Array(n*3); this.high=new Float32Array(n*3); this.mate=new Float32Array(n*9); this.joined=new Int8Array(n*3);
     for (let t=0;t<n;t++){ for (let a=0;a<3;a++){ this.low[t*3+a]=Math.min(p[t*9+a],p[t*9+a+3],p[t*9+a+6])-1e-4; this.high[t*3+a]=Math.max(p[t*9+a],p[t*9+a+3],p[t*9+a+6])+1e-4; } }
     for (let i=0;i<n*3;i++){ const k=Math.round(p[i*3]*2e4)+','+Math.round(p[i*3+1]*2e4)+','+Math.round(p[i*3+2]*2e4); let d=ids.get(k); if (d===undefined){ d=ids.size; ids.set(k,d); } v[i]=d; }
-    const total=ids.size+1; for (let t=0;t<n;t++){ for (let e=0;e<3;e++){ sides.set(v[t*3+e]*total+v[t*3+(e+1)%3],t*3+e); } }
+    const total=ids.size+1; for (let t=0;t<n;t++){ for (let e=0;e<3;e++){ const q=v[t*3+e]*total+v[t*3+(e+1)%3]; sides.set(q,sides.has(q)?-1:t*3+e); } }
     for (let t=0;t<n;t++){ for (let e=0;e<3;e++){
-      const o=sides.get(v[t*3+(e+1)%3]*total+v[t*3+e]); if (o===undefined){ continue; }
+      const here=v[t*3+e]*total+v[t*3+(e+1)%3],o=sides.get(v[t*3+(e+1)%3]*total+v[t*3+e]); if (o===undefined||o<0||sides.get(here)<0){ continue; }
       const k=(o/3)|0,a=t*9+e*3,b=t*9+(e+1)%3*3,ex=p[b]-p[a],ey=p[b+1]-p[a+1],ez=p[b+2]-p[a+2],l=hypot(ex,ey,ez)||1,x=N[k*3],y=N[k*3+1],z=N[k*3+2],m=[-(y*ez-z*ey)/l,-(z*ex-x*ez)/l,-(x*ey-y*ex)/l].map(q=>-q);
-      const inward=[-m[0],-m[1],-m[2]]; this.mate.set(inward,t*9+e*3); const bend=-(inward[0]*N[t*3]+inward[1]*N[t*3+1]+inward[2]*N[t*3+2]); this.joined[t*3+e]=bend>0.003?1:2;
+      const inward=[-m[0],-m[1],-m[2]]; this.mate.set(inward,t*9+e*3); const bend=-(inward[0]*N[t*3]+inward[1]*N[t*3+1]+inward[2]*N[t*3+2]); this.joined[t*3+e]=bend>0.003||x*N[t*3]+y*N[t*3+1]+z*N[t*3+2]<0&&bend>-0.003?1:2;
     } }
   }
   gather(x0,y0,z0,x1,y1,z1,out){

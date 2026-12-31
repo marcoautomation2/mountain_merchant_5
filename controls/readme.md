@@ -248,4 +248,15 @@ Magic, with one height for the legs and one for the arms:
 - While he stands, the back does not relax.
 - When no foot is in grab but a foot is about to land, the magic waits, with no force. It goes on when the foot lands.
 
-Relax, with the Space key: the magic stops, hands and feet let go, the arms and legs go to their place in the star, and then everything is loose. Each joint turns straight to its angle in the star, with no search for a free way. He falls down when he stands.
+Relax, with the Space key: the magic stops, hands and feet let go, and he frees himself until he lies loose in a star, belly up or belly down.
+The code is merged/untie.js. A limb is "out" when its direction and its bend are near those of the star.
+He makes these movements, one after the other:
+- open: all limbs go to the star, with 25% of the force.
+- help: the free limbs go to the star, the spine waves and bends away from the worst limb, and the worst limb folds and leaves along its own length. 35% of the force.
+- roll: the side of the worst limb goes up. The knee of that side bends, its foot pushes, the other arm goes over the head, the other leg is straight. When he is on his side, the worst limb goes out. 75% of the force.
+- ball: all limbs fold in, then they open. 70% of the force.
+An arm that is far behind goes forward over the face first, then out.
+He goes to the next movement when nothing improves for 0.4 seconds. After the four movements he repeats them with the other side up and 50% more force, at most three rounds.
+When all limbs are out and he lies still, he goes loose for one second. If he stays out, he is done. If not, he goes on with the next movement.
+A limb that is not out is accepted when his own body does not push on it: a rock, a trunk or a wall stops it.
+The mouse does nothing until he is done. A hand or foot key stops the movements at once.
