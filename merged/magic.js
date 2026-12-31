@@ -16,7 +16,7 @@ export const stance=p=>{ const g=p.magic,T=p.tree,u=T.dir(0,up),yaw=lying(T),f=f
 export const pelvis=({magic:g})=>quat.mul(quat.exp(0,g.yaw,0),quat.exp(-slope(g)-g.start,0,0));
 const part0=level=>({on:false,level,v:[0,0,0],used:[0,0,0]});
 export const fresh=()=>({legs:part0(1),arms:part0(0.75),turned:[0,0,0],tall:1,bow:0,start:0,yaw:null,face:null,look:null,cruise:[0,0,0]});
-const sits=({tree:T})=>dot(norm(sub(mean(['left upper arm','right upper arm'].map(n=>T.joint(part[n]))),T.joint(0))),up)>sit;
+export const sits=({tree:T})=>dot(norm(sub(mean(['left upper arm','right upper arm'].map(n=>T.joint(part[n]))),T.joint(0))),up)>sit;
 const holds=(p,all,level)=>{
   const T=p.tree,held=all.filter(l=>p.held(l)); if (held.length){ return held.map(l=>({l,p:T.joint(l.arm?l.end:l.end-1),long:kit(l).least+(kit(l).most*tall-kit(l).least)*level,firm:true})); }
   const o=T.joint(all[0].arm?chest:0),long=kneel*Math.min(1,2*level),g=p.limbs.some(l=>p.awake(l))&&!p.legs().some(l=>p.held(l))&&p.soup.ray(o,[0,-1,0],long+near); return g?[{y:g.p[1]+long,firm:false}]:[];
@@ -36,10 +36,10 @@ const raise=(p,l=null)=>{
 };
 export const shift=(p,l)=>aim(l)&&holds(p,p.legs().filter(q=>q!==l),1).length?sub(stand(p,l).x,p.tree.joint(0)):[0,0,0];
 const run=(m,{x,firm,wish=[0,0,0]},o,H)=>{ m.x=x; const a=limit(sub(mul(sub(x,o),spring**2),mul(sub(m.v,wish),2*spring)),rush); m.v=mad(m.v,a,H); m.firm=firm; };
-export const wake=p=>{ const {legs,arms}=p.magic; if (p.tree.dir(0,[0,0,-1])[1]<prone){ legs.on=true; arms.on=!p.arms().some(a=>p.held(a)&&p.wall(a)); } };
+export const wake=p=>{ const {legs,arms}=p.magic; if (p.tree.dir(0,[0,0,-1])[1]<prone){ legs.on=true; legs.level||=1; arms.on=!p.arms().some(a=>p.held(a)&&p.wall(a)); } };
 export const step=(p,legs,H)=>{
   const T=p.tree,g=p.magic,u=T.dir(0,up),front=T.dir(0,[0,0,-1]),arms=p.arms(); g.turned=[0,0,0]; g.tall=mix(g.legs.level,g.tall,exp(-turning*H)); for (const m of [g.legs,g.arms]){ m.used=[0,0,0]; }
-  if (!g.legs.on&&legs.length===2&&sits(p)){ g.legs.on=true; } for (const [m,all,i] of [[g.legs,p.legs(),0],[g.arms,arms,chest]]){ const none=!holds(p,all,m.level).length; m.wait=none&&all.some(l=>l.path?.u<1.3); if (m.on&&!m.wait&&(none||m.level===0&&!m.firm)){ m.on=false; } if (!m.on||m.wait){ m.v=T.speed(i,T.joint(i)); } }
+  for (const [m,all,i] of [[g.legs,p.legs(),0],[g.arms,arms,chest]]){ const none=!holds(p,all,m.level).length; m.wait=none&&all.some(l=>l.path?.u<1.3); if (m.on&&!m.wait&&(none||m.level===0)){ m.on=false; } if (!m.on||m.wait){ m.v=T.speed(i,T.joint(i)); } }
   if (g.arms.on&&!g.arms.wait){ run(g.arms,raise(p),T.joint(chest),H); } if (!g.legs.on){ g.yaw=g.look=null; return; } if (g.legs.wait){ return; }
   if (p.t-p.stepped>0.6){ g.cruise=mul(g.cruise,exp(-H/0.2)); } run(g.legs,stand(p),T.joint(0),H);
   const lean=()=>slope(g),pitch=()=>{ const f=forward(g.yaw); return atan2(dot(u,f),u[1]); }; if (g.yaw===null){ g.yaw=lying(T); g.face??=g.yaw; g.bow=0; g.start=pitch()-lean(); } if (g.legs.firm){ g.start*=exp(-ease*H); }
