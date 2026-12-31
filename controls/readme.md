@@ -226,12 +226,13 @@ Commands:
 - A foot can tilt half as much as the ground, so on a slope the front of the foot carries.
 
 Magic, with one height for the legs and one for the arms:
-- Pelvis on: he sits with both feet in grab, looks down, and the neck, the back and the hips can not bend further, so the look asks the knees to open. Or both leg keys are pressed.
+- Pelvis on: he sits with both feet in grab, looks down, and the abs pull but the pelvis no longer turns: slower than 0.2 radians per second, and 0.075 radians or more behind the look. Or both leg keys are held or tapped.
 - Pelvis off, and shoulders off: their height is at the bottom, or nothing is in grab.
 - With the pelvis off, while the abs work, the knee of a leg in grab keeps the angle that it had when the abs started. A foot that grabs starts from the angle of that moment. Shoulders on: both hand keys are pressed. Both on: a limb starts to move while he is belly down. With a hand on a wall only the pelvis.
 - With feet in grab, the pelvis goes so that the centre of mass of the calculated body is over the middle of the feet in grab, and during a step it goes toward the mark of the moving foot. With hands in grab, the shoulders go over the hands.
 - Belly down with no foot in grab, the pelvis is pushed up to 28 cm over the ground, until 1.5 seconds after the last command. The shoulders do the same when no hand is in grab.
-- Holding both keys of a pair lowers its height, to the bottom in 1.3 seconds. A tap of both goes back to the top.
+- Holding both keys of a pair lowers its height, to the bottom in 1.3 seconds. When the height is already at the bottom, holding both keys raises it, to the top in 1.3 seconds. A tap of both goes back to the top.
+- An open leg whose shin and foot touch no ground for 1.5 seconds after its command relaxes, also while the mouse moves. The abs can pull against it again from the shape that it has then.
 - The force on the pelvis or on the shoulders is at most twice the weight.
 - While he stands, the whole body is calculated from the direction of the look, at every step, and not from where the body is: the smallest turn of all the joints from the neck to the pelvis that gives that direction. A turn of the pelvis to the side costs 12 times a turn of one neck joint, a bend of the pelvis 20 times, a turn of a back joint 4 times. A joint at its limit stays there and the others do the rest.
 - Each step starts from the posture calculated in the step before, and accepts only a posture nearer to the look. When the look is out of reach, the calculated posture stays at the nearest one that it finds.

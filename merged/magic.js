@@ -40,7 +40,7 @@ export const wake=p=>{ const {legs,arms}=p.magic; if (p.tree.dir(0,[0,0,-1])[1]<
 export const step=(p,legs,H)=>{
   const T=p.tree,g=p.magic,u=T.dir(0,up),front=T.dir(0,[0,0,-1]),arms=p.arms(); g.turned=[0,0,0]; g.tall=mix(g.legs.level,g.tall,exp(-turning*H)); for (const m of [g.legs,g.arms]){ m.used=[0,0,0]; }
   for (const [m,all,i] of [[g.legs,p.legs(),0],[g.arms,arms,chest]]){ const none=!holds(p,all,m.level).length; m.wait=none&&all.some(l=>l.path?.u<1.3); if (m.on&&!m.wait&&(none||m.level===0)){ m.on=false; } if (!m.on||m.wait){ m.v=T.speed(i,T.joint(i)); } }
-  if (g.arms.on&&!g.arms.wait){ run(g.arms,raise(p),T.joint(chest),H); } if (!g.legs.on){ g.yaw=g.look=null; return; } if (g.legs.wait){ return; }
+  if (g.arms.on&&!g.arms.wait){ run(g.arms,raise(p),T.joint(chest),H); } if (!g.legs.on){ g.yaw=g.look=g.face=null; return; } if (g.legs.wait){ return; }
   if (p.t-p.stepped>0.6){ g.cruise=mul(g.cruise,exp(-H/0.2)); } run(g.legs,stand(p),T.joint(0),H);
   const lean=()=>slope(g),pitch=()=>{ const f=forward(g.yaw); return atan2(dot(u,f),u[1]); }; if (g.yaw===null){ g.yaw=lying(T); g.face??=g.yaw; g.bow=0; g.start=pitch()-lean(); } if (g.legs.firm){ g.start*=exp(-ease*H); }
   if (g.look){ g.bow=g.look.bow-bow*(1-g.tall); } const to=g.look?.yaw??settled(p,g.face); if (legs.length){ const by=clamp(wrap(to-g.yaw)*4,-spin,spin)*H; g.yaw+=by; }
