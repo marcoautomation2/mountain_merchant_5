@@ -213,9 +213,10 @@ Commands:
 - When the magic of a pair is on, a limb of that pair starts only when the other limb of the pair is not moving. The limb asked first goes first.
 - A foot in grab keeps its place on the ground when he looks around.
 - A standing foot waits while the other foot is in the air.
-- A and D together with no foot in grab: a foot goes to the ground 45 cm from its hip, toward the feet when he lies, under the hip when he is upright. The other foot follows.
 - With the magic pelvis on, a foot flies directly to its mark in an arc. When the foot does not arrive, the planner searches another way.
-- While he stands, a foot with no command goes back to the ground under its hip after 1.5 seconds, or at once when the other foot gets a command.
+- While he stands, a foot with no command goes back to the ground under its hip after 1.5 seconds, or at once when the other foot gets a command. Until it lands it stays on its way down to the same place. It takes a new place only when the place under the hip moves more than 15 cm.
+- The height of the pelvis and its place over the feet depend only on the places on the ground: the ankle of a foot is the one of a foot that lies flat on its place, also while the heel is up. When a foot is on its way, the pelvis comes down until that leg can reach its place with a flat foot.
+- The whole sole of a foot in grab holds the ground. The heel goes free when the distance from the hip to that ankle is more than 97.5% of the leg, and it is completely free at 100%.
 - With the magic pelvis on, the mark of a foot starts 56 cm behind the foot. When he walks back it starts further behind, 50 cm more for each m/s. When he walks ahead it starts nearer, up to 10 cm ahead of the foot.
 - A foot goes exactly to the cross hair when that place is less than 90 cm from the pelvis. Further away it goes more and more to its own side, up to 11 cm at 1.5 m.
 - On its way to such a place, the foot stays in the air until the hips are near enough for the leg to reach it, until it points within 14 degrees of its direction, and until the pelvis has turned enough for the hip to keep that direction. It waits at most half a second.
@@ -226,12 +227,12 @@ Commands:
 - A foot can tilt half as much as the ground, so on a slope the front of the foot carries.
 
 Magic, with one height for the legs and one for the arms:
-- Pelvis on: he sits with both feet in grab, looks down, and the abs pull but the pelvis no longer turns: slower than 0.2 radians per second, and 0.075 radians or more behind the look. Or both leg keys are held or tapped.
+- Pelvis on: a short press of both leg keys, less than 0.3 seconds, in a standable position. Standable: both feet are in grab, and the center of mass is over the feet or at most 25 cm outside them, measured flat on the ground.
 - Pelvis off, and shoulders off: their height is at the bottom, or nothing is in grab.
 - With the pelvis off, while the abs work, the knee of a leg in grab keeps the angle that it had when the abs started. A foot that grabs starts from the angle of that moment. Shoulders on: both hand keys are pressed. Both on: a limb starts to move while he is belly down. With a hand on a wall only the pelvis.
 - With feet in grab, the pelvis goes so that the centre of mass of the calculated body is over the middle of the feet in grab, and during a step it goes toward the mark of the moving foot. With hands in grab, the shoulders go over the hands.
 - Belly down with no foot in grab, the pelvis is pushed up to 28 cm over the ground, until 1.5 seconds after the last command. The shoulders do the same when no hand is in grab.
-- Holding both keys of a pair lowers its height, to the bottom in 1.3 seconds. When the height is already at the bottom, holding both keys raises it, to the top in 1.3 seconds. A tap of both goes back to the top.
+- A long press of both keys of a pair lowers its height, to the bottom in 1.3 seconds. A short press of both goes back to the top.
 - An open leg whose shin and foot touch no ground for 1.5 seconds after its command relaxes, also while the mouse moves. The abs can pull against it again from the shape that it has then.
 - The force on the pelvis or on the shoulders is at most twice the weight.
 - While he stands, the whole body is calculated from the direction of the look, at every step, and not from where the body is: the smallest turn of all the joints from the neck to the pelvis that gives that direction. A turn of the pelvis to the side costs 12 times a turn of one neck joint, a bend of the pelvis 20 times, a turn of a back joint 4 times. A joint at its limit stays there and the others do the rest.
@@ -247,4 +248,4 @@ Magic, with one height for the legs and one for the arms:
 - While he stands, the back does not relax.
 - When no foot is in grab but a foot is about to land, the magic waits, with no force. It goes on when the foot lands.
 
-Star: every limb with no command goes to its place in the star. While he stands, the feet make steps until they are 50 cm apart.
+Relax, with the Space key: the magic stops, hands and feet let go, the arms and legs go to their place in the star, and then everything is loose. When a leg finds no free way because the body still sits, it searches again, for up to 4 seconds. He falls down when he stands.
