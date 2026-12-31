@@ -248,4 +248,4 @@ Magic, with one height for the legs and one for the arms:
 - While he stands, the back does not relax.
 - When no foot is in grab but a foot is about to land, the magic waits, with no force. It goes on when the foot lands.
 
-Relax, with the Space key: the magic stops, hands and feet let go, the arms and legs go to their place in the star, and then everything is loose. When a leg finds no free way because the body still sits, it searches again, for up to 4 seconds. He falls down when he stands.
+Relax, with the Space key: the magic stops, hands and feet let go, the arms and legs go to their place in the star, and then everything is loose. Each joint turns straight to its angle in the star, with no search for a free way. He falls down when he stands.

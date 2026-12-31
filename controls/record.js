@@ -13,7 +13,7 @@ export class Record{
   step(){ this.b.step(1/rate); this.n++; if (this.n%rate===0){ this.page(); } }
   async text(last=20){
     const b=this.b,pages=this.pages.slice(-last-1),acts=pages.flatMap(p=>p.acts),bytes=new Uint8Array(await new Response(new Blob([JSON.stringify({start:pages[0].photo,acts,end:last<20?{n:this.n}:photo(b,this.n)})]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
-    return ['controls state, release '+globalThis.release,'body '+b.tree.centre().c.map(f)+', looking '+b.gaze().map(f),...b.limbs.map(l=>l.name+' '+l.mode+' at '+b.tree.at(l.end,l.mid).map(f)),'keys '+acts.filter(a=>a[1]!=='turn').slice(-16).map(([n,k,i])=>f((n-this.n)/rate)+' '+k+' '+names[i]).join(', '),b.text(),'begin',btoa(Array.from(bytes,c=>String.fromCharCode(c)).join('')),'end'].join('\n');
+    return ['controls state, release '+globalThis.release,'body '+b.tree.centre().c.map(f)+', looking '+b.gaze().map(f),...b.limbs.map(l=>l.name+' '+l.mode+' at '+b.tree.at(l.end,l.mid).map(f)),'keys '+acts.filter(a=>a[1]!=='turn').slice(-16).map(([n,k,i])=>f((n-this.n)/rate)+' '+k+' '+(names[i]??'')).join(', '),b.text(),'begin',btoa(Array.from(bytes,c=>String.fromCharCode(c)).join('')),'end'].join('\n');
   }
 }
 export const read=async text=>{ const bytes=Uint8Array.from(atob(text.match(/begin\s+([A-Za-z0-9+/=\s]+?)\s+end/)[1].replace(/\s/g,'')),c=>c.charCodeAt(0)); return JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()); };
