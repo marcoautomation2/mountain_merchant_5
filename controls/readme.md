@@ -204,7 +204,7 @@ Commands:
 - When the palm does not lie flat on the mark, 24 more places up to 9 cm around the mark are tried. The flattest and nearest place is taken.
 - When no free way to the mark is found, the hand goes to the nearest free shape, from there to 12 cm over the mark with the palm already turned, and then down.
 - The arm of a hand in grab follows the body softly. It does not push.
-- With both feet in grab and the magic off, the mark of a hand goes up to 125 cm from the shoulder. When the mark is more than 65 cm away, the magic starts low: the shoulders go from where they are toward the mark by up to 60 cm, as far as the arm of the other holding hand is long. The pelvis follows at most 42 cm behind the shoulders. With the legs low, the pelvis goes one shin (33 cm) ahead of the feet, so the knees come down to the floor.
+- With both feet in grab and the magic off, or on with the legs below 60% of their height, the mark of a hand goes up to 125 cm from the shoulder. When the mark is on a floor and more than 65 cm away, the magic starts, low if it was off: the shoulders go from where they are toward the mark by up to 60 cm, as far as the arm of the other holding hand is long. The pelvis follows at most 42 cm behind the shoulders. With the legs low, the pelvis goes one shin (33 cm) ahead of the feet, so the knees come down to the floor.
 - The front of the foot holds alone when the hip is more than 22 to 32 cm ahead of the ankle: the heel goes up. A hand that ends its way within 15 cm of a surface goes to the nearest place on it, one time.
 - A holding hand is four corners of the palm. At every step each corner finds the nearest surface, up to 6 cm away, and pulls toward it.
 - A holding hand resists with a force that depends on the material and on the shape around the palm: more on a pole or an edge than on a flat wall. A stronger pull makes the hand slide, and the hold moves with it.
@@ -237,7 +237,9 @@ Commands:
 
 Magic, with one height for the legs and one for the arms:
 - Pelvis on: a short press of both leg keys, less than 0.3 seconds, in a standable position. Standable: both feet are in grab, and the center of mass is over the feet or at most 25 cm outside them, measured flat on the ground.
-- Pelvis off, and shoulders off: their height is at the bottom, or nothing is in grab.
+- Pelvis off, and shoulders off: their height is at the bottom, or nothing is in grab. While the pelvis is on, the shoulders stay on also at the bottom. The next hand command starts them again at 75%.
+- Both hand keys together change the height of the arms like both leg keys change the height of the legs. With a hand on a wall, the height of the arms is the distance of the body from the wall: from 40% of the arm at the bottom to the whole arm at 75% and more.
+- While the magic holds pelvis and shoulders, and the hands hold, the pelvis leans along the line from the pelvis to the shoulders.
 - With the pelvis off, while the abs work, the knee of a leg in grab keeps the angle that it had when the abs started. A foot that grabs starts from the angle of that moment. Shoulders on: both hand keys are pressed. Both on: a limb starts to move while he is belly down. With a hand on a wall only the pelvis.
 - With feet in grab, the pelvis goes so that the centre of mass of the calculated body is over the middle of the feet in grab, and during a step it goes toward the mark of the moving foot. With hands in grab, the shoulders go over the hands.
 - Belly down with no foot in grab, the pelvis is pushed up to 28 cm over the ground, until 1.5 seconds after the last command. The shoulders do the same when no hand is in grab.
@@ -247,7 +249,7 @@ Magic, with one height for the legs and one for the arms:
 - While he stands, the whole body is calculated from the direction of the look, at every step, and not from where the body is: the smallest turn of all the joints from the neck to the pelvis that gives that direction. A turn of the pelvis to the side costs 12 times a turn of one neck joint, a bend of the pelvis 20 times, a turn of a back joint 4 times. A joint at its limit stays there and the others do the rest.
 - Each step starts from the posture calculated in the step before, and accepts only a posture nearer to the look. When the look is out of reach, the calculated posture stays at the nearest one that it finds.
 - The part of the forward bend that comes from the height follows the height with a delay of 0.17 seconds.
-- The mouse turns the look around the head's own up and side directions. The look is at most 120 degrees from the front, and never further than the joints can turn the head.
+- The mouse turns the look around the head's own up and side directions. The look is at most 120 degrees from the front, and never further than the joints can turn the head. When the front of the pelvis points down, as on hands and feet, the look goes down and back up to 166 degrees, so he sees his feet.
 - While the mouse moves, the look is at most 34 degrees ahead of what the head really sees. In the half second after the mouse stops, this goes down to 3 degrees.
 - The front is the front of the last step. When he stands still, each hand in grab turns the front half way toward the surface that it holds. With both hands on a wall, he turns to the wall as far as the feet allow.
 - The head is level when he looks less than 30 degrees up or down. When he looks more than 60 degrees up or down, the head has the smallest turn from the front of the feet. Between the two angles it is a mix.
