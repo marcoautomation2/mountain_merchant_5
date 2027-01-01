@@ -2,7 +2,7 @@ import {add,mad,mul,norm,dist,random,noise,forward,right,hypot,cos,sin} from '..
 import {Soup} from '../body/soup.js';
 import {Strands} from './strands.js';
 import {palette,shade,bench,log,tree,pole} from './props.js';
-import {profile,stones,boulders,holds,wall,scramble,traverse,bridge,meadow,rubble,trunk,slung,rail,gibbet} from './obstacles.js';
+import {profile,stones,boulders,holds,wall,scramble,traverse,bridge,meadow,rubble,trunk,slung,rail,gibbet,arch} from './obstacles.js';
 const degrees=Math.PI/180,high=60,rim=12,flatPart=(s,y,w=1.5,mat='dirt')=>({s,y,w,rough:0.03,mat});
 const slope=(rise,run,w,mat,rough)=>[[flatPart(0,0),flatPart(1.6,0,w),{s:1.7,y:0.05,w,rough,mat},{s:1.7+run,y:rise,w,rough,mat},flatPart(1.8+run,rise,w),flatPart(5+run,rise,1.6)]];
 const cliff=(...tops)=>{ const keys=[flatPart(0,0),flatPart(2.5,0,1.6),flatPart(2.51,0.02,1.6,'stone')]; let y=0; for (const [i,h] of tops.entries()){ const s=2.76+i*1.25; y+=h; keys.push(flatPart(s,y,1.6,'stone'),flatPart(s+(i<tops.length-1?0.99:0.8),y+0.02,1.6,'stone')); if (i<tops.length-1){ keys.push(flatPart(s+1,y+0.03,1.6,'stone')); } } keys.push(flatPart(keys.at(-1).s+0.4,y+0.05),flatPart(keys.at(-1).s+3.4,y+0.05,1.6)); return [keys]; };
@@ -65,6 +65,7 @@ export const makeSky=()=>{
   for (let i=0;i<5;i++){ const a=1+i*1.23; tree(soup,[cos(a)*8.3,high,-sin(a)*8.3],8+rnd()*3,rnd); }
   for (let i=0;i<900;i++){ const a=rnd()*6.283,r=4.4+rnd()*5.8; tufts.push([cos(a)*r,high+0.01,sin(a)*r,rnd()]); }
   const wide=s=>({s,y:0,w:2.5,rough:0,mat:'dirt',bank:0,inner:90,up:2.6}),plain=[wide(0),wide(16)],flatAt=profile(plain); slab(soup,plain,s=>({...flatAt(s),y:high}),(s,x,y)=>[8-s,y,44-x]); places.push({name:'Wide wall',p:[0,high,43],yaw:0}); rests.push({p:[-6,high,45],yaw:0});
+  const bend=arch(soup,[70,high,0],0); for (const [name,k] of [['Arch',-1],['Arch, 15 degrees up',15],['Arch, top',18],['Arch, 15 degrees down',21]]){ const w=bend.walls[k]; places.push({name,p:w?mad(w.p,w.y,1):bend.start,yaw:0,pose:'Upright'}); rests.push({p:[70,high,3],yaw:0}); }
   const chart={box:[-34,-41,68],land:rim,rivers:[],roads:places.slice(1).map((p,i)=>({half:1.6,pts:[p.p,rests[i+1].p]})),towns:places.slice(1).map((p,i)=>({name:p.name,p:mad(rests[i+1].p,norm([rests[i+1].p[0],0,rests[i+1].p[2]]),1.5)}))};
-  soup.build(); strands.build(); return {soup,strands,tufts,clumps,folk:[],rests,signs,places,chart,low:high-22,first:places.findIndex(p=>p.first)};
+  soup.build(); strands.build(); return {soup,strands,tufts,clumps,folk:[],rests,signs,places,arch:bend,chart,low:high-22,first:places.findIndex(p=>p.first)};
 };
