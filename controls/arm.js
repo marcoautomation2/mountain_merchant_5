@@ -14,7 +14,7 @@ export const free=(l,a,b)=>[1,2,3,4,5,6,7,8,9].every(k=>fits(l.shoulder,mixq(a.u
 export const least=long(bent),most=long(straight);
 export const solve=(l,{p,turn},swivel,blade)=>{
   const b=links[l.root-1],qb=quat.exp(...mul(b.hinge,blade)),S=add(b.at,quat.turn(qb,links[l.root].at)); let W=turn?sub(p,quat.turn(turn,l.mid)):p,out=null;
-  for (let k=0;k<3;k++){ const d=sub(W,S),a=fold(len(d)),D=norm(d),w=norm(wrist(a)),qu=quat.mul(quat.exp(...mul(D,swivel)),onto(w,D)),want=quat.mul(quat.back(qb),qu),upper=within(l.shoulder,want,middle(l)),q2=quat.mul(quat.mul(quat.mul(qb,upper),quat.exp(a,0,0)),quat.exp(a,0,0)),bend=turn?quat.mul(quat.back(q2),turn):[1,0,0,0],palm=within(l.wrist,bend,[1,0,0,0]); out={blade,upper,elbow:a,palm,miss:far(quat.mul(quat.back(upper),want)),twist:far(quat.mul(quat.back(palm),bend)),elbowAt:add(S,quat.turn(quat.mul(qb,upper),[0,-A,0]))}; W=sub(p,quat.turn(quat.mul(q2,palm),l.mid)); }
+  for (let k=0;k<3;k++){ const d=sub(W,S),a=fold(len(d)),D=norm(d),w=norm(wrist(a)),qu=quat.mul(quat.exp(...mul(D,swivel)),onto(w,D)),want=quat.mul(quat.back(qb),qu),upper=within(l.shoulder,want,middle(l)),q2=quat.mul(quat.mul(quat.mul(qb,upper),quat.exp(a,0,0)),quat.exp(a,0,0)),bend=turn?quat.mul(quat.back(q2),turn):[1,0,0,0],palm=within(l.wrist,bend,[1,0,0,0]); out={blade,upper,elbow:a,palm,miss:far(quat.mul(quat.back(upper),want)),twist:far(quat.mul(quat.back(palm),bend)),elbows:[[0,-A,0],[0,-A-B*cos(a),-B*sin(a)]].map(q=>add(S,quat.turn(quat.mul(qb,upper),q)))}; W=sub(p,quat.turn(quat.mul(q2,palm),l.mid)); }
   return out;
 };
 export const mix=(a,b,u,l)=>({blade:a.blade+(b.blade-a.blade)*u,upper:within(l.shoulder,mixq(a.upper,b.upper,u),b.upper),elbow:a.elbow+(b.elbow-a.elbow)*u,palm:within(l.wrist,mixq(a.palm,b.palm,u),b.palm)});

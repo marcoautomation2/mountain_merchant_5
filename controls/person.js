@@ -133,7 +133,7 @@ export class Person extends Angles{
   spot(l,d,long){ const T=this.tree,turn=this.held(l)?T.world[l.end]:quat.mul(T.world[chest],l.pull.turn); return {p:add(add(T.joint(l.root),quat.turn(T.world[chest],mul(d,long))),quat.turn(turn,l.mid)),turn}; }
   swivel(l){
     const {solve,gap,swivels}=armKit,T=this.tree,g=l.pull,q=quat.back(T.world[chest]),b=T.angle[l.root-1],d=norm(quat.turn(q,sub(T.joint(l.end),T.joint(l.root)))),mid=this.inside(l,this.spot(l,d,0.3)),now=this.now(l),Q=this.trial,hand=T.at(l.end,l.mid); g.d=d; g.b=b;
-    g.w=swivels.map(w=>{ const s=solve(l,mid,w,b),e=s.elbowAt; Q.load(T.save()); put(Q,l,s); Q.pos=add(Q.pos,sub(hand,Q.at(l.end,l.mid))); Q.place(); return {w,c:(this.planner.free(Q,l,s)?0:9)+s.miss*6+s.twist*1.5+dist(e,[l.s*0.2,-0.2,0.02])*4+gap(now,s)*0.2}; }).sort((a,b)=>a.c-b.c)[0].w;
+    g.w=swivels.map(w=>{ const s=solve(l,mid,w,b),e=s.elbows[0]; Q.load(T.save()); put(Q,l,s); Q.pos=add(Q.pos,sub(hand,Q.at(l.end,l.mid))); Q.place(); return {w,c:(this.planner.free(Q,l,s)?0:9)+s.miss*6+s.twist*1.5+dist(e,[l.s*0.2,-0.2,0.02])*4+gap(now,s)*0.2}; }).sort((a,b)=>a.c-b.c)[0].w;
   }
   stretch(l,H){
     const g=l.pull,a=this.bow(l,H),w=tune.pace*H; if (!l.arm){ this.favorite[l.bars.knee]=a; if (g.whole&&this.t-l.since<rules.stall){ const more=quat.log(quat.mul(quat.exp(deep*legKit.lean(a)/legKit.lean(legKit.bent),0,0),quat.back(l.own))),size=len(more); if (size>0.05){ l.since=this.t; } l.own=quat.mul(quat.exp(...mul(more,Math.min(1,w/Math.max(size,1e-6)))),l.own); if (l.abs||this.held(l)){ l.abs={to:l.own,part:1}; } } return; }

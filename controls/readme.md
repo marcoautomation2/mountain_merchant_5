@@ -199,8 +199,13 @@ Commands:
 - A hand grabs a surface up to 5 cm away, when the palm is turned toward it by less than 53 degrees.
 - While no foot carries him, the way of a hand waits up to 1 second while the wrist or the shoulder is more than 23 degrees behind: the hand turns in the air, then it goes down.
 - When a ball joint can not turn straight to its favorite angle without leaving its limits, it turns through the middle of its range.
-- The arm takes the shape with the elbow at least 6 cm out of the ground.
-- When no free way to the mark is found, the hand goes to the nearest free shape, and from there straight to the mark. A hand that ends its way within 15 cm of a surface goes to the nearest place on it, one time.
+- The arm takes the shape with both hinges of the elbow at least 6 cm out of the ground.
+- The palm is laid on the ground in the calculation: four corners of the palm, two finger tips and the thumb. The palm turns to fit these points and stops at the highest of them. The fingers bend to the ground that they will find.
+- When the palm does not lie flat on the mark, 24 more places up to 9 cm around the mark are tried. The flattest and nearest place is taken.
+- When no free way to the mark is found, the hand goes to the nearest free shape, from there to 12 cm over the mark with the palm already turned, and then down.
+- The arm of a hand in grab follows the body softly. It does not push.
+- With both feet in grab and the magic off, the mark of a hand goes up to 125 cm from the shoulder. When the mark is more than 65 cm away, the magic starts low: the shoulders go from where they are toward the mark by up to 60 cm, as far as the arm of the other holding hand is long. The pelvis follows at most 42 cm behind the shoulders. With the legs low, the pelvis goes one shin (33 cm) ahead of the feet, so the knees come down to the floor.
+- The front of the foot holds alone when the hip is more than 22 to 32 cm ahead of the ankle: the heel goes up. A hand that ends its way within 15 cm of a surface goes to the nearest place on it, one time.
 - A holding hand is four corners of the palm. At every step each corner finds the nearest surface, up to 6 cm away, and pulls toward it.
 - A holding hand resists with a force that depends on the material and on the shape around the palm: more on a pole or an edge than on a flat wall. A stronger pull makes the hand slide, and the hold moves with it.
 - A surface opens a hand only when no surface is within 6 cm of any corner. A rope opens a hand only when the hand slides past a free end.
