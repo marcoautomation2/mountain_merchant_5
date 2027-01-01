@@ -194,9 +194,13 @@ The page `../merged/` replaces two files of this page: `../merged/person.js` for
 
 Commands:
 - Holding a key shows the green mark. The mark starts behind the limb and goes forward along the look. Releasing the key sends the limb there.
-- A hand grabs when it touches something after 60% of its way. A foot on its way to the ground grabs within 3 cm of its mark, or at the end of its way. It opens when it gets a new command. A foot opens also when all four corners of its sole are more than 5 cm away from where they grabbed.
+- A hand on its way grabs when its palm touches something within 5 cm of its mark, or at the end of its way. A foot on its way to the ground grabs within 3 cm of its mark, or at the end of its way. It opens when it gets a new command. A foot opens also when all four corners of its sole are more than 5 cm away from where they grabbed.
 - With the magic pelvis on, the mark of a foot moves over the ground, keeps the width between the feet, and is at most 90 cm from the other foot. For a place that he looks at from near, the limit is what the two legs can do: 84 cm in every direction, from the point one hip width beside the other foot. A mark within 15 cm of something goes onto it. The mark of a hand in the air goes down to the ground below it when the look meets the ground and the arm reaches it.
-- A hand grabs a surface up to 5 cm away, when the palm is turned toward it. A hand that ends its way within 15 cm of a surface goes to the nearest place on it, one time.
+- A hand grabs a surface up to 5 cm away, when the palm is turned toward it by less than 53 degrees.
+- While no foot carries him, the way of a hand waits up to 1 second while the wrist or the shoulder is more than 23 degrees behind: the hand turns in the air, then it goes down.
+- When a ball joint can not turn straight to its favorite angle without leaving its limits, it turns through the middle of its range.
+- The arm takes the shape with the elbow at least 6 cm out of the ground.
+- When no free way to the mark is found, the hand goes to the nearest free shape, and from there straight to the mark. A hand that ends its way within 15 cm of a surface goes to the nearest place on it, one time.
 - A holding hand is four corners of the palm. At every step each corner finds the nearest surface, up to 6 cm away, and pulls toward it.
 - A holding hand resists with a force that depends on the material and on the shape around the palm: more on a pole or an edge than on a flat wall. A stronger pull makes the hand slide, and the hold moves with it.
 - A surface opens a hand only when no surface is within 6 cm of any corner. A rope opens a hand only when the hand slides past a free end.
