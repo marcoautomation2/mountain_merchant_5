@@ -13,9 +13,9 @@ export const facing=(p,l,to)=>{ const y=p.magic.yaw??lying(p.tree); return p.leg
 const slope=g=>g.mid+g.bow;
 const settled=(p,y)=>facing(p,null,toward(p,y));
 export const stance=p=>{ const g=p.magic,T=p.tree,u=T.dir(0,up),yaw=lying(T),f=forward(yaw),to=y=>facing(p,null,y); return {yaw,bow:atan2(dot(u,f),u[1]),mid:{yaw:settled(p,g.face??yaw),bow:g.mid},turn:y=>{ const t=wrap(to(y)-y); return Math.abs(t)<1e-6?y:y+t; }}; };
-export const pelvis=({magic:g})=>quat.mul(quat.exp(0,g.yaw,0),quat.exp(-slope(g)-g.start,0,0));
+export const pelvis=({magic:g})=>quat.mul(quat.exp(0,g.yaw,0),quat.mul(quat.exp(-slope(g)-g.start,0,0),quat.exp(0,0,g.roll)));
 const part0=level=>({on:false,level,v:[0,0,0],used:[0,0,0]});
-export const fresh=()=>({legs:part0(1),arms:part0(0.75),turned:[0,0,0],tall:1,mid:0,bow:0,start:0,yaw:null,face:null,look:null,cruise:[0,0,0]});
+export const fresh=()=>({legs:part0(1),arms:part0(0.75),turned:[0,0,0],tall:1,mid:0,bow:0,start:0,roll:0,yaw:null,face:null,look:null,cruise:[0,0,0]});
 export const sits=({tree:T})=>dot(norm(sub(mean(['left upper arm','right upper arm'].map(n=>T.joint(part[n]))),T.joint(0))),up)>sit;
 const flatly=({p,n,fwd},back)=>{ const s=norm(lerp(n,up,0.5)),f=onPlane(fwd,s); return mad(mad(p,s,0.095),f,-back/Math.max(0.2,len(f))); };
 const off=({p,n,fwd},back)=>mad(mad(p,n,0.095),fwd,-back),edge=l=>mad(mean(l.hold.slice(0,2).map(q=>q.to)),l.n,deep);
@@ -34,7 +34,7 @@ const stand=(p,l=null)=>{
   const feet=on.map(s=>s.l),swing=l??legs.find(l=>!p.held(l)&&aim(l)),k=l?1:clamp(swing?.path?.u??0,0,1); let b=mean(feet.map(spot));
   if (feet.length===1&&swing){ b=lerp(b,aim(swing).p,mix(0.12,0.5,k)); }
   b=mad(b,g.cruise,0.16); let x=sub(b,p.plan[2]); const walls=p.arms().map(a=>p.held(a)?!a.hold[0].rope&&{a,p:T.at(a.end,a.mid),n:a.n}:aim(a)&&!aim(a).cord&&{a,...aim(a)}).filter(w=>w&&p.wall(w.a,w.n)); for (const {a,p:h,n} of walls){ const s=norm(flat(n)); const d=add(sub([x[0],o[1],x[2]],h),p.plan[a.i]),out=dot(d,s); x=mad(x,s,(p.outward(dot(d,d)-out*out)-out)/walls.length); } const top=()=>Math.min(...on.map(s=>under(p,o,s.p,hip(s.l),s.long+(swing?heel:0)*smooth(0,0.4,Math.hypot(x[0]+hip(s.l)[0]-s.p[0],x[2]+hip(s.l)[2]-s.p[2])),x))); let low=0; x[1]=top(); for (const a of p.arms()){ const g=!p.held(a)&&aim(a); if (g){ const d=sub(g.p,add(T.joint(a.root),sub(x,o))),far=len(d),k=clamp(far-p.reach,0,lean)/far; x=mad(x,flat(d),k); low=Math.min(low,d[1]*k); } } if (g2(p).on){ const d=flat(sub(g2(p).x??T.joint(chest),x)),n=len(d),ahead=Math.max(n-trunk,Math.min(shin,n-0.2)*(1-smooth(knees,0.6,g.legs.level))); if (ahead>0){ x=mad(x,d,ahead/n); } } const late=on.map(s=>{ const d=flat(sub(add(x,hip(s.l)),s.p)),n=len(d); if (n>split){ x=mad(x,d,split/n-1); } const now=flat(sub(add(o,hip(s.l)),s.p)); return smooth(split*0.7,split,dot(now,norm(g.cruise))); }); x[1]=top()+low;
-  if (swing){ const a=(aim(swing).wall?off:flatly)(aim(swing),0.03); x[1]=mix(x[1],Math.min(x[1],under(p,o,a,hip(swing),kit(swing).most*tall,x)),smooth(0,0.65,k)); } return {x,firm:true,wish:mul(g.cruise,1-Math.max(...late))};
+  if (swing){ const a=(aim(swing).wall?off:flatly)(aim(swing),0.03); x[1]=mix(x[1],Math.min(x[1],under(p,o,a,hip(swing),kit(swing).most*tall,x)),smooth(0,0.65,k)); const h=swing.path?.hips; if (h){ x=lerp(x,h.x,smooth(0,0.3,k)); } } return {x,firm:true,wish:mul(g.cruise,1-Math.max(...late))};
 };
 const far=(p,a)=>{ const g=!p.held(a)&&aim(a); return g&&dist(g.p,p.tree.joint(a.root))>bent?g:null; };
 const raise=(p,l=null)=>{
@@ -49,7 +49,7 @@ export const step=(p,legs,H)=>{
   const T=p.tree,g=p.magic,u=T.dir(0,up),front=T.dir(0,[0,0,-1]),arms=p.arms(); g.turned=[0,0,0]; g.tall=mix(g.legs.level,g.tall,exp(-turning*H)); { const a=g.legs.on&&g.legs.firm&&g.arms.on&&g.arms.firm,d=a?sub(g.arms.x,g.legs.x):null; g.mid=mix(a?clamp(atan2(dot(d,forward(g.yaw??0)),d[1]),0,1.9):bow*(1-g.tall),g.mid,exp(-3*H)); } for (const m of [g.legs,g.arms]){ m.used=[0,0,0]; }
   for (const [m,all,i] of [[g.legs,p.legs(),0],[g.arms,arms,chest]]){ const none=!holds(p,all,m.level).length&&!all.some(a=>a.arm&&far(p,a)); m.wait=none&&all.some(l=>l.path?.u<1.3); if (m.on&&!m.wait&&(none||m.level===0&&(m!==g.arms||!g.legs.on))){ m.on=false; } if (!m.on||m.wait){ m.v=T.speed(i,T.joint(i)); } }
   if (g.arms.on&&!g.arms.wait){ run(g.arms,raise(p),T.joint(chest),H); } if (!g.legs.on){ g.yaw=g.look=g.face=null; return; } if (g.legs.wait){ return; }
-  if (p.t-p.stepped>0.6){ g.cruise=mul(g.cruise,exp(-H/0.2)); } run(g.legs,stand(p),T.joint(0),H);
+  g.roll=mix(p.legs().find(l=>!p.held(l)&&l.path?.hips)?.path.hips.roll??0,g.roll,exp(-turning*H)); if (p.t-p.stepped>0.6){ g.cruise=mul(g.cruise,exp(-H/0.2)); } run(g.legs,stand(p),T.joint(0),H);
   const lean=()=>slope(g),pitch=()=>{ const f=forward(g.yaw); return atan2(dot(u,f),u[1]); }; if (g.yaw===null){ g.yaw=lying(T); g.face??=g.yaw; g.bow=0; g.start=pitch()-lean(); } if (g.legs.firm){ g.start*=exp(-ease*H); }
   if (g.look){ g.bow=g.look.bow-g.mid; } const to=g.look?.yaw??settled(p,g.face); if (legs.length){ const by=clamp(wrap(to-g.yaw)*4,-spin,spin)*H; g.yaw+=by; }
 };
