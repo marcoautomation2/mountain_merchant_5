@@ -1,3 +1,4 @@
+import {dist} from '../body/vec.js';
 import {makeSky} from '../controls/sky.js';
 import {Record,read,show,replay,rate} from '../controls/record.js';
 import {Person} from '../controls/person.js';
@@ -17,7 +18,7 @@ for (const [id,kind] of [['up','Belly up'],['down','Belly down'],['soldier','Sol
 $('copy').onclick=()=>copy(20); $('short').onclick=()=>copy(10); $('recall').onclick=async()=>{ let s; try{ s=await read($('state').value); } catch{ $('stated').textContent='This text is not a state.'; return; } if (s.end.tree){ show(b,s.end); } else { replay(b,s); } record.restart(); drop(); play(); };
 document.addEventListener('pointerlockchange',()=>{ const now=!!document.pointerLockElement; if (locked && !now && playing){ pause(); } locked=now; });
 let bot=null; const halt=()=>{ if (bot){ bot=null; drop(); say('The bot stops'); } };
-const climb=()=>{ if (bot){ halt(); return; } drop(); bot=new Climber(b,(k,i)=>record.act(k,i),(x,y)=>record.turn(x,y),world.arch,Math.random); say('The bot climbs. B: stop'); };
+const climb=()=>{ if (bot){ halt(); return; } drop(); bot=new Climber(b,(k,i)=>record.act(k,i),(x,y)=>record.turn(x,y),world.arches.map(a=>({a,d:Math.min(...a.walls.map(w=>dist(w.p,b.tree.joint(0))))})).reduce((a,c)=>c.d<a.d?c:a).a,Math.random); say('The bot climbs. B: stop'); };
 const turn=(dx,dy,k)=>{ if (!bot){ record.turn(-dx*k,-dy*k); } };
 canvas.addEventListener('mousemove',e=>{ if (playing){ turn(e.movementX,e.movementY,0.0021); } });
 canvas.addEventListener('mousedown',e=>{ e.preventDefault(); if (!playing){ return; } if (!locked && !refused){ capture(); return; } if (e.button in buttons){ halt(); record.act('press',buttons[e.button]); } });

@@ -54,8 +54,8 @@ const plate=(soup,o,x,y,n,a,b,mat)=>{
   for (let i=0;i<a/cell;i++){ for (let j=0;j<b/cell;j++){ const u=i*cell-a/2,v=j*cell,big=(Math.floor(i/4)+Math.floor(j/4))%2; quad(at(u,v,0),at(u+cell,v,0),at(u+cell,v+cell,0),at(u,v+cell,0),tone((big?1.06:0.94)*((i+j)%2?1.03:0.97))); } }
   const c=[[-a/2,0],[a/2,0],[a/2,b],[-a/2,b]]; c.forEach(([u,v],i)=>{ const [p,q]=c[(i+1)%4]; quad(at(p,q,0),at(u,v,0),at(u,v,deep),at(p,q,deep),side); }); quad(at(...c[3],deep),at(...c[2],deep),at(...c[1],deep),at(...c[0],deep),side);
 };
-export const arch=(soup,o,yaw)=>{
+export const arch=(soup,o,yaw,first=0)=>{
   const d=forward(yaw),x=right(yaw),up=[0,1,0],size=3,walls=[]; plate(soup,mad(mad(o,d,-5),up,0),x,d,up,6,5,'dirt'); let p=o;
-  for (let k=0;k<37;k++){ const a=(90-5*k)*degrees,y=add(mul(d,cos(a)),mul(up,sin(a))),n=add(mul(up,cos(a)),mul(d,-sin(a))); plate(soup,p,x,y,n,size,size,'stone'); walls.push({p,x,y,n,angle:90-5*k}); p=mad(mad(p,y,size),x,-1); }
+  for (let k=first;k<37;k++){ const a=(90-5*k)*degrees,y=add(mul(d,cos(a)),mul(up,sin(a))),n=add(mul(up,cos(a)),mul(d,-sin(a))); plate(soup,p,x,y,n,size,size,'stone'); walls.push({p,x,y,n,angle:90-5*k}); p=mad(mad(p,y,size),x,-1); }
   plate(soup,mad(p,x,1),x,d,up,6,5,'dirt'); return {walls,size,yaw,start:mad(o,d,-1)};
 };
