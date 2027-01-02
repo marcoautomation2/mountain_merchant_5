@@ -1,5 +1,5 @@
 import {add,sub,mul,mad,dot,cross,len,norm,lerp,flat,mix,clamp,up,forward,right,noise} from '../body/vec.js';
-import {links,caps,part} from '../body/tree.js';
+import {links,caps,part,quat} from '../body/tree.js';
 import {Lawn} from './lawn.js';
 const T=window.THREE,V=a=>new T.Vector3(a[0],a[1],a[2]);
 const lin=c=>c.map(x=>Math.pow(clamp(x,0,1),2.2)),tone=c=>new T.Color(...lin(c));
@@ -133,7 +133,7 @@ export class View{
   rod(m,a,b){ const d=sub(b,a),l=len(d); m.visible=l>0.01; if (!m.visible){ return; } const y=norm(d),x=norm(cross(y,Math.abs(y[1])<0.95?up:[1,0,0])); m.matrix.makeBasis(V(x),V(d),V(cross(x,y))); m.matrix.setPosition(...lerp(a,b,0.5)); m.matrixWorldNeedsUpdate=true; }
   seat(o,l,k){ const n=norm(k.n),f=norm(mad(k.fwd,n,-dot(k.fwd,n))),Y=l.arm?mul(f,-1):n,X=l.arm?mul(n,l.s):cross(mul(n,1),mul(f,-1)),Z=cross(X,Y),p=mad(mad(mad(k.p,X,-l.mid[0]),Y,-l.mid[1]),Z,-l.mid[2]); o.matrix.makeBasis(V(X),V(Y),V(Z)); o.matrix.setPosition(...p); o.matrixWorldNeedsUpdate=true; }
   frame(b,dt){
-    this.pose(b); let eye=b.eye(),look=b.gaze(),top=b.tree.dir(part.head,up); if (this.third){ const back=mad(mad(mul(norm(flat(b.gaze())),-2.6),right(Math.atan2(-look[0],-look[2])),0.5),up,0.5),d=len(back),n=norm(back),h=this.world.soup.ray(eye,n,d+0.2); eye=mad(eye,n,h?Math.max(0.2,h.d-0.2):d); look=norm(sub(b.tree.centre().c,eye)); top=up; }
+    this.pose(b); const lens=b.sight(); let eye=lens.p,look=quat.turn(lens.q,[0,0,-1]),top=quat.turn(lens.q,up); if (this.third){ const back=mad(mad(mul(norm(flat(b.gaze())),-2.6),right(Math.atan2(-look[0],-look[2])),0.5),up,0.5),d=len(back),n=norm(back),h=this.world.soup.ray(eye,n,d+0.2); eye=mad(eye,n,h?Math.max(0.2,h.d-0.2):d); look=norm(sub(b.tree.centre().c,eye)); top=up; }
     this.camera.position.set(...eye); this.camera.up.set(...top); this.camera.lookAt(...add(eye,look)); this.dome.position.copy(this.camera.position); const c=b.tree.centre().c; this.sun.position.set(...mad(c,this.sunDir,45)); this.sun.target.position.set(...c);
     b.limbs.forEach((l,i)=>{ const o=this.ghosts[i],q=l.mark??(l.think?l.goal:l.path&&!l.path.there?l.path.to:null),k=q?.p?q:null; o.g.visible=!!k; o.rod.visible=false; if (k){ this.seat(o.g,l,k); if (l.mark){ this.rod(o.rod,b.tree.at(l.end,l.mid),k.tip??k.p); } } for (const x of [l.end,l.end+1]){ this.skins[x].emissive.setHex(l.hold.length?0x1f5a38:0); } });
     const live=new Set(this.world.strands.live); for (const o of this.wood){ if (live.has(o.s)){ this.cord(o); } } this.lawn.frame(b,live);

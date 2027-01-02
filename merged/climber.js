@@ -8,7 +8,7 @@ export class Climber{
   at(l){ return l.arm?this.b.tree.at(l.end,l.mid):this.b.tree.at(l.end+1,[0,-0.018,-0.05]); }
   *wait(s,until=()=>false){ for (let i=0;i<s*60&&!until();i++){ this.look(); yield; } }
   look(){
-    const {b}=this,T=b.tree,g=b.gaze(),w=norm(sub(this.spot?.p??this.front(),b.eye())),c=cross(g,w),size=len(c),angle=atan2(size,dot(g,w)),go=Math.min(pace,angle*0.12)/Math.max(size,1e-6); this.off=angle;
+    const {b}=this,T=b.tree,g=b.looks(),w=norm(sub(this.spot?.p??this.front(),b.sight().p)),c=cross(g,w),size=len(c),angle=atan2(size,dot(g,w)),go=Math.min(pace,angle*0.12)/Math.max(size,1e-6); this.off=angle;
     if (angle>0.01){ this.turn(dot(c,T.dir(part.head,up))*go,dot(c,T.dir(part.head,[1,0,0]))*go); }
   }
   here(){

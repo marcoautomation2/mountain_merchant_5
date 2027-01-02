@@ -1,5 +1,5 @@
 import {dot,len,mul} from '../body/vec.js';
-import {links,quat,dofs} from '../body/tree.js';
+import {links,quat,dofs,part as id} from '../body/tree.js';
 import {Body,joints} from '../body/body.js';
 export const tune={pace:3,all:1300,give:0.02,turn:0.8,edge:0.003,ease:0.2};
 const middle=joints.map(j=>{ const s=/^left/.test(j.name)?-1:1; return /upper arm/.test(j.name)?quat.exp(0.85,s*0.2,s*0.8):/thigh/.test(j.name)?quat.exp(1.13,-s*0.35,s*0.42):[1,0,0,0]; }),part=(a,b,u)=>quat.mul(a,quat.exp(...mul(quat.log(quat.mul(quat.back(a),b)),u)));
@@ -24,5 +24,6 @@ export class Angles extends Body{
     });
   }
   flows(H){ joints.forEach((j,i)=>{ const a=this.was[i],b=this.favorite[i],k=j.kind==='pair'?2:1,v=a===null?null:j.kind==='ball'?mul(quat.log(quat.mul(b,quat.back(a))),1/H):[k*(b-a)/H]; this.flow[i]=v&&Math.sqrt(v.reduce((s,x)=>s+x*x,0))<tune.pace*1.05?v:null; this.was[i]=b; }); }
+  sight(){ return {p:this.eye(),q:this.tree.world[id.head]}; }
   step(H){ this.H=H; this.flows(H); this.spent=new Map(); super.step(H); }
 }
