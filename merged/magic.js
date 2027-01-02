@@ -3,7 +3,7 @@ import {links,part,quat,dofs} from '../body/tree.js';
 import {kit} from '../controls/plan.js';
 const heavy=links.reduce((s,l)=>s+l.mass,0)*9.81,chest=part['ribs 3'],mean=a=>mul(a.reduce(add),1/a.length);
 const soft=4000,strong=2,firm=250,twist=300,spring=6,rush=9,turning=6,spin=3,sit=0.4,bow=0.7,near=0.3,kneel=0.28,drag=0.3,heel=0.06,tall=0.975,ease=2,prone=-0.5,bent=0.58,trunk=0.42,shin=len(links[part['left ankle']].at),knees=0.3,deep=0.03;
-export const stoop=0.6,lean=0.25,split=0.42;
+export const stoop=0.6,lean=0.25,split=0.42,squat=0.5;
 export const grab=(p,l,m)=>p.tie(l,m),sway=()=>0;
 const lying=T=>{ const f=T.dir(0,[0,0,-1]); return yawOf(add(flat(f),mul(flat(T.dir(0,up)),-f[1]))); },inward=0.5;
 export const outward=1.2;
@@ -28,6 +28,7 @@ const holds=(p,all,level)=>{
 };
 const aim=l=>{ const g=l.path?l.path.to:l.think?l.goal:null; return g&&g.p&&!g.free?g:null; };
 const under=(p,o,s,h,long,x)=>s[1]+Math.sqrt(Math.max(0.01,long*long-(x[0]+h[0]-s[0])**2-(x[2]+h[2]-s[2])**2))-h[1];
+export const lower=(p,l,g,x)=>{ const o=p.tree.joint(0); return [x[0],clamp(under(p,o,(g.wall?off:flatly)(g,0.03),sub(p.tree.joint(l.root),o),kit(l).most*tall,x),x[1]-squat,x[1]),x[2]]; };
 const g2=p=>p.magic.arms;
 const stand=(p,l=null)=>{
   const T=p.tree,g=p.magic,o=T.joint(0),legs=p.legs(),on=holds(p,legs.filter(q=>q!==l),g.legs.level),hip=l=>sub(T.joint(l.root),o); if (!on[0].firm){ return {x:[o[0],on[0].y,o[2]],firm:false}; }
