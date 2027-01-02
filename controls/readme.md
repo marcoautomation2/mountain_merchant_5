@@ -250,7 +250,10 @@ Magic, with one height for the legs and one for the arms:
 - Each step starts from the posture calculated in the step before, and accepts only a posture nearer to the look. When the look is out of reach, the calculated posture stays at the nearest one that it finds.
 - The part of the forward bend that comes from the height follows the height with a delay of 0.17 seconds.
 - The mouse turns the look around the head's own up and side directions. The look is at most 120 degrees from the front, and never further than the joints can turn the head. When the front of the pelvis points down, as on hands and feet, the look goes down and back up to 166 degrees, so he sees his feet.
-- While the mouse moves, the look is at most 34 degrees ahead of what the head really sees. In the half second after the mouse stops, this goes down to 3 degrees.
+- While the mouse moves, the look is at most 34 degrees ahead of what the head really sees. In the half second after the mouse stops, this goes down to 3 degrees. The look moves toward the head by at most 30 degrees per second.
+- When the hands hold stone steeper than about 20 degrees, the body and the feet on that stone turn to face the stone, and a foot holds the stone with its front part. On flat ground next to a wall the feet point outwards.
+- While a hand holds stone that is not steeper than 58 degrees, the trunk bows enough to keep the shoulder within reach of that hand. The bow stops at 75 degrees. The pelvis stays closer to the hand than the trunk and the arm together are long, minus 10 cm.
+- The side view turns with the pelvis, not with the look.
 - The front is the front of the last step. When he stands still, each hand in grab turns the front half way toward the surface that it holds. With both hands on a wall, he turns to the wall as far as the feet allow.
 - The head is level when he looks less than 30 degrees up or down. When he looks more than 60 degrees up or down, the head has the smallest turn from the front of the feet. Between the two angles it is a mix.
 - One turn vector decides all the joints. Each joint takes its part of it, less and less near its limit.

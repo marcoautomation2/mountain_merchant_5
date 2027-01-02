@@ -142,7 +142,7 @@ export class View{
   }
   inset(h){ const e=document.getElementById('side').getBoundingClientRect(); return {x:e.left,y:h-e.bottom,w:e.width,h:e.height}; }
   aside(b,q){
-    const c=this.sideCamera,f=norm(flat(b.gaze())),out=mul(right(Math.atan2(-f[0],-f[2])),this.side),at=b.tree.centre().c,tall=1.15; c.far=2.1; const wide=tall*q.w/q.h; Object.assign(c,{left:-wide,right:wide,top:tall,bottom:-tall}); c.position.set(...mad(at,out,1.1)); c.up.set(0,1,0); c.lookAt(...at); c.updateProjectionMatrix();
+    const c=this.sideCamera,z=b.tree.dir(0,[0,0,-1]),f=norm(add(flat(z),mul(flat(b.tree.dir(0,up)),-z[1]))),out=mul(right(Math.atan2(-f[0],-f[2])),this.side),at=b.tree.centre().c,tall=1.15; c.far=2.1; const wide=tall*q.w/q.h; Object.assign(c,{left:-wide,right:wide,top:tall,bottom:-tall}); c.position.set(...mad(at,out,1.1)); c.up.set(0,1,0); c.lookAt(...at); c.updateProjectionMatrix();
     const fog=this.scene.fog,back=this.scene.background; this.scene.fog=null; this.scene.background=this.paper; this.dome.visible=false; this.r.setScissorTest(true); this.r.setViewport(q.x,q.y,q.w,q.h); this.r.setScissor(q.x,q.y,q.w,q.h); this.r.shadowMap.autoUpdate=false; this.r.render(this.scene,c); this.r.shadowMap.autoUpdate=true; this.scene.background=back; this.dome.visible=true; this.scene.fog=fog; this.r.setScissorTest(false);
   }
   resize(w,h){ this.r.setSize(w,h,false); this.camera.aspect=w/h; this.camera.fov=w<h?92:80; this.camera.updateProjectionMatrix(); }
